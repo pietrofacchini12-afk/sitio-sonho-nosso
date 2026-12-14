@@ -1,0 +1,52 @@
+// ===================== INÍCIO =====================
+let worldIsReady = false, dogCount = 0;
+function drawStartPortraits() {
+  for (const [id, c] of [['wP', 'pietro'], ['wA', 'ana']]) {
+    const cvs = $(id).querySelector('canvas'), g = cvs.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 120, 150);
+    g.setTransform(2.4, 0, 0, 2.4, 60, 140); drawChar(g, 0, 0, LOOKS[c], 0, gtime, false, HEIGHT[c]);
+  }
+}
+let startRAF = 0;
+function showStart(force) {
+  $('start').style.display = 'flex'; paused = true;
+  const loop = () => { if ($('start').style.display === 'none') return; drawStartPortraits(); startRAF = requestAnimationFrame(loop); gtime += .016; };
+  cancelAnimationFrame(startRAF); loop();
+}
+function choose(c) {
+  ME = c; lsSet('me', c);
+  if (!worldIsReady) { $('startNote').textContent = 'Carregando o mundo… só um instante.'; return; }
+  begin();
+}
+$('wP').onclick = () => choose('pietro'); $('wA').onclick = () => choose('ana');
+function worldReady() {
+  worldIsReady = true;
+  $('startNote').textContent = DB ? 'Mundo compartilhado carregado. O que um fizer, o outro vê.' : 'Modo sozinho: o progresso fica salvo neste navegador.';
+  if (ME && $('start').style.display === 'none') return;
+  if (ME) begin();
+}
+function begin() {
+  $('start').style.display = 'none'; paused = false;
+  if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); }
+  if (!player) player = makePlayer();
+  curMap = MAPS.farm; player.x = MAPS.farm.spawn.x + (ME === 'ana' ? -24 : 24); player.y = MAPS.farm.spawn.y; player.dir = 0;
+  snapCam(); placeDogs(); placeNPCs(); refreshHud(); sendPresence(true);
+  dogCount = Object.keys(W.dogs).length;
+  const seen = lsGet('seenWedding_' + ME, 0);
+  if (!seen && !W.after) setTimeout(() => playCutscene('wedding'), 400);
+  else setTimeout(() => toast('Bem-vindo de volta, ' + CH[ME].nick + '!'), 600);
+  if (!lsGet('tut_' + ME, 0)) { lsSet('tut_' + ME, 1); setTimeout(() => { if (!csOn) say([['narr', 'Dica: abra "Missões" pra ver o que fazer. Comece plantando na horta ao lado da casa (tem sementes na mochila).'], ['narr', 'O tempo do sonho anda sozinho: 24 minutos reais são um dia. Plantas e bichos contam mesmo com o jogo fechado.']]); }, 1500); }
+}
+function onRemoteWorld() {
+  const n = Object.keys(W.dogs).length; if (n !== dogCount) { dogCount = n; placeDogs(); }
+  if (W.after && staticCache.farm === undefined) { }
+}
+// caminho alternativo: se o banco não responde, joga sozinho
+resize(); setupTouch();
+{ const saved = lsGet('me', null); if (saved && CH[saved]) ME = saved; }
+showStart();
+if (ME) $('startNote').textContent = 'Carregando o mundo…';
+connect();
+addEventListener('pagehide', () => { clearTimeout(wTimer); flush(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(wTimer); flush(); } });
+requestAnimationFrame(frame);
+window.__dbg = { playCutscene, endCutscene };

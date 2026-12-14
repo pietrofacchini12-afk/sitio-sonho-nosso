@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sítio Sonho Nosso</title>
+<meta name="claude:search" content="Jogo 2D de fazenda online para dois jogadores, com plantio em tempo real, culinária, pescaria, pintura, cachorros, lojas, viagens para cidades e missões de casal. Visual colorido desenhado em canvas, com dia e noite, neve e cutscenes em 3D. Lembra jogos de fazenda e vida no campo, com progresso compartilhado e salvo para os dois.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#fff8ec;--panel:#123048;--panel2:#1b4566;--line:#2e6189;--acc:#ffcc33;--coral:#ff6b6b;--good:#7bd65a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d2236;color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;background:var(--panel2);padding:10px 14px;min-height:44px;box-shadow:0 3px 0 #0a1d2c}
+button:hover{background:var(--line)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);color:#3a2600;font-weight:600}
+button.pri:hover{background:#ffd95e}
+button[disabled]{opacity:.45;cursor:default}
+input,select{font:inherit;font-size:16px;color:#123;border-radius:10px;border:0;padding:8px}
+#hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:8px;padding:10px;pointer-events:none;z-index:5}
+.card{background:rgba(18,48,72,.88);border:2px solid var(--line);border-radius:16px;padding:8px 12px;backdrop-filter:blur(4px)}
+#hudL{display:flex;flex-direction:column;gap:2px;max-width:60%}
+#hudL b{font-size:18px}
+#hudR{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#money{font-size:20px;font-weight:700;color:var(--acc)}
+.bar{width:150px;height:12px;border-radius:8px;background:#0a1d2c;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffcc33,#ff8a5b);width:0}
+#partner{font-size:14px;opacity:.9}
+#btns{position:fixed;right:10px;bottom:10px;display:flex;gap:8px;z-index:6;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+#btns button{background:rgba(27,69,102,.95)}
+#toasts{position:fixed;left:50%;top:84px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:20;pointer-events:none}
+.toast{background:rgba(18,48,72,.95);border:2px solid var(--acc);padding:8px 14px;border-radius:14px;animation:tin .3s ease;max-width:90vw;text-align:center}
+@keyframes tin{from{transform:translateY(-10px);opacity:0}}
+#dlg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(760px,94vw);display:none;z-index:30;background:rgba(14,38,58,.97);border:3px solid var(--acc);border-radius:18px;padding:14px 16px 12px 108px;min-height:110px;cursor:pointer}
+#dlg canvas{position:absolute;left:12px;top:12px;width:84px;height:84px;border-radius:14px;background:#2a5a80}
+#dlgName{font-weight:700;color:var(--acc);font-size:18px}
+#dlgText{font-size:17px;margin-top:2px;min-height:48px}
+#dlgOpts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#dlgHint{position:absolute;right:14px;bottom:6px;font-size:13px;opacity:.7}
+#modal{position:fixed;inset:0;display:none;z-index:40;background:rgba(5,15,25,.6);align-items:center;justify-content:center;padding:12px}
+#mbox{background:var(--panel);border:3px solid var(--line);border-radius:20px;width:min(900px,100%);max-height:94vh;display:flex;flex-direction:column;overflow:hidden}
+#mhead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--panel2)}
+#mhead h2{margin:0;font-size:24px}
+#mbody{padding:14px 16px;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.it{background:#0f2a40;border:2px solid #22506f;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.it .top{display:flex;gap:8px;align-items:center}
+.it canvas{width:40px;height:40px;flex:none}
+.it small{opacity:.8}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;background:#2e6189;margin-right:4px}
+.tag.p{background:#2b6cb0}.tag.a{background:#c2417a}.tag.c{background:#8b5cf6}.tag.s{background:#b7791f}.tag.d{background:#2f855a}
+.ms{background:#0f2a40;border:2px solid #22506f;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.ms.done{opacity:.55}
+.ms h4{margin:0 0 2px;font-size:17px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button.on{background:var(--acc);color:#3a2600}
+.sw{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:3px solid #0a1d2c;box-shadow:none}
+.sw.on{border-color:#fff}
+#cust{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:14px}
+#custPrev{width:100%;aspect-ratio:3/4;background:radial-gradient(circle at 50% 40%,#3c79a8,#173a56);border-radius:16px}
+@media(max-width:640px){#cust{grid-template-columns:1fr}#custPrev{max-height:240px}.bar{width:100px}#hudL b{font-size:15px}}
+#joy{position:fixed;left:18px;bottom:18px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);z-index:6;display:none}
+#joy i{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.5)}
+#act{position:fixed;right:18px;bottom:84px;width:74px;height:74px;border-radius:50%;z-index:6;display:none;background:var(--acc);color:#3a2600;font-weight:700}
+#prompt{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:7;pointer-events:none;display:none}
+#start{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:16px;background:linear-gradient(#ffb36b,#ff7a8a 45%,#5b4b9a)}
+#start h1{font-size:clamp(36px,7vw,64px);line-height:1.05;margin:0;color:#fff;text-shadow:0 4px 0 #6b2d5c}
+#start p{margin:0;max-width:560px;font-size:18px}
+#who{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+#who button{display:flex;flex-direction:column;align-items:center;padding:12px 18px;background:rgba(18,48,72,.85);border:3px solid transparent}
+#who button:hover{border-color:var(--acc)}
+#who canvas{width:120px;height:150px}
+#cs{position:fixed;inset:0;z-index:50;display:none;background:#000}
+#cs canvas{position:absolute;inset:0;width:100%;height:100%}
+#csText{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:min(820px,92vw);background:rgba(0,0,0,.55);border-radius:16px;padding:14px 18px;font-size:20px;text-align:center;min-height:60px}
+#csText b{color:var(--acc)}
+#csBig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(32px,6vw,64px);font-weight:700;text-align:center;opacity:0;transition:opacity 1.2s;pointer-events:none;padding:20px;text-shadow:0 3px 18px rgba(0,0,0,.6)}
+#csSkip{position:absolute;right:14px;top:14px}
+#mini{position:fixed;inset:0;z-index:45;display:none;background:rgba(5,15,25,.75);align-items:center;justify-content:center;flex-direction:column;gap:10px}
+#mini canvas{width:min(640px,94vw);aspect-ratio:4/3;border-radius:16px;border:3px solid var(--acc)}
+#paint{display:flex;gap:14px;flex-wrap:wrap}
+#pc{width:min(480px,100%);aspect-ratio:3/2;image-rendering:pixelated;background:#fff;border-radius:8px;touch-action:none;cursor:crosshair}
+.travel{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden}
+.travel canvas{width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+ <div id="hudL" class="card"><b id="hName">Sítio Sonho Nosso</b><span id="hDate">—</span><span id="partner">Conectando…</span></div>
+ <div id="hudR"><div class="card" style="text-align:right"><div id="money">R$ 0</div><div>Nível <b id="lvl">1</b> do casal</div><div class="bar"><i id="xpb"></i></div></div></div>
+</div>
+<div id="btns">
+ <button id="bMis">Missões</button><button id="bInv">Mochila</button><button id="bMenu">Menu</button>
+</div>
+<div id="toasts"></div>
+<div id="prompt" class="card"></div>
+<div id="dlg"><canvas width="84" height="84"></canvas><div id="dlgName"></div><div id="dlgText"></div><div id="dlgOpts"></div><div id="dlgHint">toque ou espaço</div></div>
+<div id="modal"><div id="mbox"><div id="mhead"><h2 id="mtitle"></h2><button id="mclose">Fechar</button></div><div id="mbody"></div></div></div>
+<div id="mini"><canvas id="mcv" width="640" height="480"></canvas><div class="row"><button id="miniAct" class="pri">Ação (espaço)</button><button id="miniQuit">Sair</button></div></div>
+<div id="joy"><i></i></div><button id="act">Usar</button>
+<div id="cs"><canvas id="cs3"></canvas><div id="csBig"></div><div id="csText"></div><button id="csSkip">Pular</button></div>
+<div id="start">
+ <h1>Sítio Sonho Nosso</h1>
+ <p>Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?</p>
+ <div id="who">
+  <button id="wP"><canvas width="120" height="150"></canvas><b>Pietro</b><small>o Neco</small></button>
+  <button id="wA"><canvas width="120" height="150"></canvas><b>Ana Julia</b><small>a Piquituxa</small></button>
+ </div>
+ <p id="startNote" style="font-size:15px;opacity:.9">Carregando o mundo…</p>
+</div>
