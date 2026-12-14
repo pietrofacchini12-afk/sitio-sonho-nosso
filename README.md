@@ -3,7 +3,7 @@
 Jogo 2D online para dois jogadores, de fazenda e vida a dois, estrelando Pietro (o Neco) e Ana Julia (a Piquituxa).
 
 ## Como jogar
-- Link oficial (salva na nuvem e permite jogar a dois): https://claude.ai/artifact/DDegvQJau3rNKHzoMkMSNb
+- Link oficial (salva na nuvem e permite jogar a dois): https://claude.ai/artifact/KhK2yJfVJXtV65jDwHkpm5
 - Abrir `index.html` direto no navegador também funciona, mas em modo sozinho (salva só naquele navegador).
 
 Controles: setas ou WASD para andar (Shift corre), Espaço ou E para usar, M missões, I mochila. No celular há joystick e botão Usar.
