@@ -1,15 +1,15 @@
 // ===================== TUTORIAL GUIADO (bem passo a passo) =====================
 const TUT_INTRO = [
   ['🌻', 'Bem-vindo ao Sítio Sonho Nosso!', 'Esse é um jogo calmo: não tem como perder e nada é com pressa. Vá no seu tempo. Agora eu vou te mostrar tudo, bem devagarinho.'],
-  ['🚶', 'Como andar', '<b>No computador:</b> use as setas do teclado ou as teclas W A S D.<br><b>No celular:</b> arraste o círculo no canto de baixo à esquerda.<br><b>Jeito mais fácil:</b> toque (ou clique) no lugar pra onde quer ir, e o personagem vai sozinho!'],
-  ['👆', 'Como usar as coisas', 'Chegue pertinho de alguma coisa (uma planta, uma pessoa, uma porta). Aparece um balão dizendo o que dá pra fazer.<br><b>No computador:</b> aperte <b>Espaço</b>.<br><b>No celular:</b> toque no botão redondo <b>Usar</b>.<br><b>Ou:</b> toque direto na coisa, e o personagem vai até ela e usa.'],
+  ['🚶', 'Como andar', '<b>No computador:</b> use as setas do teclado ou as teclas W A S D.<br><b>No celular:</b> arraste o círculo no canto de baixo à esquerda.<br>No celular o personagem <b>só anda pelo círculo</b>, assim ele não sai andando sozinho quando você toca na tela.<br><b>No computador, jeito fácil:</b> clique no lugar pra onde quer ir, e o personagem vai sozinho!'],
+  ['👆', 'Como usar as coisas', 'Chegue pertinho de alguma coisa (uma planta, uma pessoa, uma porta). Aparece um balão dizendo o que dá pra fazer.<br><b>No computador:</b> aperte <b>Espaço</b>.<br><b>No celular:</b> toque no botão redondo <b>Usar</b>.<br><b>Ou:</b> quando estiver pertinho, toque direto na coisa. No computador dá pra clicar nela de longe que o personagem vai até lá.'],
   ['🎯', 'O que eu faço?', 'No canto de cima tem uma faixinha amarela com a <b>próxima meta</b>. Toque nela pra ver todas as missões. O botão <b>Missões</b> faz a mesma coisa.'],
-  ['🎒', 'Botões de baixo', '<b>Missões:</b> o que fazer agora.<br><b>Mochila:</b> suas coisas e presentes.<br><b>Menu:</b> roupas, diário, conquistas e ajuda.<br><b>Conversar:</b> mandar mensagem pro outro.'],
+  ['🎒', 'Botões de baixo', '<b>Missões:</b> o que fazer agora.<br><b>Mochila:</b> suas coisas e presentes.<br><b>Menu:</b> roupas, diário, conquistas e ajuda.<br><b>🛋 Decorar:</b> aparece dentro de casa. Compre móveis e arrume tudo do seu jeito.<br><b>Conversar:</b> mandar mensagem pro outro.'],
   ['⏰', 'O tempo passa sozinho', 'As plantas crescem mesmo com o jogo fechado. Plante, vá fazer outra coisa e volte depois pra colher. Se ficar com dúvida, aperte <b>Menu → Tutorial</b> e eu explico de novo.'],
   ['💛', 'Vamos juntos?', 'Agora eu vou te guiar com uma <b>setinha amarela</b> na tela. É só seguir a seta e fazer o que o quadrinho de cima pedir.']
 ];
 const TUT_STEPS = [
-  { t: 'Ande até a horta', d: 'Siga a setinha amarela até os canteiros de terra. Dica: dá pra tocar (ou clicar) no lugar e o personagem anda sozinho.', m: 'farm', at: () => [tc(7), tc(15)], done: () => curMap.id === 'farm' && Math.hypot(player.x - tc(7), player.y - tc(15)) < 90 },
+  { t: 'Ande até a horta', d: 'Siga a setinha amarela até os canteiros de terra. No celular, arraste o círculo de baixo. No computador, dá pra clicar no lugar.', m: 'farm', at: () => [tc(7), tc(15)], done: () => curMap.id === 'farm' && Math.hypot(player.x - tc(7), player.y - tc(15)) < 90 },
   { t: 'Plante uma semente', d: 'Toque num canteiro de terra (ou fique em cima e aperte Espaço / Usar). Escolha a semente de alface.', m: 'farm', at: () => [tc(7), tc(15)], on: 'plant' },
   { t: 'Faça carinho no Paçoca', d: 'Plantou! A alface fica pronta em 1 minutinho. Enquanto isso, chegue perto do Paçoca, o salsichinha, e aperte Espaço (ou Usar).', m: 'farm', at: () => { const d = (typeof dogs !== 'undefined' && dogs[0]) || null; return d ? [d.x, d.y] : null; }, on: 'pet' },
   { t: 'Abra a Mochila', d: 'Toque no botão Mochila, embaixo à direita (no computador também dá com a tecla I). Lá ficam suas coisas. Depois é só fechar.', on: 'inv', btn: 'bInv' },

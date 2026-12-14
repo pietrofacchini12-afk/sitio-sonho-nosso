@@ -6,8 +6,9 @@ function csBig(s, dark) { const el = $('csBig'); if (!s) { el.style.opacity = 0;
 
 function playCutscene(id, replay) {
   if (csOn || !ART.ok || !CUTS[id]) return;
+  if (decoOn) closeDeco();
   if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); }
-  csOn = true; paused = true; $('cs').style.display = 'block'; csSetText(null, ''); csBig('');
+  csOn = true; paused = true; $('cs').style.display = 'block'; csSetText(null, ''); csBig(''); csSkipReset(); csHintSet();
   let shots;
   try { shots = CUTS[id](); } catch (e) { console.warn(e); csOn = false; paused = false; $('cs').style.display = 'none'; return; }
   CS = { shots, i: -1, t: 0, id, replay, st: 0, cam: { x: 0, y: 0, z: 2 }, scene: null, fx: [], flash: 0, fade: 1, fadeTo: 0, bars: 0, tint: null, shake: 0, restore: [] };
@@ -29,7 +30,16 @@ function csNext() {
   csSetText(sh.sp || null, sh.txt || ''); csBig(sh.big || '', sh.dark);
 }
 $('cs').addEventListener('click', e => { if (e.target.id === 'csSkip') return; csNext(); });
-$('csSkip').onclick = e => { e.stopPropagation(); endCutscene(); };
+// pular cena: 1º toque pede confirmação (evita pular sem querer), 2º toque pula
+let csSkipT = 0;
+function csSkipReset() { const b = $('csSkip'); b.classList.remove('sure'); b.textContent = '⏭ Pular cena'; csSkipT = 0; }
+function csHintSet() { const h = $('csHint'); if (h) h.textContent = isTouch ? '👆 Toque na tela pra continuar  ·  ⏭ Pular cena no canto de cima' : '🖱 Clique ou Espaço pra continuar  ·  Esc ou ⏭ pra pular a cena'; }
+$('csSkip').onclick = e => {
+  e.stopPropagation();
+  if (performance.now() - csSkipT < 3000) { csSkipReset(); endCutscene(); return; }
+  csSkipT = performance.now(); const b = $('csSkip'); b.classList.add('sure'); b.textContent = '⏭ Toque de novo pra pular';
+  setTimeout(() => { if (performance.now() - csSkipT >= 2900) csSkipReset(); }, 3000);
+};
 function endCutscene() {
   if (!CS) return; const c = CS; CS = null; csOn = false; $('cs').style.display = 'none'; csBig(''); paused = dlgOpen() || $('modal').style.display === 'flex';
   for (const f of c.restore) f();

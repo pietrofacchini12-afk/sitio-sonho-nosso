@@ -80,7 +80,11 @@ input,select{font:inherit;font-size:16px;color:#123;border-radius:10px;border:0;
 #csText{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:min(820px,92vw);background:rgba(0,0,0,.55);border-radius:16px;padding:14px 18px;font-size:20px;text-align:center;min-height:60px}
 #csText b{color:var(--acc)}
 #csBig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(32px,6vw,64px);font-weight:700;text-align:center;opacity:0;transition:opacity 1.2s;pointer-events:none;padding:20px;text-shadow:0 3px 18px rgba(0,0,0,.6)}
-#csSkip{position:absolute;right:14px;top:14px}
+#csSkip{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:3;font:700 17px Fredoka,sans-serif;padding:12px 20px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.55);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.4);min-height:48px;cursor:pointer}
+#csSkip.sure{background:#ff5c8a;border-color:#fff;animation:csPulse .6s infinite alternate}
+@keyframes csPulse{to{transform:scale(1.07)}}
+#csHint{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:13px;color:rgba(255,255,255,.8);pointer-events:none;white-space:nowrap;animation:csBlink 1.4s infinite alternate}
+@keyframes csBlink{from{opacity:.35}to{opacity:1}}
 #mini{position:fixed;inset:0;z-index:45;display:none;background:rgba(5,15,25,.75);align-items:center;justify-content:center;flex-direction:column;gap:10px}
 #mini canvas{width:min(640px,94vw);aspect-ratio:4/3;border-radius:16px;border:3px solid var(--acc)}
 #paint{display:flex;gap:14px;flex-wrap:wrap}
@@ -88,6 +92,31 @@ input,select{font:inherit;font-size:16px;color:#123;border-radius:10px;border:0;
 .travel{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden}
 .travel canvas{width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
+body.decoing #btns,body.decoing #joy,body.decoing #act,body.decoing #prompt,body.decoing #hudL,body.decoing #goal,body.decoing #netBar,body.decoing #emoBox,body.decoing #chatIn,body.decoing #tut{display:none!important}
+#deco{position:fixed;left:0;right:0;bottom:0;z-index:8;display:none;flex-direction:column;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(12,32,50,.94);border-top:2px solid var(--line)}
+.dkTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.dkTabs::-webkit-scrollbar{display:none}
+.dkTabs button{flex:0 0 auto;min-height:36px;padding:6px 12px;font-size:14px;border-radius:999px;box-shadow:none}
+.dkTabs button.on{background:var(--acc);color:#3a2600;font-weight:700}
+#dkMin{margin-left:auto}
+.dkRow{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.dkI{flex:0 0 auto;width:96px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:12px;background:var(--panel2);box-shadow:0 3px 0 #0a1d2c}
+.dkI img{width:56px;height:56px;image-rendering:pixelated}
+.dkI span{font-size:12px;line-height:1.15;text-align:center;min-height:28px;display:flex;align-items:center}
+.dkI small{color:var(--acc);font-weight:700;font-size:12px}
+.dkI.poor{opacity:.5}
+.dkE{margin:6px;opacity:.85;font-size:14px}
+#decoTop{position:fixed;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));z-index:8;display:none;gap:8px;align-items:flex-start;flex-wrap:wrap;pointer-events:none}
+#decoTop>*{pointer-events:auto}
+.dkT{display:flex;flex-direction:column;gap:2px;max-width:min(420px,60vw)}
+.dkT span{font-size:13px;line-height:1.25}
+.dkA{display:flex;gap:6px;flex-wrap:wrap}
+.dkA button{min-height:42px;padding:8px 12px;font-size:14px;white-space:nowrap}
+#dkExit{white-space:nowrap}
+#btns #bDeco{background:var(--acc);color:#3a2600;font-weight:700}
+#dkExit{margin-left:auto;min-height:42px}
+body.decoing #hudR{display:none}
+@media(max-height:500px){#deco{padding:5px 8px calc(5px + env(safe-area-inset-bottom));gap:4px}.dkI{width:auto;max-width:170px;flex-direction:row;padding:3px 8px 3px 3px;gap:5px;text-align:left}.dkI img{width:36px;height:36px}.dkI span{font-size:11.5px;min-height:0;text-align:left}.dkI small{font-size:11px;margin-left:auto;white-space:nowrap}.dkTabs button{min-height:30px;font-size:12.5px;padding:3px 10px}.dkT{padding:4px 9px!important;max-width:28vw;min-width:0;flex:0 1 auto}.dkA{gap:5px}.dkT span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.dkT b{font-size:13px}.dkT span{font-size:11px}.dkA button{min-height:36px;padding:5px 8px;font-size:12.5px}#dkExit{min-height:36px;padding:5px 12px}#decoTop{top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));flex-wrap:nowrap}.dkA{flex-wrap:nowrap}}
 </style>
 </head>
 <body>
@@ -97,7 +126,7 @@ input,select{font:inherit;font-size:16px;color:#123;border-radius:10px;border:0;
  <div id="hudR"><div class="card" style="text-align:right"><div id="money">R$ 0</div><div>Nível <b id="lvl">1</b> do casal</div><div class="bar"><i id="xpb"></i></div></div></div>
 </div>
 <div id="btns">
- <button id="bMis">Missões</button><button id="bInv">Mochila</button><button id="bMenu">Menu</button>
+ <button id="bDeco" class="pri" style="display:none">🛋 Decorar</button><button id="bMis">Missões</button><button id="bInv">Mochila</button><button id="bMenu">Menu</button>
 </div>
 <div id="toasts"></div>
 <div id="prompt" class="card"></div>
@@ -105,7 +134,7 @@ input,select{font:inherit;font-size:16px;color:#123;border-radius:10px;border:0;
 <div id="modal"><div id="mbox"><div id="mhead"><h2 id="mtitle"></h2><button id="mclose">Fechar</button></div><div id="mbody"></div></div></div>
 <div id="mini"><canvas id="mcv" width="640" height="480"></canvas><div class="row"><button id="miniAct" class="pri">Ação (espaço)</button><button id="miniQuit">Sair</button></div></div>
 <div id="joy"><i></i></div><button id="act">Usar</button>
-<div id="cs"><canvas id="cs3"></canvas><div id="csBig"></div><div id="csText"></div><button id="csSkip">Pular</button></div>
+<div id="cs"><canvas id="cs3"></canvas><div id="csBig"></div><div id="csText"></div><button id="csSkip">⏭ Pular cena</button><div id="csHint"></div></div>
 <div id="start">
  <h1>Sítio Sonho Nosso</h1>
  <p>Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?</p>

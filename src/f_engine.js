@@ -73,7 +73,7 @@ function solidAt(m, px, py) {
 }
 function canStand(m, x, y) { return !solidAt(m, x - 6, y) && !solidAt(m, x + 6, y) && !solidAt(m, x - 6, y - 4) && !solidAt(m, x + 6, y - 4); }
 function movePlayer(dt) {
-  if (paused || !player) return;
+  if (paused || !player || decoOn) return;
   let dx = 0, dy = 0;
   if (keys.ArrowLeft || keys.a) dx -= 1; if (keys.ArrowRight || keys.d) dx += 1; if (keys.ArrowUp || keys.w) dy -= 1; if (keys.ArrowDown || keys.s) dy += 1;
   if (joy.on) { dx = joy.x; dy = joy.y; }
@@ -279,6 +279,7 @@ function drawWorld(t) {
   if (PARTNER && PARTNER.m === curMap.id) { const P = PARTNER; list.push({ y: P.ry, f: () => { drawChar(g, P.rx, P.ry, LOOKS[P.c], P.d, t, P.mv, HEIGHT[P.c]); nameTag(g, P.rx, P.ry - 64 * HEIGHT[P.c], CH[P.c].name, P.c === 'ana' ? '#ffb3d1' : '#a5d8ff'); } }); }
   list.push({ y: player.y, f: () => { drawChar(g, player.x, player.y, LOOKS[ME], player.dir, t, player.moving, HEIGHT[ME], { hold: player.hold }); } });
   list.sort((a, b) => a.y - b.y); for (const it of list) it.f();
+  if (decoOn) decoDraw(g, t);
   for (const p of particles) if (p.k !== 'snow' && p.k !== 'rain') drawParticle(g, p);
   for (const f of floaters) { g.globalAlpha = Math.min(1, f.life); g.font = '700 12px Fredoka'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(f.s, f.x, f.y); g.fillStyle = f.c; g.fillText(f.s, f.x, f.y); g.globalAlpha = 1; }
   // seta de interação
@@ -321,13 +322,14 @@ function frame(now_) {
   if (W && player && curMap) {
     movePlayer(dt); updateDogs(dt); updateNPCs(dt); updateAnimals(dt); spawnAmbient(dt); updParticles(dt);
     if (PARTNER) { PARTNER.rx = lerp(PARTNER.rx ?? PARTNER.x, PARTNER.x, Math.min(1, dt * 10)); PARTNER.ry = lerp(PARTNER.ry ?? PARTNER.y, PARTNER.y, Math.min(1, dt * 10)); }
-    cam.x = lerp(cam.x, player.x, Math.min(1, dt * 6)); cam.y = lerp(cam.y, player.y - 20, Math.min(1, dt * 6));
+    if (decoOn) decoCamStep(dt); else { cam.x = lerp(cam.x, player.x, Math.min(1, dt * 6)); cam.y = lerp(cam.y, player.y - 20, Math.min(1, dt * 6)); }
     const hw = VW / 2 / ZOOM, hh = VH / 2 / ZOOM, mw = curMap.w * TS, mh = curMap.h * TS;
-    cam.x = mw < hw * 2 ? mw / 2 : clamp(cam.x, hw, mw - hw); cam.y = mh < hh * 2 ? mh / 2 : clamp(cam.y, hh, mh - hh);
-    focusObj = paused ? null : findFocus();
+    if (!decoOn) { cam.x = mw < hw * 2 ? mw / 2 : clamp(cam.x, hw, mw - hw); cam.y = mh < hh * 2 ? mh / 2 : clamp(cam.y, hh, mh - hh); }
+    focusObj = paused || decoOn ? null : findFocus();
     const pr = $('prompt'); if (focusObj && !paused) { const lb = typeof focusObj.label === 'function' ? focusObj.label(W) : focusObj.label; pr.textContent = (isTouch ? 'Toque em Usar: ' : 'Espaço: ') + lb; pr.style.display = 'block'; } else pr.style.display = 'none';
+    if (curMap.id === 'house') furnSync();
     drawWorld(gtime);
-    hudTimer -= dt; if (hudTimer <= 0) { hudTimer = .5; refreshHud(); tickWorld(); }
+    hudTimer -= dt; if (hudTimer <= 0) { hudTimer = .5; refreshHud(); tickWorld(); decoBtnTick(); }
   }
   requestAnimationFrame(frame);
 }
@@ -338,7 +340,8 @@ addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = true; if (e.key === 'Shift') keys.Shift = true;
   if (miniOn) { if (k === ' ' || k === 'Enter' || k === 'e') { e.preventDefault(); miniPress(); } if (k === 'Escape') miniQuit(); return; }
-  if (csOn) { if (k === ' ' || k === 'Enter') { e.preventDefault(); csNext(); } return; }
+  if (decoOn) { decoKey(k, e); return; }
+  if (csOn) { if (k === ' ' || k === 'Enter') { e.preventDefault(); csNext(); } if (k === 'Escape') { csSkipReset(); endCutscene(); } return; }
   if (k === ' ' || k === 'e' || k === 'Enter') { e.preventDefault(); if ($('modal').style.display === 'flex') return; doAction(); }
   if (k === 'Escape') closeModal();
   if (k === 'm' && !paused) openMissions(); if (k === 'i' && !paused) openInventory();
@@ -352,7 +355,7 @@ function setupTouch() {
   const upd = (e) => { const r = J.getBoundingClientRect(); const t = [...e.changedTouches].find(x => x.identifier === id) || e.changedTouches[0]; let dx = (t.clientX - r.left - r.width / 2) / (r.width / 2), dy = (t.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joy.x = dx; joy.y = dy; joy.on = true; K.style.transform = `translate(${dx * 40}px,${dy * 40}px)`; };
   J.addEventListener('touchstart', e => { e.preventDefault(); id = e.changedTouches[0].identifier; upd(e); }, { passive: false });
   J.addEventListener('touchmove', e => { e.preventDefault(); upd(e); }, { passive: false });
-  const end = e => { e.preventDefault(); joy.on = false; joy.x = joy.y = 0; K.style.transform = ''; };
+  const end = e => { e.preventDefault(); if (id !== null && ![...e.changedTouches].some(x => x.identifier === id)) return; id = null; joy.on = false; joy.x = joy.y = 0; K.style.transform = ''; };
   J.addEventListener('touchend', end, { passive: false }); J.addEventListener('touchcancel', end, { passive: false });
   $('act').addEventListener('touchstart', e => { e.preventDefault(); if (miniOn) miniPress(); else if (csOn) csNext(); else doAction(); }, { passive: false });
 }

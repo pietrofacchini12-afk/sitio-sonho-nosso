@@ -1,5 +1,5 @@
 // ===================== TOQUE/CLIQUE PRA ANDAR (computador, celular e PC com tela touch) =====================
-// toque ou clique no chão: o personagem anda até lá. Toque numa coisa: ele vai até ela e usa.
+// clique do mouse no chão: o personagem anda até lá. No toque (celular) ele só anda pelo analógico; tocar numa coisa pertinho usa ela.
 function tileOk(m, tx, ty) { return tx >= 0 && ty >= 0 && tx < m.w && ty < m.h && canStand(m, tc(tx), tc(ty) + 4); }
 function findPath(m, sx, sy, goal) {
   const W_ = m.w, H_ = m.h, prev = new Int32Array(W_ * H_).fill(-2), q = [];
@@ -49,10 +49,21 @@ function followPath(dt) {
 }
 // toque/clique no mapa
 cv.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'touch') enableTouchUI();
+  if (e.pointerType === 'touch' || e.pointerType === 'pen') enableTouchUI();
+  if (decoOn) { try { cv.setPointerCapture(e.pointerId); } catch (_) { } decoPointer(e, 'down'); return; }
   if (dlgOpen()) { dlgNext(); return; }
+  if (e.pointerType === 'touch' || e.pointerType === 'pen') { tapUse(e.clientX, e.clientY); return; } // no toque: só anda pelo analógico
   tapWorld(e.clientX, e.clientY);
 });
+cv.addEventListener('pointermove', e => { if (decoOn) decoPointer(e, 'move'); });
+cv.addEventListener('pointerup', e => { if (decoOn) decoPointer(e, 'up'); });
+cv.addEventListener('pointercancel', e => { if (decoOn) decoPointer(e, 'up'); });
+// toque: usa a coisa tocada só se estiver pertinho (não anda)
+function tapUse(cx, cy) {
+  if (!player || paused || csOn || miniOn || !curMap) return;
+  const [wx, wy] = screenToWorld(cx, cy), tgt = pickAt(wx, wy);
+  if (tgt && Math.hypot(tgt.x - player.x, tgt.y - player.y) < 56) { faceTo(tgt.x, tgt.y); sfx('tap'); tgt.act(); }
+}
 // PC com tela touch: liga o joystick e o botão Usar no primeiro toque
 let touchUIOn = false;
 function enableTouchUI() { if (touchUIOn) return; touchUIOn = true; isTouch = true; $('joy').style.display = 'block'; $('act').style.display = 'block'; }
@@ -71,4 +82,4 @@ function restorePos() { const p = lsGet('pos_' + ME, null); if (!p || !MAPS[p.m]
 addEventListener('pagehide', () => savePos(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) savePos(true); });
 function __mapShot(id) { const m = MAPS[id]; const _old = curMap; curMap = m; try { const c = document.createElement('canvas'); c.width = m.w * TS; c.height = m.h * TS; const g = c.getContext('2d'); if (!staticCache[staticKey(m)]) buildStatic(m); g.drawImage(staticCache[staticKey(m)], 0, 0); const L = []; for (const o of m.objs) { if (o.noDraw || (o.cond && !o.cond())) continue; const d = o.dyn ? o.dyn() : o; L.push({ y: o.floor ? -1e9 : d.y, f: () => o.draw(g, 0) }); } L.sort((a, b) => a.y - b.y); for (const l of L) try { l.f(); } catch (e) { } g.strokeStyle = 'rgba(0,0,0,.18)'; g.fillStyle = '#000'; g.font = '9px sans-serif'; for (let x = 0; x < m.w; x++) { g.beginPath(); g.moveTo(x * TS, 0); g.lineTo(x * TS, m.h * TS); g.stroke(); if (x % 2 === 0) g.fillText(x, x * TS + 2, 9); } for (let y = 0; y < m.h; y++) { g.beginPath(); g.moveTo(0, y * TS); g.lineTo(m.w * TS, y * TS); g.stroke(); if (y % 2 === 0) g.fillText(y, 2, y * TS + 18); } return c.toDataURL(); } finally { curMap = _old; } }
-function __gx() { return { get curMap() { return curMap; }, get player() { return player; }, get npcs() { return npcs; }, DEST_ID, TS, MAPS, canStand, NPCS }; }
+function __gx() { return { get curMap() { return curMap; }, get paused() { return paused; }, get player() { return player; }, get npcs() { return npcs; }, DEST_ID, TS, MAPS, canStand, NPCS }; }

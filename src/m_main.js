@@ -28,6 +28,7 @@ function worldReady() {
 function begin() {
   $('start').style.display = 'none'; paused = false;
   if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); addNatureObjects(); DEST.forEach(buildDest); addPeopleObjects(); }
+  furnInit(); furnSync(true);
   if (!W.flags.love0) patch({ love: (W.love || 0) + 1, flags: { love0: 1 } });
   if (!W.flags.colInit) { const c = {}; for (const ch of ['pietro', 'ana']) for (const k in (W.inv[ch] || {})) if (W.inv[ch][k] > 0 && IT[k]) c[k] = 1; patch({ col: c, flags: { colInit: 1 } }); }
   if (W.dogs.d0 && W.dogs.d0.breed === 'caramelo' && !W.flags.dachs) { patch({ dogs: { d0: { breed: 'salsicha' } }, flags: { dachs: 1 } }); }
@@ -41,6 +42,7 @@ function begin() {
   if (seen && !tutDone()) setTimeout(() => { if (!csOn) startTutorial(); }, 1200);
 }
 function onRemoteWorld() {
+  furnSync(); if (decoOn) decoUI();
   const n = Object.keys(W.dogs).length; if (n !== dogCount) { dogCount = n; placeDogs(); }
   if (W.after && staticCache.farm === undefined) { }
 }

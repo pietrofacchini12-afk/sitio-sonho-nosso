@@ -38,7 +38,7 @@ function openModal(title, html) { $('mtitle').textContent = title; $('mbody').in
 function closeModal() { $('modal').style.display = 'none'; paused = dlgOpen(); if (paintState) paintState = null; }
 $('mclose').onclick = closeModal;
 $('modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal') closeModal(); });
-$('bMis').onclick = () => openMissions(); $('bInv').onclick = () => openInventory(); $('bMenu').onclick = () => openMenu();
+$('bDeco').onclick = () => openDeco(); $('bMis').onclick = () => openMissions(); $('bInv').onclick = () => openInventory(); $('bMenu').onclick = () => openMenu();
 
 // ---------- som (WebAudio, gerado) ----------
 let AC = null;

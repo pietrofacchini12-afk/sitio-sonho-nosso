@@ -362,26 +362,7 @@ function buildHouse() {
   F({ x: tc(22) + 16, y: tc(9) + 6, box: [94, 14], draw: g => drawCounter(g, tc(22) + 16, tc(9) + 6) });
   F({ x: tc(21) + 16, y: tc(14) + 10, box: [90, 30], boxY: -6, label: 'Mesa de jantar', act: () => tableAct(), r: 44, draw: g => drawTable(g, tc(21) + 16, tc(14) + 10) });
   F({ x: tc(26), y: tc(16) + 6, box: [14, 8], cond: () => W.deco.plantas, draw: (g, t) => drawPotPlant(g, tc(26), tc(16) + 6, t) });
-  // ---- decoração extra (casa mais aconchegante) ----
-  const SP = (n, x, y, sc = .7, o = {}) => F(Object.assign({ x, y, box: o.box || [sprW(n) * sc * .8, 10], draw: g => spr(g, n, x, y + 2, .5, 1, sc) }, o));
-  const RUG = (n, x, y, sc) => F({ x, y, floor: 1, noBox: 1, draw: g => spr(g, n, x, y, .5, .5, sc) });
-  RUG('rug2', tc(5), tc(5) + 22, .62); RUG('rug', tc(21) + 16, tc(4), .7); RUG('rug', tc(8), tc(10) + 24, .62); RUG('rug2', tc(21) + 16, tc(14) + 2, .78); RUG('rug', tc(13), tc(5) + 10, .32);
-  SP('dresser', tc(4), tc(7) + 8, .7, { label: 'Penteadeira (maquiagem)', act: () => hobby('make', ME === 'ana' ? 'Ana Julia fez uma make caprichada. Arrasou!' : 'Pietro tentou passar rímel. Melhor não.', 4), r: 28 });
-  SP('lampFloor', tc(1) + 4, tc(4) + 8, .75, { box: [12, 8] });
-  SP('plantPot', tc(11), tc(4) + 4, .5, { box: [12, 8] });
-  SP('bookcase', tc(26) - 2, tc(4) + 10, .62, { box: [20, 10] });
-  SP('lampFloor', tc(17), tc(2) + 4, .75, { box: [12, 8] });
-  SP('stool', tc(20) + 4, tc(5) + 2, .7, { box: [12, 6] });
-  SP('tableLow', tc(8), tc(11) + 4, .9, { box: [36, 8] });
-  F({ x: tc(8), y: tc(11) - 2, noBox: 1, draw: g => spr(g, 'vaseFl', tc(8) - 6, tc(11) + 1, .5, 1, .6) });
-  SP('endtable', tc(4) + 6, tc(12) + 12, .8, { box: [14, 8] });
-  F({ x: tc(4) + 6, y: tc(12) + 13, noBox: 1, draw: g => spr(g, 'lampTable', tc(4) + 6, tc(12) - 4, .5, 1, .6) });
-  SP('plantPot', tc(1) + 6, tc(13) + 4, .55, { box: [12, 8] });
-  F({ x: tc(10) + 10, y: tc(16) + 10, box: [30, 10], label: 'Caminha do Paçoca', act: () => { hobby('caminha', 'Vocês arrumam a caminha do Paçoca. Ele já deita e dá três voltinhas.', 3); }, r: 28, draw: (g, t) => { const x = tc(10) + 10, y = tc(16) + 8; softShadow(g, x, y + 2, 18, 5, .2); g.fillStyle = '#b5523b'; g.beginPath(); g.ellipse(x, y, 17, 8, 0, 0, 7); g.fill(); g.fillStyle = '#f2d7b6'; g.beginPath(); g.ellipse(x, y - 1, 12, 5, 0, 0, 7); g.fill(); g.fillStyle = '#7a3b2a'; g.fillRect(x - 9, y + 4, 4, 2); g.font = '700 6px Fredoka'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText('PAÇOCA', x, y + 7); } });
-  SP('plantPot', tc(15) + 4, tc(16) + 8, .55, { box: [12, 8] });
-  SP('barrel', tc(25) + 6, tc(16) + 8, .6, { box: [14, 8] });
-  SP('plantPot', tc(26), tc(11) + 4, .55, { box: [12, 8] });
-  F({ x: tc(22) + 16, y: 9 * TS - 6, noBox: 1, draw: g => spr(g, 'shelf', tc(22) + 16, 9 * TS + 2, .5, 1, .6) });
+  // móveis decorativos: ver u_deco.js (modo Decorar, estilo The Sims)
   m.exits.push({ x: 6, y: 18, to: 'farm', tx: 22, ty: 10, dir: 0 });
   m.lights.push([tc(5), tc(4)], [tc(13), tc(4)], [tc(21), tc(4)], [tc(7), tc(13)], [tc(20), tc(13)]);
   m.spawn = { x: tc(6), y: tc(17) };
