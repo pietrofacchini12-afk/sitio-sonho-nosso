@@ -194,7 +194,7 @@ function drawCoop(g, x0, y0, t) {
   spr(g, 'crateS', x0 + 96, y0 + 88, .5, 1, 1);
   plaque(g, x0 + 50, y0 + 4, 'GALINHEIRO', 7);
   if (animalReady('chick')) { g.fillStyle = '#fff4e0'; ell(g, x0 + 50, y0 - 10 + Math.sin(t * 4) * 2, 5, 7); g.fill(); g.strokeStyle = '#8a6a3a'; g.lineWidth = 1; g.stroke(); }
-  if (W && W.done.t_2 && !W.done.t_3) drawDog(g, x0 + 50, y0 + 100, 'caramelo', 0, t, false, true);
+  if (W && W.done.t_2 && !W.done.t_3) drawDog(g, x0 + 50, y0 + 100, myDogBreed(), 0, t, false, true);
 }
 function drawPlazaFountain(g, x, y, t) {
   softShadow(g, x, y - 6, 52, 14, .22);

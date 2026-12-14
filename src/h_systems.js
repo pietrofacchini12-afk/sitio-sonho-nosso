@@ -30,7 +30,7 @@ function plant(i, k, quiet) { seedAdd(k, -1); patch({ plots: { ['p' + i]: { c: k
 const ANIM = { chick: { t: 240, it: 'ovo', n: 3, ev: 'eggs', label: 'ovos' }, cow: { t: 420, it: 'leite', n: 2, ev: 'milk', label: 'leite' } };
 function animalReady(k) { return W && now() - (W.animals[k].t || 0) >= ANIM[k].t * 1000; }
 function collectAnimal(k) {
-  if (k === 'chick' && W.done.t_2 && !W.done.t_3) { ev('pet', {}); if (W.done.t_3) placeDogs(); else toast('O Paçoca está aqui, tremendo! Chame ' + CH[CH[ME].other].nick + ' pra encontrarem ele juntos.'); return; }
+  if (k === 'chick' && W.done.t_2 && !W.done.t_3) { ev('pet', {}); if (W.done.t_3) placeDogs(); else toast('O Paçoca está aqui, tremendo! Chame ' + CH[CH[ME].other].name + ' pra encontrarem ele juntos.'); return; }
   const A = ANIM[k];
   if (!animalReady(k)) { toast('Volte em ' + fmtT(A.t - (now() - W.animals[k].t) / 1000) + ' pra pegar ' + A.label + '.'); return; }
   const n = A.n + (level() >= 6 ? 1 : 0) + (W.after ? 2 : 0);
@@ -39,19 +39,20 @@ function collectAnimal(k) {
 
 // ---------- mochila ----------
 function openInventory() {
+  tutEv('inv');
   const inv = W.inv[ME] || {}, keys = Object.keys(inv).filter(k => inv[k] > 0 && IT[k]);
   const seeds = Object.keys(W.seeds[ME] || {}).filter(k => seedN(k) > 0);
-  let h = keys.length ? `<div class="grid">${keys.map(k => itemBtn(k, inv[k], `<div class="row"><button data-g="${k}">Dar pra ${CH[CH[ME].other].nick}</button>${IT[k].food ? `<button data-e="${k}">Comer</button>` : ''}</div>`)).join('')}</div>` : '<p>Mochila vazia. Colha, pesque, cozinhe ou compre na vila.</p>';
+  let h = keys.length ? `<div class="grid">${keys.map(k => itemBtn(k, inv[k], `<div class="row"><button data-g="${k}">Dar pra ${CH[CH[ME].other].name}</button>${IT[k].food ? `<button data-e="${k}">Comer</button>` : ''}</div>`)).join('')}</div>` : '<p>Mochila vazia. Colha, pesque, cozinhe ou compre na vila.</p>';
   h += `<h3>Sementes</h3>` + (seeds.length ? `<div class="grid">${seeds.map(k => itemBtn(k, seedN(k) + ' sementes')).join('')}</div>` : '<p>Nenhuma semente.</p>');
   const souv = Object.keys(W.souv || {}); if (souv.length) h += `<h3>Lembranças de viagem</h3><p>${souv.map(esc).join(' · ')}</p>`;
-  const b = openModal('Mochila de ' + CH[ME].nick, h); paintIcons(b);
+  const b = openModal('Mochila de ' + CH[ME].name, h); paintIcons(b);
   b.querySelectorAll('[data-g]').forEach(x => x.onclick = () => giftFlow(x.dataset.g));
   b.querySelectorAll('[data-e]').forEach(x => x.onclick = () => { invAdd(x.dataset.e, -1); addXp(2); toast('Hmm, que delícia!'); closeModal(); });
 }
 // ---------- presentes ----------
 function giftFlow(k) {
   const o = CH[ME].other;
-  const b = openModal('Presente pra ' + CH[o].nick, `<div class="row">${itemBtn(k, invN(k))}</div><p>Escreva um bilhete (opcional):</p><input id="gnote" maxlength="140" style="width:100%" placeholder="Pra minha ${esc(CH[o].nick)}..."><div class="row" style="margin-top:10px"><button class="pri" id="gsend">${partnerNear(3) ? 'Entregar na mão' : 'Deixar na caixa de correio'}</button></div>`);
+  const b = openModal('Presente pra ' + CH[o].name, `<div class="row">${itemBtn(k, invN(k))}</div><p>Escreva um bilhete (opcional):</p><input id="gnote" maxlength="140" style="width:100%" placeholder="Pra minha ${esc(CH[o].name)}..."><div class="row" style="margin-top:10px"><button class="pri" id="gsend">${partnerNear(3) ? 'Entregar na mão' : 'Deixar na caixa de correio'}</button></div>`);
   paintIcons(b);
   $('gsend').onclick = async () => {
     const note = $('gnote').value.trim().slice(0, 140);
@@ -60,19 +61,19 @@ function giftFlow(k) {
     const ok = await sendGift({ from: ME, to: o, item: k, note, t: now(), opened: 0 });
     if (!ok) { invAdd(k, 1); return; }
     const love = LOVES[o].includes(k); addXp(love ? 15 : 6); sfx('gift'); burst(player.x, player.y - 40, 'heart', love ? 14 : 6);
-    toast(love ? CH[o].nick + ' vai amar isso!' : 'Presente enviado!');
+    toast(love ? CH[o].name + ' vai amar isso!' : 'Presente enviado!');
     ev('gift', { it: k, to: o }); closeModal();
   };
 }
 function writeNote() {
   const o = CH[ME].other;
-  openModal('Bilhete de amor', `<p>Escreva um bilhete pra ${esc(CH[o].nick)}. Ele chega na caixa de correio.</p><textarea id="bn" maxlength="200" rows="4" style="width:100%;font:inherit;font-size:16px;border-radius:10px;padding:8px"></textarea><div class="row" style="margin-top:8px"><button class="pri" id="bsend">Enviar</button></div>`);
+  openModal('Bilhete de amor', `<p>Escreva um bilhete pra ${esc(CH[o].name)}. Ele chega na caixa de correio.</p><textarea id="bn" maxlength="200" rows="4" style="width:100%;font:inherit;font-size:16px;border-radius:10px;padding:8px"></textarea><div class="row" style="margin-top:8px"><button class="pri" id="bsend">Enviar</button></div>`);
   $('bsend').onclick = async () => { const note = $('bn').value.trim().slice(0, 200); if (!note) return; const ok = await sendGift({ from: ME, to: o, item: 'bilhete', note, t: now(), opened: 0 }); if (ok) { addXp(8); sfx('gift'); toast('Bilhete enviado!'); ev('gift', { it: 'bilhete', to: o }); closeModal(); } };
 }
 function openMailbox() {
   const mine = GIFTS.filter(g => g.to === ME).slice(0, 30);
-  let h = `<div class="row"><button class="pri" id="mbNote">Escrever bilhete pra ${esc(CH[CH[ME].other].nick)}</button></div>`;
-  h += mine.length ? mine.map(g => `<div class="ms ${g.opened ? 'done' : ''}"><div class="row"><canvas data-ic="${IT[g.item] ? g.item : 'bilhete'}"></canvas><div><b>${esc(IT[g.item] ? IT[g.item].n : 'Presente')}</b> de ${esc(CH[g.from] ? CH[g.from].nick : '?')}<br>${g.note ? '<i>"' + esc(g.note) + '"</i>' : ''}</div></div>${g.opened ? '' : `<button data-o="${esc(g.id)}" style="margin-top:6px">Abrir</button>`}</div>`).join('') : '<p>Nada na caixa ainda.</p>';
+  let h = `<div class="row"><button class="pri" id="mbNote">Escrever bilhete pra ${esc(CH[CH[ME].other].name)}</button></div>`;
+  h += mine.length ? mine.map(g => `<div class="ms ${g.opened ? 'done' : ''}"><div class="row"><canvas data-ic="${IT[g.item] ? g.item : 'bilhete'}"></canvas><div><b>${esc(IT[g.item] ? IT[g.item].n : 'Presente')}</b> de ${esc(CH[g.from] ? CH[g.from].name : '?')}<br>${g.note ? '<i>"' + esc(g.note) + '"</i>' : ''}</div></div>${g.opened ? '' : `<button data-o="${esc(g.id)}" style="margin-top:6px">Abrir</button>`}</div>`).join('') : '<p>Nada na caixa ainda.</p>';
   const b = openModal('Caixa de correio', h); paintIcons(b);
   $('mbNote').onclick = writeNote;
   b.querySelectorAll('[data-o]').forEach(x => x.onclick = async () => { const g = GIFTS.find(q => q.id === x.dataset.o); if (!g || g.opened) return; await openGift(g); if (g.item !== 'bilhete' && IT[g.item]) invAdd(g.item, 1); addXp(LOVES[ME].includes(g.item) ? 10 : 4); sfx('gift'); burst(player.x, player.y - 40, 'heart', 12); say([[ME, g.item === 'bilhete' ? 'Um bilhete do ' + (ME === 'ana' ? 'Neco' : 'da Piquituxa') + '... "' + (g.note || '') + '"' : (LOVES[ME].includes(g.item) ? 'AAAH, ' + IT[g.item].n + '! Eu amo!' : 'Que fofo, ' + IT[g.item].n + '!') + (g.note ? ' E tem bilhete: "' + g.note + '"' : '')]]); closeModal(); });
@@ -220,14 +221,14 @@ function hobby(k, txt, xp) {
 function readAct() { hobby('ler', ME === 'ana' ? 'Ana Julia leu mais um capítulo do romance (e um de Direito Civil).' : 'Pietro leu sobre motores de F1 e cochilou na página 3.', 6); ev('read', {}); }
 function tvAct() {
   say([[ME, 'O que vamos fazer na TV?', [
-    ['Jogar videogame', () => { hobby('tv', ME === 'pietro' ? 'Neco zerou mais uma fase!' : 'Piquituxa ganhou do Neco de novo!', 6); ev('tv', { k: 'game' }); }],
+    ['Jogar videogame', () => { hobby('tv', ME === 'pietro' ? 'Pietro zerou mais uma fase!' : 'Ana Julia ganhou do Pietro de novo!', 6); ev('tv', { k: 'game' }); }],
     ['Assistir F1', () => { hobby('f1', 'Largada! Que corrida!', 5); ev('tv', { k: 'f1' }); }],
     ['Ver um filme', () => { hobby('filme', 'Filme de romance com pipoca.', 5); ev('tv', { k: 'filme' }); if (invN('pipoca')) { invAdd('pipoca', -1); addXp(4); } }],
     ['Nada', () => { }]]]]);
 }
 function clockAct() { if (W.done.e_gato && !W.done.e_relogio) { ev('clock', {}); return; } toast('São ' + dateStr().split('·')[1].trim() + '.'); }
 function doorAct() { ev('door', {}); if (!W.done.e_porta) say([['narr', 'A maçaneta só gira quando os dois seguram juntos.']]); }
-function clueAct(i) { const t = ['Pegadas de patinha na lama, indo pro lado do galinheiro...', 'Um tufo de pelo caramelo preso na cerca.', 'Uma coleira com plaquinha "Paçoca". Ele passou por aqui!'][i]; say([['narr', t]], () => ev('clue', { it: i })); }
+function clueAct(i) { const t = ['Pegadas de patinha na lama, indo pro lado do galinheiro...', 'Um tufo de pelo pretinho e prateado preso na cerca.', 'Uma coleira com plaquinha "Paçoca". Ele passou por aqui!'][i]; say([['narr', t]], () => ev('clue', { it: i })); }
 function snowmanAct() { const k = 'snow' + gameClock().year; if (W.flags[k]) { toast('Que boneco lindo. Até de chapéu de palha!'); return; } patch({ flags: { [k]: 1 } }); addXp(8); burst(player.x, player.y - 30, 'spark', 10); ev('snowman', {}); }
 function swingAct() { hobby('balanco', 'Balançando debaixo do ipê...', 4); if (partnerNear(3)) { burst(player.x, player.y - 40, 'heart', 10); toast('Balançando juntinhos!'); } }
 function dockAct() { ev('dock', {}); if (isNight()) ev('farol', {}); if (partnerNear(3)) { burst(player.x, player.y - 40, 'heart', 8); } else hobby('pier', 'Que vista bonita do píer.', 3); }
@@ -235,7 +236,7 @@ function fountainAct() { if (!spend(1)) return; burst(player.x, player.y - 30, '
 function tableAct() { if (partnerNear(3)) { const food = Object.keys(W.inv[ME]).find(k => IT[k] && IT[k].food && invN(k) > 0); if (food) { invAdd(food, -1); addXp(15); burst(player.x, player.y - 40, 'heart', 10); say([[ME, 'Jantarzinho a dois: ' + IT[food].n + '!'], [CH[ME].other, 'Ficou uma delícia!']]); ev('cook', { it: 'jantar' }); return; } } toast('Sentem juntos com alguma comida na mochila pra um jantar a dois.'); }
 function partnerAct() {
   const o = CH[ME].other;
-  say([[ME, 'Oi, ' + CH[o].nick + '!', [
+  say([[ME, 'Oi, ' + CH[o].name + '!', [
     ['Dar um abraço', () => { burst(player.x, player.y - 40, 'heart', 14); sfx('gift'); netEmit('fx', { c: ME, k: 'hug' }); hobby('abraco', 'Abraço apertado!', 5); }],
     ['Dar um beijo', () => { burst(player.x, player.y - 44, 'heart', 18); sfx('gift'); netEmit('fx', { c: ME, k: 'kiss' }); BUB[ME] = { emo: '😘', t: now() }; hobby('beijo', 'Beijinho!', 4); }],
     ['Dar um presente', () => openInventory()],
@@ -258,7 +259,7 @@ function courtAct() {
   say([['marcos', 'Quadra livre! Vai de quê?', [['Vôlei', () => startVolley()], ['Pênaltis', () => startSoccer()], ['Agora não', () => { }]]]]);
 }
 function jobAct(who) {
-  if (who !== ME) { toast(who === 'pietro' ? 'Esse é o computador do Neco (engenheiro). Ele que programa aqui!' : 'Essa é a mesa da Piquituxa (advogada). Os processos são dela!'); return; }
+  if (who !== ME) { toast(who === 'pietro' ? 'Esse é o computador do Pietro (engenheiro). Ele que programa aqui!' : 'Essa é a mesa da Ana Julia (advogada). Os processos são dela!'); return; }
   const left = 150 - (now() - (W.jobs[ME].t || 0)) / 1000;
   if (left > 0) { toast('Descansa um pouco! Próximo trabalho em ' + fmtT(left)); return; }
   if (ME === 'pietro') startCodeGame(); else startLawGame();
@@ -272,7 +273,7 @@ function jobPay(ok) {
 function openGallery() {
   const ex = PAINTINGS.filter(p => p.expo);
   let h = `<p style="margin-top:0">Quadros pintados no ateliê do sítio. Expor um quadro dá XP e um cachê.</p><div class="grid">`;
-  for (const p of PAINTINGS.slice(0, 24)) h += `<div class="it"><canvas data-pt="${esc(p.id)}" width="96" height="64" style="width:100%;height:auto;image-rendering:pixelated;border:4px solid #c99a2e;border-radius:4px"></canvas><b>${esc(p.title || 'Sem título')}</b><small>por ${esc(CH[p.by] ? CH[p.by].nick : '?')}</small>${p.expo ? '<span class="tag d">Exposto</span>' : `<button data-ex="${esc(p.id)}">Expor (+R$ 40)</button>`}</div>`;
+  for (const p of PAINTINGS.slice(0, 24)) h += `<div class="it"><canvas data-pt="${esc(p.id)}" width="96" height="64" style="width:100%;height:auto;image-rendering:pixelated;border:4px solid #c99a2e;border-radius:4px"></canvas><b>${esc(p.title || 'Sem título')}</b><small>por ${esc(CH[p.by] ? CH[p.by].name : '?')}</small>${p.expo ? '<span class="tag d">Exposto</span>' : `<button data-ex="${esc(p.id)}">Expor (+R$ 40)</button>`}</div>`;
   h += '</div>' + (PAINTINGS.length ? '' : '<p>Nenhum quadro ainda. Pinte no cavalete do ateliê!</p>');
   const b = openModal('Galeria do Sítio', h);
   b.querySelectorAll('canvas[data-pt]').forEach(c => { const p = PAINTINGS.find(x => x.id === c.dataset.pt); if (p) { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(paintingCanvas(p), 0, 0, 96, 64); } });
@@ -288,9 +289,9 @@ function tickWorld() {
   lastDay = c.dayN;
   const sp = specialDay(); if (sp && sp !== lastSpecial) { toast(sp, 5000); if (sp.startsWith('Natal')) burst(player.x, player.y - 40, 'conf', 30); }
   lastSpecial = sp;
-  if (c.m === 0 && c.di === 1 && ME === 'ana' && !W.flags['bday_a_' + c.year]) { patch({ flags: { ['bday_a_' + c.year]: 1 } }); say([['narr', 'Hoje é 8 de janeiro: aniversário da Piquituxa! Será que o Neco preparou alguma coisa?']]); }
-  if (c.m === 5 && c.di === 2 && ME === 'pietro' && !W.flags['bday_p_' + c.year]) { patch({ flags: { ['bday_p_' + c.year]: 1 } }); say([['narr', 'Hoje é 9 de junho: aniversário do Neco! Cheiro de churrasco no ar...']]); }
+  if (c.m === 0 && c.di === 1 && ME === 'ana' && !W.flags['bday_a_' + c.year]) { patch({ flags: { ['bday_a_' + c.year]: 1 } }); say([['narr', 'Hoje é 8 de janeiro: aniversário da Ana Julia! Será que o Pietro preparou alguma coisa?']]); }
+  if (c.m === 5 && c.di === 2 && ME === 'pietro' && !W.flags['bday_p_' + c.year]) { patch({ flags: { ['bday_p_' + c.year]: 1 } }); say([['narr', 'Hoje é 9 de junho: aniversário do Pietro! Cheiro de churrasco no ar...']]); }
   // festa dos aniversários: dispara quando os dois estão na sala
-  checkChkMissions(); checkAchievements(); checkStreak();
+  checkChkMissions(); checkAchievements(); tutTick(); if (!TUT && tutDone()) checkStreak();
   if (curMap && curMap.id === 'house' && player.y > 9 * TS && player.x < 14 * TS && partnerNear(8)) ev('party', {});
 }

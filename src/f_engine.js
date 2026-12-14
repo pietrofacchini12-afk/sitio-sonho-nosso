@@ -274,7 +274,7 @@ function drawWorld(t) {
   if (curMap.id === 'farm') { for (const c of curMap.chickens) list.push({ y: c.y, f: () => drawChicken(g, c.x, c.y, t, c.f) }); }
   for (const d of dogs) list.push({ y: d.y, f: () => { drawDog(g, d.x, d.y, d.breed, d.dir, t, d.moving, false); } });
   for (const n of npcs) list.push({ y: n.y, f: () => { drawChar(g, n.x, n.y, Object.assign({}, DEFLOOK.pietro, NPCS[n.id].look), n.dir, t + n.x, n.moving, NPCS[n.id].s); nameTag(g, n.x, n.y - 58 * NPCS[n.id].s, NPCS[n.id].n, '#fff'); } });
-  if (PARTNER && PARTNER.m === curMap.id) { const P = PARTNER; list.push({ y: P.ry, f: () => { drawChar(g, P.rx, P.ry, LOOKS[P.c], P.d, t, P.mv, HEIGHT[P.c]); nameTag(g, P.rx, P.ry - 64 * HEIGHT[P.c], CH[P.c].nick, P.c === 'ana' ? '#ffb3d1' : '#a5d8ff'); } }); }
+  if (PARTNER && PARTNER.m === curMap.id) { const P = PARTNER; list.push({ y: P.ry, f: () => { drawChar(g, P.rx, P.ry, LOOKS[P.c], P.d, t, P.mv, HEIGHT[P.c]); nameTag(g, P.rx, P.ry - 64 * HEIGHT[P.c], CH[P.c].name, P.c === 'ana' ? '#ffb3d1' : '#a5d8ff'); } }); }
   list.push({ y: player.y, f: () => { drawChar(g, player.x, player.y, LOOKS[ME], player.dir, t, player.moving, HEIGHT[ME], { hold: player.hold }); } });
   list.sort((a, b) => a.y - b.y); for (const it of list) it.f();
   for (const p of particles) if (p.k !== 'snow' && p.k !== 'rain') drawParticle(g, p);
@@ -285,7 +285,7 @@ function drawWorld(t) {
   for (const p of particles) if (p.k === 'snow' || p.k === 'rain') drawParticle(g, p);
   g.setTransform(1, 0, 0, 1, 0, 0);
   drawLighting(g);
-  drawPartnerArrow(g);
+  drawPartnerArrow(g); drawTutArrow(g);
   if (fadeA > 0) { g.fillStyle = `rgba(0,0,0,${fadeA})`; g.fillRect(0, 0, cv.width, cv.height); }
 }
 function nameTag(g, x, y, s, c) { g.font = '600 9px Fredoka'; g.textAlign = 'center'; const w = g.measureText(s).width + 10; g.fillStyle = 'rgba(10,25,40,.7)'; rr(g, x - w / 2, y - 9, w, 13, 6); g.fill(); g.fillStyle = c; g.fillText(s, x, y + 1); }
@@ -301,7 +301,7 @@ function findFocus() {
     const dd = Math.hypot(d.x - fx, (d.y - 8) - fy); if (dd < o.r + 8 && dd < bd) { bd = dd; best = o; }
   }
   for (const n of npcs) { const dd = Math.hypot(n.x - fx, n.y - 8 - fy); if (dd < 30 && dd < bd) { bd = dd; best = { npc: n, x: n.x, y: n.y, label: 'Conversar com ' + NPCS[n.id].n, act: () => talkNPC(n.id, n) }; } }
-  if (PARTNER && PARTNER.m === curMap.id) { const dd = Math.hypot(PARTNER.rx - fx, PARTNER.ry - 8 - fy); if (dd < 34 && dd < bd) { best = { x: PARTNER.rx, y: PARTNER.ry, label: 'Interagir com ' + CH[PARTNER.c].nick, act: () => partnerAct() }; } }
+  if (PARTNER && PARTNER.m === curMap.id) { const dd = Math.hypot(PARTNER.rx - fx, PARTNER.ry - 8 - fy); if (dd < 34 && dd < bd) { best = { x: PARTNER.rx, y: PARTNER.ry, label: 'Interagir com ' + CH[PARTNER.c].name, act: () => partnerAct() }; } }
   for (const d of dogs) { const dd = Math.hypot(d.x - fx, d.y - fy); if (dd < 26 && dd < bd) { bd = dd; best = { x: d.x, y: d.y, label: 'Carinho no ' + d.name, act: () => petDog(d) }; } }
   return best;
 }

@@ -13,7 +13,7 @@ const PAGES = [
   { id: 8, m: 'farm', x: 20, y: 28, pre: 'e_gato', t: 'Bigodes', txt: 'O guardião do sonho escolhe a forma em que os sonhadores mais confiam. Pra um casal que ama bicho, ele escolheu bigodes e um rabo bem arrumado.' },
   { id: 9, m: 'house', x: 8, y: 6, lvl: 2, t: 'O travesseiro', txt: 'Duas pessoas, duas cidades, uma ligação aberta. O travesseiro é a porta mais antiga que existe, e a mais fácil de abrir.' },
   { id: 10, m: 'house', x: 24, y: 6, lvl: 4, t: 'Janelas pintadas', txt: 'Tudo que é pintado aqui vira lembrança lá fora. Quadro é janela que funciona pros dois lados.' },
-  { id: 11, m: 'house', x: 12, y: 16, lvl: 3, t: 'A TV da sala', txt: 'A TV da sala passa as corridas que o Neco viu acordado e os filmes que a Piquituxa ainda quer ver. Nenhum dos dois manda no controle. Os dois mandam.' },
+  { id: 11, m: 'house', x: 12, y: 16, lvl: 3, t: 'A TV da sala', txt: 'A TV da sala passa as corridas que o Pietro viu acordado e os filmes que a Ana Julia ainda quer ver. Nenhum dos dois manda no controle. Os dois mandam.' },
   { id: 12, m: 'house', x: 21, y: 15, night: 1, lvl: 3, t: 'O ingrediente secreto', txt: 'Receita de sonho tem um ingrediente que não aparece na lista: alguém com fome esperando na mesa, contando as horas.' },
   { id: 13, m: 'town', x: 10, y: 12, lvl: 2, t: 'A primeira construção', txt: 'A igreja foi a primeira construção da Vila Aurora. Dizem que foi sonhada por duas pessoas rezando a mesma oração, em casas diferentes, na mesma hora.' },
   { id: 14, m: 'town', x: 22, y: 7, lvl: 2, t: 'Por que Aurora', txt: 'A vila tem esse nome porque só existe no instante em que a noite vira dia, o mesmo instante em que os sonhadores quase acordam e decidem ficar mais um pouquinho.' },
@@ -57,7 +57,7 @@ function addPageObjects() {
 function openJournal() {
   let h = `<p style="margin-top:0">Páginas encontradas: <b>${pagesN()}/24</b>. Elas aparecem pelo sítio, pela vila e pela casa conforme o casal sobe de nível. Algumas só brilham à noite, outras alguém da vila vai te entregar quando confiar em vocês.</p><div class="chatHist" style="max-height:60vh">`;
   for (const P of PAGES) {
-    if (W.pages[P.id]) h += `<div class="ot" style="background:#fff6dc;align-self:stretch"><b>${P.id}. ${esc(P.t)}</b><br>${esc(P.txt)}<br><small style="opacity:.6">encontrada por ${esc(CH[W.pages[P.id]] ? CH[W.pages[P.id]].nick : '?')}</small></div>`;
+    if (W.pages[P.id]) h += `<div class="ot" style="background:#fff6dc;align-self:stretch"><b>${P.id}. ${esc(P.t)}</b><br>${esc(P.txt)}<br><small style="opacity:.6">encontrada por ${esc(CH[W.pages[P.id]] ? CH[W.pages[P.id]].name : '?')}</small></div>`;
     else h += `<div style="opacity:.55;align-self:stretch"><b>${P.id}. ???</b> <small>${P.gift ? (P.gift === 'gato' ? 'Alguém de bigodes guarda essa.' : 'Um morador da vila guarda essa página.') : P.night ? 'Só aparece à noite.' : P.lvl && level() < P.lvl ? 'Aparece no nível ' + P.lvl + '.' : P.pre ? 'Aparece mais adiante na história.' : 'Está por aí, brilhando.'}</small></div>`;
   }
   openModal('Diário do Sonho', h + '</div>');
@@ -123,8 +123,8 @@ const HEART_EV = {
     8: { l: [['hana', 'Quando vocês forem a Tóquio de verdade, comam no balcão. É onde o sushi chega mais rápido no coração.']], r: { it: { sushi: 2 }, $: 180 } }
   },
   lucia: {
-    2: { l: [['lucia', 'Cacho bonito é cacho livre. Nada de pente seco, viu? Dedo e creme.'], ['lucia', 'E pro moço loiro: menos gel, por favor.']], r: { xp: 40 } },
-    4: { l: [['lucia', 'Ganhei um kit de maquiagem a mais. Fica pra Piquituxa, ela vai saber usar melhor que eu.']], r: { it: { maquiagem: 1 } } },
+    2: { l: [['lucia', 'Cacho bonito é cacho livre. Nada de pente seco, viu? Dedo e creme.'], ['lucia', 'E pro moço alto: menos gel, por favor.']], r: { xp: 40 } },
+    4: { l: [['lucia', 'Ganhei um kit de maquiagem a mais. Fica pra Ana Julia, ela vai saber usar melhor que eu.']], r: { it: { maquiagem: 1 } } },
     6: { l: [['lucia', 'Eu sou lembrança de uma cabeleireira de verdade, sabia? Ela dava conselho de graça e cobrava só o corte.'], ['lucia', 'Às vezes eu acho que ela também sonha com esse salão.']], r: { $: 120 } },
     8: { l: [['lucia', 'Vocês são o casal mais bonito que já sentou nessa cadeira. E olha que eu já penteei muita noiva.']], r: { it: { perfume: 1 }, $: 150 } }
   },
@@ -217,7 +217,7 @@ function openBoard() {
   let h = '<p style="margin-top:0">Pedidos dos moradores. Renovam todo dia (a cada 24 minutos reais). Entregar rende dinheiro, XP e amizade.</p><div class="grid">';
   for (const r of R) {
     const done = W.req[r.k];
-    h += `<div class="it"><div class="top"><canvas data-ic="${r.it}"></canvas><div><b>${esc(NPCS[r.who].n)}</b><br><small>${r.q}x ${esc(IT[r.it].n)} ${esc(REQ_TXT[r.who])}</small></div></div><small>Recompensa: R$ ${r.$} · ${r.xp} XP · ♥ · Você tem ${invN(r.it)}</small>${done ? '<b style="color:#16a34a">Entregue por ' + esc(CH[done] ? CH[done].nick : '') + '</b>' : `<button class="pri" data-rq="${r.k}" ${invN(r.it) >= r.q ? '' : 'disabled'}>Entregar</button>`}</div>`;
+    h += `<div class="it"><div class="top"><canvas data-ic="${r.it}"></canvas><div><b>${esc(NPCS[r.who].n)}</b><br><small>${r.q}x ${esc(IT[r.it].n)} ${esc(REQ_TXT[r.who])}</small></div></div><small>Recompensa: R$ ${r.$} · ${r.xp} XP · ♥ · Você tem ${invN(r.it)}</small>${done ? '<b style="color:#16a34a">Entregue por ' + esc(CH[done] ? CH[done].name : '') + '</b>' : `<button class="pri" data-rq="${r.k}" ${invN(r.it) >= r.q ? '' : 'disabled'}>Entregar</button>`}</div>`;
   }
   h += `</div><p style="opacity:.75">Pedidos entregues pelo casal: ${(W.st && W.st.req) || 0}</p>`;
   const b = openModal('Quadro de pedidos da Vila Aurora', h); paintIcons(b);
@@ -366,7 +366,7 @@ function checkStreak() {
 }
 function openStreak() {
   const n = streakNext(), cur = ((W.streak || {})[ME] || {}).n || 0, show = n || cur;
-  let h = `<p style="margin-top:0">Entre todo dia pra manter a sequência. Cada dia vale um presente melhor, e o 7º dia traz um presente pra dar pra ${esc(CH[CH[ME].other].nick)}. Depois do 7º, recomeça valendo mais.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">`;
+  let h = `<p style="margin-top:0">Entre todo dia pra manter a sequência. Cada dia vale um presente melhor, e o 7º dia traz um presente pra dar pra ${esc(CH[CH[ME].other].name)}. Depois do 7º, recomeça valendo mais.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">`;
   const base = Math.floor((Math.max(1, show) - 1) / 7) * 7;
   for (let i = 1; i <= 7; i++) {
     const d = base + i, r = streakReward(d), got = n ? d < n : d <= cur, today = n && d === n;

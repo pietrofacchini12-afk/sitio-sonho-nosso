@@ -61,6 +61,7 @@ input,select{font:inherit;font-size:16px;color:#123;border-radius:10px;border:0;
 .sw.on{border-color:#fff}
 #cust{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:14px}
 #custPrev{width:100%;aspect-ratio:3/4;background:radial-gradient(circle at 50% 40%,#3c79a8,#173a56);border-radius:16px}
+@media(max-width:640px){#hudL{max-width:56%;padding:6px 9px!important}#hudL b{font-size:14px!important}#hDate{font-size:11.5px;line-height:1.25}#partner{font-size:11.5px}#money{font-size:17px}#hudR .card{padding:6px 9px!important;font-size:12px}#toasts{top:auto;bottom:300px}.toast{font-size:13px;padding:6px 10px;max-width:80vw}#goal{font-size:12px!important}}
 @media(max-width:640px){#cust{grid-template-columns:1fr}#custPrev{max-height:240px}.bar{width:100px}#hudL b{font-size:15px}}
 #joy{position:fixed;left:18px;bottom:18px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);z-index:6;display:none}
 #joy i{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.5)}
@@ -108,8 +109,8 @@ input,select{font:inherit;font-size:16px;color:#123;border-radius:10px;border:0;
  <h1>Sítio Sonho Nosso</h1>
  <p>Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?</p>
  <div id="who">
-  <button id="wP"><canvas width="120" height="150"></canvas><b>Pietro</b><small>o Neco</small></button>
-  <button id="wA"><canvas width="120" height="150"></canvas><b>Ana Julia</b><small>a Piquituxa</small></button>
+  <button id="wP"><canvas width="120" height="150"></canvas><b>Pietro</b><small>engenheiro</small></button>
+  <button id="wA"><canvas width="120" height="150"></canvas><b>Ana Julia</b><small>advogada</small></button>
  </div>
  <p id="startNote" style="font-size:15px;opacity:.9">Carregando o mundo…</p>
 </div>
@@ -251,11 +252,11 @@ const CITIES = [
 
 // ---------- cachorros ----------
 const BREEDS = [
-  { id: 'caramelo', n: 'Vira-lata caramelo', c: '#d4954a', c2: '#f3d3a3', lvl: 1, cost: 0 },
+  { id: 'caramelo', n: 'Vira-lata caramelo', c: '#d4954a', c2: '#f3d3a3', lvl: 2, cost: 250 },
   { id: 'golden', n: 'Golden', c: '#e8b45a', c2: '#f7dca0', lvl: 3, cost: 300 },
   { id: 'pug', n: 'Pug', c: '#e9d3a8', c2: '#3a2a20', lvl: 4, cost: 350, short: 1 },
   { id: 'husky', n: 'Husky', c: '#8a96a8', c2: '#ffffff', lvl: 6, cost: 500 },
-  { id: 'salsicha', n: 'Salsicha', c: '#7a3b1d', c2: '#c27a4a', lvl: 5, cost: 400, long: 1 },
+  { id: 'salsicha', n: 'Salsicha malhado', c: '#2a2224', c2: '#a7a8b4', lvl: 1, cost: 0 },
   { id: 'poodle', n: 'Poodle', c: '#ffffff', c2: '#f2e6e6', lvl: 7, cost: 550, fluffy: 1 },
   { id: 'border', n: 'Border collie', c: '#1f1f24', c2: '#ffffff', lvl: 9, cost: 650 }
 ];
@@ -335,13 +336,13 @@ const MISSIONS = [
   // Capítulo 1 — Recém-casados
   { id: 'c1_planta', ch: 1, who: 'any', t: 'Primeiras sementes', d: 'Plante 5 sementes nos canteiros da horta.', on: 'plant', n: 5, lvl: 1, xp: 20, $: 30 },
   { id: 'c1_colhe', ch: 1, who: 'any', t: 'A primeira colheita', d: 'Colha 3 alfaces.', on: 'harvest', it: 'alface', n: 3, lvl: 1, xp: 25, $: 40, pre: 'c1_planta' },
-  { id: 'c1_pacoca', ch: 1, who: 'any', t: 'Bom dia, Paçoca!', d: 'Faça carinho no Paçoca, o cachorro caramelo do sítio.', on: 'pet', n: 1, lvl: 1, xp: 15, $: 10 },
-  { id: 'c1_cafe', ch: 1, who: 'pietro', t: 'Café da manhã na cama', d: 'Faça uma omelete (2 ovos do galinheiro) e dê pra Piquituxa.', on: 'gift', it: 'omelete', to: 'ana', n: 1, lvl: 1, xp: 40, $: 30 },
+  { id: 'c1_pacoca', ch: 1, who: 'any', t: 'Bom dia, Paçoca!', d: 'Faça carinho no Paçoca, o salsichinha malhado do sítio.', on: 'pet', n: 1, lvl: 1, xp: 15, $: 10 },
+  { id: 'c1_cafe', ch: 1, who: 'pietro', t: 'Café da manhã na cama', d: 'Faça uma omelete (2 ovos do galinheiro) e dê pra Ana Julia.', on: 'gift', it: 'omelete', to: 'ana', n: 1, lvl: 1, xp: 40, $: 30 },
   { id: 'c1_ler', ch: 1, who: 'ana', t: 'Domingo de leitura', d: 'Leia um livro na estante da sala.', on: 'read', n: 1, lvl: 1, xp: 25, $: 20 },
   { id: 'c1_vende', ch: 1, who: 'any', t: 'Contas da casa', d: 'Venda 10 itens na caixa de vendas da fazenda.', on: 'sell', n: 10, lvl: 1, xp: 30, $: 50 },
   { id: 'c1_pinta', ch: 1, who: 'any', t: 'Arte na parede', d: 'Pinte um quadro no cavalete do ateliê. Ele vai pra parede da sala.', on: 'paint', n: 1, lvl: 1, xp: 30, $: 20 },
   { id: 'c1_pesca', ch: 1, who: 'pietro', t: 'Pescaria no lago', d: 'Pesque um peixe no píer do lago.', on: 'fish', n: 1, lvl: 2, xp: 30, $: 30 },
-  { id: 'c1_lanche', ch: 1, who: 'pietro', t: 'O lanche preferido', d: 'Dê um Pão, carne e queijo pra Piquituxa (dá pra cozinhar ou comprar na Lanchonete do Zé).', on: 'gift', it: 'paocq', to: 'ana', n: 1, lvl: 2, xp: 50, $: 40 },
+  { id: 'c1_lanche', ch: 1, who: 'pietro', t: 'O lanche preferido', d: 'Dê um Pão, carne e queijo pra Ana Julia (dá pra cozinhar ou comprar na Lanchonete do Zé).', on: 'gift', it: 'paocq', to: 'ana', n: 1, lvl: 2, xp: 50, $: 40 },
   { id: 'c1_igreja', ch: 1, who: 'coop', near: 1, t: 'Primeira missa de casados', d: 'Vão juntos à igreja da vila e entrem de mãos dadas.', on: 'church', n: 1, lvl: 2, xp: 80, $: 60,
     end: [['padre', 'Que alegria ver o Pietro e a Ana Julia aqui juntos! Deus abençoe esse lar.'], ['ana', 'Neco, segura minha mão na hora do abraço da paz.'], ['pietro', 'Sempre, Piquituxa.']] },
   { id: 'c1_ovos', ch: 1, who: 'any', t: 'Galinhas felizes', d: 'Colete ovos do galinheiro 3 vezes.', on: 'eggs', n: 3, lvl: 2, xp: 30, $: 30 },
@@ -349,8 +350,8 @@ const MISSIONS = [
   { id: 'c2_volei', ch: 2, who: 'ana', t: 'Rainha da quadra', d: 'Ganhe uma partida de vôlei na quadra da vila.', on: 'volley', n: 1, lvl: 3, xp: 50, $: 50 },
   { id: 'c2_bola', ch: 2, who: 'pietro', t: 'Pelada de quinta', d: 'Ganhe a disputa de pênaltis na quadra da vila.', on: 'soccer', n: 1, lvl: 3, xp: 50, $: 50 },
   { id: 'c2_sushi', ch: 2, who: 'any', t: 'Noite japonesa', d: 'Cozinhe sushi (peixe + arroz + alga).', on: 'cook', it: 'sushi', n: 1, lvl: 3, xp: 50, $: 40 },
-  { id: 'c2_flores', ch: 2, who: 'pietro', t: 'Flores sem motivo', d: 'Deixe flores pra Piquituxa (girassol, rosa ou buquê) na caixa de correio ou na mão.', on: 'gift', it: ['girassol', 'rosa', 'buque'], to: 'ana', n: 1, lvl: 3, xp: 50, $: 30 },
-  { id: 'c2_churras', ch: 2, who: 'ana', t: 'Churrasco pro Neco', d: 'Prepare um churrasco e dê pro Neco.', on: 'gift', it: 'churrasco', to: 'pietro', n: 1, lvl: 4, xp: 60, $: 40 },
+  { id: 'c2_flores', ch: 2, who: 'pietro', t: 'Flores sem motivo', d: 'Deixe flores pra Ana Julia (girassol, rosa ou buquê) na caixa de correio ou na mão.', on: 'gift', it: ['girassol', 'rosa', 'buque'], to: 'ana', n: 1, lvl: 3, xp: 50, $: 30 },
+  { id: 'c2_churras', ch: 2, who: 'ana', t: 'Churrasco pro Pietro', d: 'Prepare um churrasco e dê pro Pietro.', on: 'gift', it: 'churrasco', to: 'pietro', n: 1, lvl: 4, xp: 60, $: 40 },
   { id: 'c2_cinema', ch: 2, who: 'coop', near: 1, t: 'Sessão das sete', d: 'Vão juntos ao Cinema Estrela.', on: 'cinema', n: 1, lvl: 3, xp: 80, $: 50 },
   { id: 'c2_game', ch: 2, who: 'coop', near: 1, t: 'Revanche no videogame', d: 'Joguem videogame juntos na TV da sala.', on: 'tv', n: 1, lvl: 3, xp: 70, $: 30 },
   { id: 'c2_viagem', ch: 2, who: 'any', t: 'Pé na estrada', d: 'Faça a primeira viagem pela estação do sítio.', on: 'trip', n: 1, lvl: 2, xp: 60, $: 0 },
@@ -358,37 +359,37 @@ const MISSIONS = [
   { id: 'c2_dog', ch: 2, who: 'any', t: 'Mais um au-au', d: 'Adote mais um cachorro no Pet Shop Patinhas.', on: 'adopt', n: 1, lvl: 3, xp: 60, $: 0 },
   // Capítulo 3 — "Pi?!"
   { id: 's_pi1', ch: 3, who: 'pietro', t: 'A moça nova da praça', d: 'Tem uma moça nova na praça da vila. Vá dar boas-vindas.', on: 'talk', it: 'vale', n: 1, lvl: 5, xp: 40, $: 0,
-    end: [['vale', 'Oiii! Você é o Pietro, né? Vou te chamar de Pi! Pi, me ajuda a achar o mercado?'], ['pietro', 'É... é ali na frente. E eu sou casado, viu? Com a Ana Julia.'], ['narr', 'Do outro lado da praça, alguém de óculos e cabelo cacheado ouviu tudo.'], ['ana', '...Pi?!']] },
-  { id: 's_pi2', ch: 3, who: 'ana', t: 'Tirar satisfação', d: 'Encontre a Valentina na praça. Hoje ela vai ver quem é a Piquituxa.', on: 'talk', it: 'vale', n: 1, lvl: 5, xp: 40, $: 0, pre: 's_pi1',
+    end: [['vale', 'Oiii! Você é o Pietro, né? Vou te chamar de Pi! Pi, me ajuda a achar o mercado?'], ['pietro', 'É... é ali na frente. E eu sou casado, viu? Com a Ana Julia.'], ['narr', 'Do outro lado da praça, alguém de cabelo cacheado ouviu tudo.'], ['ana', '...Pi?!']] },
+  { id: 's_pi2', ch: 3, who: 'ana', t: 'Tirar satisfação', d: 'Encontre a Valentina na praça. Hoje ela vai ver quem é a Ana Julia.', on: 'talk', it: 'vale', n: 1, lvl: 5, xp: 40, $: 0, pre: 's_pi1',
     end: [['ana', 'Valentina, né? Então... "Pi"?'], ['vale', 'Aaai, você é a esposa! Eu chamo todo mundo de apelido, juro! O padre eu chamo de Tonhão.'], ['ana', 'Hm. Resolve na quadra: uma partida de vôlei. Se eu ganhar, o apelido dele é só meu.'], ['vale', 'Fechado! Mas eu fui do time da escola, hein!']] },
   { id: 's_pi3', ch: 3, who: 'ana', t: 'Duelo na quadra', d: 'Vença a Valentina no vôlei (na quadra da vila).', on: 'volley', n: 1, lvl: 5, xp: 90, $: 60, pre: 's_pi2', hard: 1,
     end: [['vale', 'Tá bom, tá bom! Você joga demais. Prometo: nada de "Pi". Ele é o Pietro.'], ['ana', 'Pode chamar de Pietro mesmo. "Neco" é só meu.'], ['vale', 'Amigas? Eu trago bolo de fubá pra fazer as pazes!'], ['ana', 'Amigas. Mas o bolo tem que ser grande.']] },
-  { id: 's_pi4', ch: 3, who: 'pietro', t: 'Buquê de paz', d: 'Mesmo sem ter feito nada, leve flores pra Piquituxa.', on: 'gift', it: ['buque', 'rosa', 'girassol'], to: 'ana', n: 1, lvl: 5, xp: 60, $: 30, pre: 's_pi3' },
+  { id: 's_pi4', ch: 3, who: 'pietro', t: 'Buquê de paz', d: 'Mesmo sem ter feito nada, leve flores pra Ana Julia.', on: 'gift', it: ['buque', 'rosa', 'girassol'], to: 'ana', n: 1, lvl: 5, xp: 60, $: 30, pre: 's_pi3' },
   { id: 's_pi5', ch: 3, who: 'coop', near: 1, t: 'Pôr do sol no píer', d: 'Fiquem juntos no píer do lago entre 17h e 19h.', on: 'dock', hours: [17, 19], n: 1, lvl: 5, xp: 150, $: 80, pre: 's_pi4',
     end: [['pietro', 'Sabe que só existe uma Piquituxa no mundo, né?'], ['ana', 'Eu sei, Neco. Eu fiquei com ciúmes porque eu te amo demais.'], ['pietro', 'E eu amo esse seu ciúme de óculos tortos.'], ['ana', 'Não estão tortos! ...Estão?'], ['narr', 'O sol se pôs devagar, como se o sonho quisesse que aquele momento durasse mais.']] },
   // Capítulo 4 — Natal (dezembro)
   { id: 'n_arvore', ch: 4, who: 'any', t: 'Árvore de Natal', d: 'Compre a Árvore de Natal na Casa & Decor e monte em casa.', on: 'decor', it: 'arvore', n: 1, lvl: 1, month: 11, xp: 50, $: 0 },
-  { id: 'n_luzes', ch: 4, who: 'pietro', t: 'Pisca-pisca', d: 'A Piquituxa ama o Natal. Coloque o pisca-pisca na casa (Casa & Decor).', on: 'decor', it: 'luzes', n: 1, lvl: 1, month: 11, xp: 60, $: 0 },
+  { id: 'n_luzes', ch: 4, who: 'pietro', t: 'Pisca-pisca', d: 'A Ana Julia ama o Natal. Coloque o pisca-pisca na casa (Casa & Decor).', on: 'decor', it: 'luzes', n: 1, lvl: 1, month: 11, xp: 60, $: 0 },
   { id: 'n_panetone', ch: 4, who: 'ana', t: 'Panetone caseiro', d: 'Asse um panetone (trigo, ovo, uva).', on: 'cook', it: 'panetone', n: 1, lvl: 1, month: 11, xp: 70, $: 40 },
   { id: 'n_boneco', ch: 4, who: 'any', t: 'Neve no Brasil?', d: 'Está nevando no sítio. Isso é estranho... Faça um boneco de neve perto da casa.', on: 'snowman', n: 1, lvl: 1, month: 11, xp: 40, $: 20,
     end: [['narr', 'Neve, calor de dezembro e um boneco de neve de chapéu de palha. Ninguém achou estranho. Quase ninguém.']] },
-  { id: 'n_presenteP', ch: 4, who: 'pietro', t: 'Amigo secreto a dois (Neco)', d: 'Dê um presente de Natal pra Piquituxa.', on: 'gift', to: 'ana', it: '*gift', n: 1, lvl: 1, month: 11, xp: 70, $: 0 },
-  { id: 'n_presenteA', ch: 4, who: 'ana', t: 'Amigo secreto a dois (Piquituxa)', d: 'Dê um presente de Natal pro Neco.', on: 'gift', to: 'pietro', it: '*gift', n: 1, lvl: 1, month: 11, xp: 70, $: 0 },
+  { id: 'n_presenteP', ch: 4, who: 'pietro', t: 'Amigo secreto a dois (Pietro)', d: 'Dê um presente de Natal pra Ana Julia.', on: 'gift', to: 'ana', it: '*gift', n: 1, lvl: 1, month: 11, xp: 70, $: 0 },
+  { id: 'n_presenteA', ch: 4, who: 'ana', t: 'Amigo secreto a dois (Ana Julia)', d: 'Dê um presente de Natal pro Pietro.', on: 'gift', to: 'pietro', it: '*gift', n: 1, lvl: 1, month: 11, xp: 70, $: 0 },
   { id: 'n_ceia', ch: 4, who: 'any', t: 'A ceia', d: 'Prepare a Ceia de Natal (peru, arroz, abóbora).', on: 'cook', it: 'ceia', n: 1, lvl: 2, month: 11, xp: 120, $: 80 },
   { id: 'n_missa', ch: 4, who: 'coop', near: 1, t: 'Missa do Galo', d: 'Vão juntos à igreja à noite (depois das 20h) em dezembro.', on: 'church', hours: [20, 24], n: 1, lvl: 1, month: 11, xp: 150, $: 60,
     end: [['padre', 'Feliz Natal, Pietro e Ana Julia! Que o menino Jesus abençoe vocês.'], ['ana', 'Neco, é o melhor Natal da minha vida.'], ['pietro', 'Você diz isso todo ano.'], ['ana', 'E todo ano é verdade!']] },
-  // Capítulo 5 — Aniversário da Piquituxa (janeiro)
+  // Capítulo 5 — Aniversário da Ana Julia (janeiro)
   { id: 'b_ana1', ch: 5, who: 'pietro', t: 'Operação surpresa', d: 'Combine a surpresa em segredo: converse com a Dona Cida, a Lúcia do salão e o Zé da lanchonete.', on: 'talk', it: ['cida', 'lucia', 'ze'], uniq: 1, n: 3, lvl: 1, month: 0, xp: 60, $: 0 },
   { id: 'b_ana2', ch: 5, who: 'pietro', t: 'Bolo de morango', d: 'Asse um bolo de aniversário.', on: 'cook', it: 'bolo', n: 1, lvl: 1, month: 0, xp: 80, $: 0, pre: 'b_ana1' },
   { id: 'b_ana3', ch: 5, who: 'pietro', t: 'Casa em festa', d: 'Compre Balões e faixa de festa na Casa & Decor.', on: 'decor', it: 'baloes', n: 1, lvl: 1, month: 0, xp: 50, $: 0, pre: 'b_ana2' },
-  { id: 'b_ana4', ch: 5, who: 'coop', near: 1, t: 'A GRANDE SURPRESA', d: 'Levem a Piquituxa pra sala de casa. (Os dois juntos na sala.)', on: 'party', n: 1, lvl: 1, month: 0, xp: 250, $: 150, pre: 'b_ana3', cut: 'partyAna' },
-  // Capítulo 6 — Aniversário do Neco (junho)
+  { id: 'b_ana4', ch: 5, who: 'coop', near: 1, t: 'A GRANDE SURPRESA', d: 'Levem a Ana Julia pra sala de casa. (Os dois juntos na sala.)', on: 'party', n: 1, lvl: 1, month: 0, xp: 250, $: 150, pre: 'b_ana3', cut: 'partyAna' },
+  // Capítulo 6 — Aniversário do Pietro (junho)
   { id: 'b_pi1', ch: 6, who: 'ana', t: 'Churrasco de aniversário', d: 'Prepare um churrasco caprichado.', on: 'cook', it: 'churrasco', n: 1, lvl: 1, month: 5, xp: 70, $: 0 },
-  { id: 'b_pi2', ch: 6, who: 'ana', t: 'Presente de piloto', d: 'Compre uma Camisa de F1 na Boutique e dê pro Neco.', on: 'gift', it: 'camisaf1', to: 'pietro', n: 1, lvl: 1, month: 5, xp: 80, $: 0, pre: 'b_pi1' },
-  { id: 'b_pi3', ch: 6, who: 'coop', near: 1, t: 'Festa do Neco', d: 'Os dois juntos na sala de casa.', on: 'party', n: 1, lvl: 1, month: 5, xp: 250, $: 150, pre: 'b_pi2', cut: 'partyPi' },
+  { id: 'b_pi2', ch: 6, who: 'ana', t: 'Presente de piloto', d: 'Compre uma Camisa de F1 na Boutique e dê pro Pietro.', on: 'gift', it: 'camisaf1', to: 'pietro', n: 1, lvl: 1, month: 5, xp: 80, $: 0, pre: 'b_pi1' },
+  { id: 'b_pi3', ch: 6, who: 'coop', near: 1, t: 'Festa do Pietro', d: 'Os dois juntos na sala de casa.', on: 'party', n: 1, lvl: 1, month: 5, xp: 250, $: 150, pre: 'b_pi2', cut: 'partyPi' },
   // Capítulo 7 — A tempestade (triste/suspense)
   { id: 't_1', ch: 7, who: 'any', t: 'Cadê o Paçoca?', d: 'Depois do trovão, o Paçoca sumiu! Procure pistas: fale com o Tico na vila.', on: 'talk', it: 'tico', n: 1, lvl: 7, xp: 40, $: 0,
-    end: [['tico', 'Eu vi um cachorro caramelo correndo pro lado do lago! Ele tava com medo do trovão...'], ['narr', 'O céu escureceu. Ninguém no sítio conseguia sorrir direito.']] },
+    end: [['tico', 'Eu vi um salsichinha malhado correndo pro lado do lago! Ele tava com medo do trovão...'], ['narr', 'O céu escureceu. Ninguém no sítio conseguia sorrir direito.']] },
   { id: 't_2', ch: 7, who: 'any', t: 'Pegadas na lama', d: 'Procure pistas perto do lago e do galinheiro (3 lugares marcados).', on: 'clue', n: 3, uniq: 1, lvl: 7, xp: 60, $: 0, pre: 't_1' },
   { id: 't_3', ch: 7, who: 'coop', near: 1, t: 'Ninguém solta a mão de ninguém', d: 'Encontrem o Paçoca juntos: ele está escondido no galinheiro. Façam carinho nele.', on: 'pet', n: 1, lvl: 7, xp: 200, $: 50, pre: 't_2',
     end: [['ana', 'PAÇOCA! Seu bobo, a gente ficou desesperado!'], ['pietro', 'Ele tava protegendo os pintinhos da chuva, Piquituxa. Olha.'], ['ana', '...Ele é igual você. Faz drama, mas tem o coração enorme.'], ['narr', 'Naquela noite, os três dormiram amontoados no sofá.']] },
@@ -430,26 +431,26 @@ const MISSIONS = [
   { id: 'so_3', ch: 13, after: 1, who: 'any', t: 'Coração da vila', d: 'Entreguem 25 pedidos no Quadro de pedidos (no total).', chk: () => ((W.st && W.st.req) || 0) >= 25, lvl: 1, xp: 300, $: 300 },
   { id: 'so_4', ch: 13, after: 1, who: 'coop', near: 1, t: 'A aurora', d: 'À noite, os dois juntos no píer. A vila inteira vai estar lá.', on: 'farol', n: 1, lvl: 1, xp: 800, $: 1000, pres: ['so_1', 'so_2', 'so_3'], cut: 'aurora', fx: () => { patch({ flags: { aurora: 1 } }); givePage(24, true); } }
 ];
-const CHAPTERS = { 1: 'Recém-casados', 2: 'Vida na vila', 3: 'Pi?!', 4: 'O Natal da Piquituxa', 5: 'Aniversário da Piquituxa', 6: 'Aniversário do Neco', 7: 'A tempestade', 8: 'Coisas estranhas', 9: 'O despertar', 10: 'Isso é o agora', 11: 'A Vila Aurora', 12: 'O Farol do lago', 13: 'Os Sonhadores', 0: 'Missões do dia' };
+const CHAPTERS = { 1: 'Recém-casados', 2: 'Vida na vila', 3: 'Pi?!', 4: 'O Natal da Ana Julia', 5: 'Aniversário da Ana Julia', 6: 'Aniversário do Pietro', 7: 'A tempestade', 8: 'Coisas estranhas', 9: 'O despertar', 10: 'Isso é o agora', 11: 'A Vila Aurora', 12: 'O Farol do lago', 13: 'Os Sonhadores', 0: 'Missões do dia' };
 
 // missões do dia (infinitas): sorteadas pelo número do dia
 const DAILY = {
   pietro: [
-    { t: 'Surpresa do dia', d: 'Dê qualquer presente pra Piquituxa.', on: 'gift', to: 'ana', n: 1 },
-    { t: 'Comida japonesa pra ela', d: 'Dê sushi pra Piquituxa.', on: 'gift', it: 'sushi', to: 'ana', n: 1 },
+    { t: 'Surpresa do dia', d: 'Dê qualquer presente pra Ana Julia.', on: 'gift', to: 'ana', n: 1 },
+    { t: 'Comida japonesa pra ela', d: 'Dê sushi pra Ana Julia.', on: 'gift', it: 'sushi', to: 'ana', n: 1 },
     { t: 'Pescador', d: 'Pesque 3 peixes.', on: 'fish', n: 3 },
     { t: 'Engenheiro em casa', d: 'Trabalhe no computador do escritório.', on: 'job', n: 1 },
-    { t: 'Flores no correio', d: 'Deixe uma flor pra Piquituxa.', on: 'gift', it: ['girassol', 'rosa', 'buque'], to: 'ana', n: 1 },
+    { t: 'Flores no correio', d: 'Deixe uma flor pra Ana Julia.', on: 'gift', it: ['girassol', 'rosa', 'buque'], to: 'ana', n: 1 },
     { t: 'Futebol', d: 'Ganhe nos pênaltis.', on: 'soccer', n: 1 },
-    { t: 'Bilhetinho', d: 'Escreva um bilhete de amor pra Piquituxa (caixa de correio).', on: 'gift', it: 'bilhete', to: 'ana', n: 1 }
+    { t: 'Bilhetinho', d: 'Escreva um bilhete de amor pra Ana Julia (caixa de correio).', on: 'gift', it: 'bilhete', to: 'ana', n: 1 }
   ],
   ana: [
-    { t: 'Mimo pro Neco', d: 'Dê qualquer presente pro Neco.', on: 'gift', to: 'pietro', n: 1 },
+    { t: 'Mimo pro Pietro', d: 'Dê qualquer presente pro Pietro.', on: 'gift', to: 'pietro', n: 1 },
     { t: 'Advogada do sítio', d: 'Resolva um caso no escritório.', on: 'job', n: 1 },
     { t: 'Vôlei', d: 'Ganhe uma partida de vôlei.', on: 'volley', n: 1 },
     { t: 'Leitura', d: 'Leia na estante da sala.', on: 'read', n: 1 },
     { t: 'Ateliê', d: 'Pinte um quadro.', on: 'paint', n: 1 },
-    { t: 'Bilhetinho', d: 'Escreva um bilhete de amor pro Neco (caixa de correio).', on: 'gift', it: 'bilhete', to: 'pietro', n: 1 },
+    { t: 'Bilhetinho', d: 'Escreva um bilhete de amor pro Pietro (caixa de correio).', on: 'gift', it: 'bilhete', to: 'pietro', n: 1 },
     { t: 'Comidinha', d: 'Cozinhe 2 pratos.', on: 'cook', n: 2 }
   ],
   any: [
@@ -492,7 +493,7 @@ function newWorld() {
     inv: { pietro: { alface: 0 }, ana: { alface: 0 } },
     seeds: { pietro: { alface: 6, tomate: 3 }, ana: { alface: 6, tomate: 3 } },
     done: {}, prog: {}, flags: {}, deco: {}, stove: {},
-    dogs: { d0: { name: 'Paçoca', breed: 'caramelo' } },
+    dogs: { d0: { name: 'Paçoca', breed: 'salsicha' } },
     jobs: { pietro: { t: 0 }, ana: { t: 0 } }, hob: { pietro: {}, ana: {} },
     trips: {}, souv: {}, daily: {}, fr: {}, pages: {}, st: {}, req: {}, streak: {}
   };
@@ -526,7 +527,7 @@ function gameClock() {
   return { dayN, hour, m, di, dn, year, wd: WEEK[dayN % 7], minOfDay };
 }
 function dateStr() { const c = gameClock(); const h = Math.floor(c.hour), mi = Math.floor((c.hour - h) * 60 / 10) * 10; return `${c.wd}, ${c.dn} de ${MONTHS[c.m]} de ${c.year} · ${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`; }
-function specialDay() { const c = gameClock(); if (c.m === 0 && c.di === 1) return 'Aniversário da Piquituxa!'; if (c.m === 5 && c.di === 2) return 'Aniversário do Neco!'; if (c.m === 11 && c.di === 5) return 'Natal!'; if (c.m === 11 && c.di === 6) return 'Véspera de Ano Novo'; return ''; }
+function specialDay() { const c = gameClock(); if (c.m === 0 && c.di === 1) return 'Aniversário da Ana Julia!'; if (c.m === 5 && c.di === 2) return 'Aniversário do Pietro!'; if (c.m === 11 && c.di === 5) return 'Natal!'; if (c.m === 11 && c.di === 6) return 'Véspera de Ano Novo'; return ''; }
 function isNight() { const h = gameClock().hour; return h >= 19 || h < 5.5; }
 function snowing() { const c = gameClock(); return c.m === 11 || (c.m === 0 && c.di < 3); }
 function raining() { const c = gameClock(); if (W && W.done.t_1 && !W.done.t_3) return true; return !snowing() && hash(c.dayN, 7, 3) < 0.18 && c.hour > 13 && c.hour < 18; }
@@ -602,7 +603,7 @@ async function connect() {
     db.collection('gifts').onSnapshot(s => {
       const before = new Set(GIFTS.map(g => g.id));
       GIFTS = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.t - a.t);
-      if (ME && before.size) for (const g of GIFTS) if (!before.has(g.id) && g.to === ME && !g.opened) { toast('Chegou um presente de ' + CH[g.from].nick + ' na caixa de correio!'); sfx('gift'); }
+      if (ME && before.size) for (const g of GIFTS) if (!before.has(g.id) && g.to === ME && !g.opened) { toast('Chegou um presente de ' + CH[g.from].name + ' na caixa de correio!'); sfx('gift'); }
     }, () => { });
   } catch (e) { clearTimeout(timer); fallback(); return; }
   // sala ao vivo (posição do outro jogador)
@@ -613,8 +614,8 @@ async function connect() {
       room.onPeers(change => {
         let best = null;
         for (const p of (change && change.peers) || []) { if (p.sameTab || p.kind === 'agent') continue; const s = p.presence || {}; if (s.c && s.c !== ME && (CH[s.c]) && (!best || (s.t || 0) > (best.t || 0))) best = s; }
-        if (best) { if (!PARTNER) { toast(CH[best.c].nick + ' entrou no sonho!'); sfx('gift'); } PARTNER = Object.assign(PARTNER || {}, best, { seen: now() }); if (PARTNER.rx === undefined) { PARTNER.rx = best.x; PARTNER.ry = best.y; } }
-        else { if (PARTNER) toast(CH[PARTNER.c].nick + ' saiu do sonho.'); PARTNER = null; }
+        if (best) { if (!PARTNER) { toast(CH[best.c].name + ' entrou no sonho!'); sfx('gift'); } PARTNER = Object.assign(PARTNER || {}, best, { seen: now() }); if (PARTNER.rx === undefined) { PARTNER.rx = best.x; PARTNER.ry = best.y; } }
+        else { if (PARTNER) toast(CH[PARTNER.c].name + ' saiu do sonho.'); PARTNER = null; }
         refreshHud();
       });
     }
@@ -826,6 +827,7 @@ function charTop(s) { return 56 * charScale(s); }
 const _dogCache = {};
 function dogSheet(br) {
   if (_dogCache[br]) return _dogCache[br];
+  if (br === 'salsicha') return (_dogCache[br] = makeDachsSheet());
   const B = BREEDS.find(b => b.id === br) || BREEDS[0];
   const src = ART.im.dog, c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0);
   if (br !== 'caramelo') {
@@ -840,6 +842,66 @@ function dogSheet(br) {
   }
   return (_dogCache[br] = c);
 }
+// ---------- salsicha malhado (dachshund arlequim) desenhado em pixel art ----------
+function makeDachsSheet() {
+  const c = document.createElement('canvas'); c.width = 384; c.height = 192; const g = c.getContext('2d');
+  const BASE = '#2a2224', MID = '#3d3335', TAN = '#b8743c', TAN2 = '#d89a5c', SIL = '#a7a8b4', SIL2 = '#d4d5dd', OUT = '#110b0c', NOSE = '#0a0607';
+  const frame = (cx, cy, paint) => {
+    const px = new Map(); const put = (x, y, col) => px.set(x + ',' + y, col);
+    const rect = (x, y, w, h, col) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(x + i, y + j, col); };
+    paint(rect, put);
+    // manchas de arlequim na pelagem preta
+    for (const [k, col] of px) if (col === BASE || col === MID) { const [x, y] = k.split(',').map(Number); const n = hash(Math.floor(x / 3), Math.floor(y / 3), 77) + hash(x, y, 78) * .25; if (n > .98) px.set(k, SIL2); else if (n > .8) px.set(k, SIL); }
+    // contorno
+    for (const k of [...px.keys()]) { const [x, y] = k.split(',').map(Number); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = (x + dx) + ',' + (y + dy); if (!px.has(q)) px.set(q, '#out'); } }
+    for (const [k, col] of px) { const [x, y] = k.split(',').map(Number); g.fillStyle = col === '#out' ? OUT : col; g.fillRect(cx + x, cy + y, 1, 1); }
+  };
+  // sombra
+  const shadow = (cx, cy, w) => { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(cx + 24, cy + 42, w, 3, 0, 0, 7); g.fill(); };
+  const side = (cx, cy, f, flip) => {
+    shadow(cx, cy, 16);
+    const X = x => flip ? 47 - x : x;
+    frame(cx, cy, (rect, put) => {
+      const R = (x, y, w, h, col) => { for (let i = 0; i < w; i++) rect(X(x + i), y, 1, h, col); };
+      const sw = f < 0 ? 0 : Math.round(Math.sin(f / 8 * Math.PI * 2) * 1.5);
+      // pernas (curtinhas)
+      for (const [lx, ph] of [[13, 1], [17, -1], [29, -1], [33, 1]]) { const o = sw * ph; R(lx + o, 36, 3, 5, BASE); R(lx + o, 39, 3, 2, TAN); R(lx + o - (lx < 20 ? 1 : 0), 41, 4, 1, TAN2); }
+      // corpo comprido
+      R(15, 28, 18, 1, MID); R(13, 29, 22, 7, BASE); R(14, 36, 20, 1, BASE); R(12, 33, 7, 4, BASE); R(13, 35, 5, 2, TAN);
+      R(16, 29, 14, 1, MID);
+      // pescoço e cabeça
+      R(10, 23, 7, 8, BASE); R(6, 19, 9, 7, BASE); R(7, 18, 6, 1, BASE); R(2, 23, 6, 4, BASE); R(1, 24, 2, 2, NOSE); R(3, 26, 6, 1, TAN); R(7, 21, 2, 1, TAN2);
+      put(X(7), 22, '#000'); put(X(8), 22, '#000'); put(X(7), 21, BASE);
+      // orelha caída
+      R(11, 20, 3, 10, MID); R(12, 29, 2, 1, MID);
+      // rabo
+      const wag = f < 0 ? Math.round(Math.sin(Date.now()) * 0) : (f % 2); for (let i = 0; i < 6; i++) R(34 + i, 29 - i - (i > 3 ? wag : 0), 2, 1, BASE);
+    });
+  };
+  const front = (cx, cy, f, walk) => {
+    shadow(cx, cy, 8);
+    frame(cx, cy, (rect, put) => {
+      const s = walk ? (f % 2 ? 1 : -1) : 0, bob = !walk && f % 4 === 2 ? 1 : 0;
+      rect(19, 37 + Math.max(0, s), 3, 4 - Math.max(0, s), BASE); rect(26, 37 + Math.max(0, -s), 3, 4 - Math.max(0, -s), BASE); rect(19, 40, 3, 1, TAN2); rect(26, 40, 3, 1, TAN2);
+      rect(19, 29, 10, 9, BASE); rect(21, 32, 6, 5, TAN);
+      rect(19, 17 + bob, 10, 10, BASE); rect(18, 18 + bob, 12, 8, BASE); rect(20, 16 + bob, 8, 1, BASE); rect(21, 24 + bob, 6, 5, TAN); rect(22, 28 + bob, 4, 1, TAN);
+      rect(23, 26 + bob, 2, 2, NOSE); put(20, 21 + bob, '#000'); put(27, 21 + bob, '#000'); put(20, 20 + bob, TAN2); put(27, 20 + bob, TAN2);
+      rect(15, 19 + bob, 3, 11, MID); rect(30, 19 + bob, 3, 11, MID);
+    });
+  };
+  const back = (cx, cy, f, walk) => {
+    shadow(cx, cy, 8);
+    frame(cx, cy, (rect, put) => {
+      const s = walk ? (f % 2 ? 1 : -1) : 0, wag = Math.round(Math.sin(f * 1.6) * 2);
+      rect(19, 37 + Math.max(0, s), 3, 4 - Math.max(0, s), BASE); rect(26, 37 + Math.max(0, -s), 3, 4 - Math.max(0, -s), BASE); rect(19, 40, 3, 1, TAN2); rect(26, 40, 3, 1, TAN2);
+      rect(18, 27, 12, 11, BASE); rect(19, 18, 10, 10, BASE); rect(15, 20, 4, 10, MID); rect(29, 20, 4, 10, MID);
+      for (let i = 0; i < 7; i++) rect(23 + Math.round(wag * i / 7), 27 - i, 2, 1, BASE);
+    });
+  };
+  for (let i = 0; i < 8; i++) { front(i * 48, 0, i, i >= 4); side(i * 48, 48, i, false); side(i * 48, 96, i, true); back(i * 48, 144, i, i >= 4); }
+  return c;
+}
+function myDogBreed() { return (W && W.dogs && W.dogs.d0 && W.dogs.d0.breed) || 'salsicha'; }
 function drawDog(g, x, y, br, dir, t, moving, sit) {
   if (!ART.ok) return; const sh = dogSheet(br); const B = BREEDS.find(b => b.id === br) || BREEDS[0];
   const sc = B.short ? .78 : B.long ? .85 : B.fluffy ? .9 : 1; let row, col;
@@ -1295,7 +1357,7 @@ function drawCoop(g, x0, y0, t) {
   spr(g, 'crateS', x0 + 96, y0 + 88, .5, 1, 1);
   plaque(g, x0 + 50, y0 + 4, 'GALINHEIRO', 7);
   if (animalReady('chick')) { g.fillStyle = '#fff4e0'; ell(g, x0 + 50, y0 - 10 + Math.sin(t * 4) * 2, 5, 7); g.fill(); g.strokeStyle = '#8a6a3a'; g.lineWidth = 1; g.stroke(); }
-  if (W && W.done.t_2 && !W.done.t_3) drawDog(g, x0 + 50, y0 + 100, 'caramelo', 0, t, false, true);
+  if (W && W.done.t_2 && !W.done.t_3) drawDog(g, x0 + 50, y0 + 100, myDogBreed(), 0, t, false, true);
 }
 function drawPlazaFountain(g, x, y, t) {
   softShadow(g, x, y - 6, 52, 14, .22);
@@ -1773,7 +1835,7 @@ function drawWorld(t) {
   if (curMap.id === 'farm') { for (const c of curMap.chickens) list.push({ y: c.y, f: () => drawChicken(g, c.x, c.y, t, c.f) }); }
   for (const d of dogs) list.push({ y: d.y, f: () => { drawDog(g, d.x, d.y, d.breed, d.dir, t, d.moving, false); } });
   for (const n of npcs) list.push({ y: n.y, f: () => { drawChar(g, n.x, n.y, Object.assign({}, DEFLOOK.pietro, NPCS[n.id].look), n.dir, t + n.x, n.moving, NPCS[n.id].s); nameTag(g, n.x, n.y - 58 * NPCS[n.id].s, NPCS[n.id].n, '#fff'); } });
-  if (PARTNER && PARTNER.m === curMap.id) { const P = PARTNER; list.push({ y: P.ry, f: () => { drawChar(g, P.rx, P.ry, LOOKS[P.c], P.d, t, P.mv, HEIGHT[P.c]); nameTag(g, P.rx, P.ry - 64 * HEIGHT[P.c], CH[P.c].nick, P.c === 'ana' ? '#ffb3d1' : '#a5d8ff'); } }); }
+  if (PARTNER && PARTNER.m === curMap.id) { const P = PARTNER; list.push({ y: P.ry, f: () => { drawChar(g, P.rx, P.ry, LOOKS[P.c], P.d, t, P.mv, HEIGHT[P.c]); nameTag(g, P.rx, P.ry - 64 * HEIGHT[P.c], CH[P.c].name, P.c === 'ana' ? '#ffb3d1' : '#a5d8ff'); } }); }
   list.push({ y: player.y, f: () => { drawChar(g, player.x, player.y, LOOKS[ME], player.dir, t, player.moving, HEIGHT[ME], { hold: player.hold }); } });
   list.sort((a, b) => a.y - b.y); for (const it of list) it.f();
   for (const p of particles) if (p.k !== 'snow' && p.k !== 'rain') drawParticle(g, p);
@@ -1784,7 +1846,7 @@ function drawWorld(t) {
   for (const p of particles) if (p.k === 'snow' || p.k === 'rain') drawParticle(g, p);
   g.setTransform(1, 0, 0, 1, 0, 0);
   drawLighting(g);
-  drawPartnerArrow(g);
+  drawPartnerArrow(g); drawTutArrow(g);
   if (fadeA > 0) { g.fillStyle = `rgba(0,0,0,${fadeA})`; g.fillRect(0, 0, cv.width, cv.height); }
 }
 function nameTag(g, x, y, s, c) { g.font = '600 9px Fredoka'; g.textAlign = 'center'; const w = g.measureText(s).width + 10; g.fillStyle = 'rgba(10,25,40,.7)'; rr(g, x - w / 2, y - 9, w, 13, 6); g.fill(); g.fillStyle = c; g.fillText(s, x, y + 1); }
@@ -1800,7 +1862,7 @@ function findFocus() {
     const dd = Math.hypot(d.x - fx, (d.y - 8) - fy); if (dd < o.r + 8 && dd < bd) { bd = dd; best = o; }
   }
   for (const n of npcs) { const dd = Math.hypot(n.x - fx, n.y - 8 - fy); if (dd < 30 && dd < bd) { bd = dd; best = { npc: n, x: n.x, y: n.y, label: 'Conversar com ' + NPCS[n.id].n, act: () => talkNPC(n.id, n) }; } }
-  if (PARTNER && PARTNER.m === curMap.id) { const dd = Math.hypot(PARTNER.rx - fx, PARTNER.ry - 8 - fy); if (dd < 34 && dd < bd) { best = { x: PARTNER.rx, y: PARTNER.ry, label: 'Interagir com ' + CH[PARTNER.c].nick, act: () => partnerAct() }; } }
+  if (PARTNER && PARTNER.m === curMap.id) { const dd = Math.hypot(PARTNER.rx - fx, PARTNER.ry - 8 - fy); if (dd < 34 && dd < bd) { best = { x: PARTNER.rx, y: PARTNER.ry, label: 'Interagir com ' + CH[PARTNER.c].name, act: () => partnerAct() }; } }
   for (const d of dogs) { const dd = Math.hypot(d.x - fx, d.y - fy); if (dd < 26 && dd < bd) { bd = dd; best = { x: d.x, y: d.y, label: 'Carinho no ' + d.name, act: () => petDog(d) }; } }
   return best;
 }
@@ -1861,15 +1923,15 @@ function refreshHud() {
   if (!W || !ME) return;
   $('money').textContent = 'R$ ' + money().toLocaleString('pt-BR');
   const L = levelFromXp(totalXp()); $('lvl').textContent = L.l; $('xpb').style.width = (L.rest / L.need * 100) + '%';
-  const sp = specialDay(); $('hDate').textContent = dateStr() + (sp ? ' · ' + sp : '');
-  $('hName').textContent = CH[ME].name + ' (' + CH[ME].nick + ')' + (curMap ? ' · ' + curMap.name : '');
+  const sp = specialDay(); $('hDate').textContent = (innerWidth > 640 ? dateStr() : dateStr().replace(/ de 20\d\d/, '')) + (sp ? ' · ' + sp : '');
+  $('hName').textContent = CH[ME].name + (curMap && innerWidth > 640 ? ' · ' + curMap.name : '');
   const o = CH[ME].other;
   partnerHudHtml(); refreshGoal();
 }
 // ---------- diálogo ----------
 let dlgQ = [], dlgCb = null;
-const SPEAK = { narr: { n: '' }, pietro: { n: 'Neco' }, ana: { n: 'Piquituxa' }, gato: { n: 'Sr. Bigode' } };
-function speakerName(k) { if (SPEAK[k]) return k === 'pietro' || k === 'ana' ? (CH[k].name + ' (' + CH[k].nick + ')') : SPEAK[k].n; return NPCS[k] ? NPCS[k].n : k; }
+const SPEAK = { narr: { n: '' }, pietro: { n: 'Pietro' }, ana: { n: 'Ana Julia' }, gato: { n: 'Sr. Bigode' } };
+function speakerName(k) { if (SPEAK[k]) return k === 'pietro' || k === 'ana' ? CH[k].name : SPEAK[k].n; return NPCS[k] ? NPCS[k].n : k; }
 function say(lines, cb) { dlgQ = lines.slice(); dlgCb = cb || null; paused = true; dlgShow(); }
 function dlgOpen() { return $('dlg').style.display === 'block'; }
 function dlgShow() {
@@ -1932,7 +1994,7 @@ function missionMine(m) { return m.who === 'any' || m.who === 'coop' || m.who ==
 // dispara um evento de jogo
 function ev(on, data = {}) {
   if (!W) return;
-  try { statHook(on, data); } catch (e) { }
+  try { statHook(on, data); tutEv(on); } catch (e) { }
   const h = gameClock().hour;
   for (const m of activeMissions()) {
     if (m.on !== on || !missionMine(m)) continue;
@@ -1940,7 +2002,7 @@ function ev(on, data = {}) {
     if (m.to && data.to !== m.to) continue;
     if (m.hours && !(h >= m.hours[0] && h < m.hours[1])) continue;
     if (m.hard && !data.hard) continue;
-    if (m.near && !partnerNear(m.near === 1 ? 7 : m.near)) { if (m.who === 'coop') toast('"' + m.t + '" precisa de ' + CH[CH[ME].other].nick + ' online e perto de você.'); continue; }
+    if (m.near && !partnerNear(m.near === 1 ? 7 : m.near)) { if (m.who === 'coop') toast('"' + m.t + '" precisa de ' + CH[CH[ME].other].name + ' online e perto de você.'); continue; }
     let key = m.id;
     if (m.uniq) { const seenKey = 'u_' + m.id + '_' + (data.it ?? data.k ?? ''); if (W.flags[seenKey]) continue; patch({ flags: { [seenKey]: 1 } }); }
     const n = (W.prog[key] || 0) + 1;
@@ -1958,8 +2020,9 @@ function completeMission(m) {
 }
 
 function openMissions() {
+  tutEv('mis');
   const list = activeMissions();
-  const tag = m => m.who === 'pietro' ? '<span class="tag p">Neco</span>' : m.who === 'ana' ? '<span class="tag a">Piquituxa</span>' : m.who === 'coop' ? '<span class="tag c">Os dois juntos</span>' : '<span class="tag s">Qualquer um</span>';
+  const tag = m => m.who === 'pietro' ? '<span class="tag p">Pietro</span>' : m.who === 'ana' ? '<span class="tag a">Ana Julia</span>' : m.who === 'coop' ? '<span class="tag c">Os dois juntos</span>' : '<span class="tag s">Qualquer um</span>';
   const groups = {};
   for (const m of list) (groups[m.ch] = groups[m.ch] || []).push(m);
   let h = `<p style="margin-top:0">Missões com <span class="tag c">Os dois juntos</span> só contam com os dois online e perto. As outras cada um faz quando quiser: o progresso é do casal.</p>`;
@@ -2005,7 +2068,7 @@ function plant(i, k, quiet) { seedAdd(k, -1); patch({ plots: { ['p' + i]: { c: k
 const ANIM = { chick: { t: 240, it: 'ovo', n: 3, ev: 'eggs', label: 'ovos' }, cow: { t: 420, it: 'leite', n: 2, ev: 'milk', label: 'leite' } };
 function animalReady(k) { return W && now() - (W.animals[k].t || 0) >= ANIM[k].t * 1000; }
 function collectAnimal(k) {
-  if (k === 'chick' && W.done.t_2 && !W.done.t_3) { ev('pet', {}); if (W.done.t_3) placeDogs(); else toast('O Paçoca está aqui, tremendo! Chame ' + CH[CH[ME].other].nick + ' pra encontrarem ele juntos.'); return; }
+  if (k === 'chick' && W.done.t_2 && !W.done.t_3) { ev('pet', {}); if (W.done.t_3) placeDogs(); else toast('O Paçoca está aqui, tremendo! Chame ' + CH[CH[ME].other].name + ' pra encontrarem ele juntos.'); return; }
   const A = ANIM[k];
   if (!animalReady(k)) { toast('Volte em ' + fmtT(A.t - (now() - W.animals[k].t) / 1000) + ' pra pegar ' + A.label + '.'); return; }
   const n = A.n + (level() >= 6 ? 1 : 0) + (W.after ? 2 : 0);
@@ -2014,19 +2077,20 @@ function collectAnimal(k) {
 
 // ---------- mochila ----------
 function openInventory() {
+  tutEv('inv');
   const inv = W.inv[ME] || {}, keys = Object.keys(inv).filter(k => inv[k] > 0 && IT[k]);
   const seeds = Object.keys(W.seeds[ME] || {}).filter(k => seedN(k) > 0);
-  let h = keys.length ? `<div class="grid">${keys.map(k => itemBtn(k, inv[k], `<div class="row"><button data-g="${k}">Dar pra ${CH[CH[ME].other].nick}</button>${IT[k].food ? `<button data-e="${k}">Comer</button>` : ''}</div>`)).join('')}</div>` : '<p>Mochila vazia. Colha, pesque, cozinhe ou compre na vila.</p>';
+  let h = keys.length ? `<div class="grid">${keys.map(k => itemBtn(k, inv[k], `<div class="row"><button data-g="${k}">Dar pra ${CH[CH[ME].other].name}</button>${IT[k].food ? `<button data-e="${k}">Comer</button>` : ''}</div>`)).join('')}</div>` : '<p>Mochila vazia. Colha, pesque, cozinhe ou compre na vila.</p>';
   h += `<h3>Sementes</h3>` + (seeds.length ? `<div class="grid">${seeds.map(k => itemBtn(k, seedN(k) + ' sementes')).join('')}</div>` : '<p>Nenhuma semente.</p>');
   const souv = Object.keys(W.souv || {}); if (souv.length) h += `<h3>Lembranças de viagem</h3><p>${souv.map(esc).join(' · ')}</p>`;
-  const b = openModal('Mochila de ' + CH[ME].nick, h); paintIcons(b);
+  const b = openModal('Mochila de ' + CH[ME].name, h); paintIcons(b);
   b.querySelectorAll('[data-g]').forEach(x => x.onclick = () => giftFlow(x.dataset.g));
   b.querySelectorAll('[data-e]').forEach(x => x.onclick = () => { invAdd(x.dataset.e, -1); addXp(2); toast('Hmm, que delícia!'); closeModal(); });
 }
 // ---------- presentes ----------
 function giftFlow(k) {
   const o = CH[ME].other;
-  const b = openModal('Presente pra ' + CH[o].nick, `<div class="row">${itemBtn(k, invN(k))}</div><p>Escreva um bilhete (opcional):</p><input id="gnote" maxlength="140" style="width:100%" placeholder="Pra minha ${esc(CH[o].nick)}..."><div class="row" style="margin-top:10px"><button class="pri" id="gsend">${partnerNear(3) ? 'Entregar na mão' : 'Deixar na caixa de correio'}</button></div>`);
+  const b = openModal('Presente pra ' + CH[o].name, `<div class="row">${itemBtn(k, invN(k))}</div><p>Escreva um bilhete (opcional):</p><input id="gnote" maxlength="140" style="width:100%" placeholder="Pra minha ${esc(CH[o].name)}..."><div class="row" style="margin-top:10px"><button class="pri" id="gsend">${partnerNear(3) ? 'Entregar na mão' : 'Deixar na caixa de correio'}</button></div>`);
   paintIcons(b);
   $('gsend').onclick = async () => {
     const note = $('gnote').value.trim().slice(0, 140);
@@ -2035,19 +2099,19 @@ function giftFlow(k) {
     const ok = await sendGift({ from: ME, to: o, item: k, note, t: now(), opened: 0 });
     if (!ok) { invAdd(k, 1); return; }
     const love = LOVES[o].includes(k); addXp(love ? 15 : 6); sfx('gift'); burst(player.x, player.y - 40, 'heart', love ? 14 : 6);
-    toast(love ? CH[o].nick + ' vai amar isso!' : 'Presente enviado!');
+    toast(love ? CH[o].name + ' vai amar isso!' : 'Presente enviado!');
     ev('gift', { it: k, to: o }); closeModal();
   };
 }
 function writeNote() {
   const o = CH[ME].other;
-  openModal('Bilhete de amor', `<p>Escreva um bilhete pra ${esc(CH[o].nick)}. Ele chega na caixa de correio.</p><textarea id="bn" maxlength="200" rows="4" style="width:100%;font:inherit;font-size:16px;border-radius:10px;padding:8px"></textarea><div class="row" style="margin-top:8px"><button class="pri" id="bsend">Enviar</button></div>`);
+  openModal('Bilhete de amor', `<p>Escreva um bilhete pra ${esc(CH[o].name)}. Ele chega na caixa de correio.</p><textarea id="bn" maxlength="200" rows="4" style="width:100%;font:inherit;font-size:16px;border-radius:10px;padding:8px"></textarea><div class="row" style="margin-top:8px"><button class="pri" id="bsend">Enviar</button></div>`);
   $('bsend').onclick = async () => { const note = $('bn').value.trim().slice(0, 200); if (!note) return; const ok = await sendGift({ from: ME, to: o, item: 'bilhete', note, t: now(), opened: 0 }); if (ok) { addXp(8); sfx('gift'); toast('Bilhete enviado!'); ev('gift', { it: 'bilhete', to: o }); closeModal(); } };
 }
 function openMailbox() {
   const mine = GIFTS.filter(g => g.to === ME).slice(0, 30);
-  let h = `<div class="row"><button class="pri" id="mbNote">Escrever bilhete pra ${esc(CH[CH[ME].other].nick)}</button></div>`;
-  h += mine.length ? mine.map(g => `<div class="ms ${g.opened ? 'done' : ''}"><div class="row"><canvas data-ic="${IT[g.item] ? g.item : 'bilhete'}"></canvas><div><b>${esc(IT[g.item] ? IT[g.item].n : 'Presente')}</b> de ${esc(CH[g.from] ? CH[g.from].nick : '?')}<br>${g.note ? '<i>"' + esc(g.note) + '"</i>' : ''}</div></div>${g.opened ? '' : `<button data-o="${esc(g.id)}" style="margin-top:6px">Abrir</button>`}</div>`).join('') : '<p>Nada na caixa ainda.</p>';
+  let h = `<div class="row"><button class="pri" id="mbNote">Escrever bilhete pra ${esc(CH[CH[ME].other].name)}</button></div>`;
+  h += mine.length ? mine.map(g => `<div class="ms ${g.opened ? 'done' : ''}"><div class="row"><canvas data-ic="${IT[g.item] ? g.item : 'bilhete'}"></canvas><div><b>${esc(IT[g.item] ? IT[g.item].n : 'Presente')}</b> de ${esc(CH[g.from] ? CH[g.from].name : '?')}<br>${g.note ? '<i>"' + esc(g.note) + '"</i>' : ''}</div></div>${g.opened ? '' : `<button data-o="${esc(g.id)}" style="margin-top:6px">Abrir</button>`}</div>`).join('') : '<p>Nada na caixa ainda.</p>';
   const b = openModal('Caixa de correio', h); paintIcons(b);
   $('mbNote').onclick = writeNote;
   b.querySelectorAll('[data-o]').forEach(x => x.onclick = async () => { const g = GIFTS.find(q => q.id === x.dataset.o); if (!g || g.opened) return; await openGift(g); if (g.item !== 'bilhete' && IT[g.item]) invAdd(g.item, 1); addXp(LOVES[ME].includes(g.item) ? 10 : 4); sfx('gift'); burst(player.x, player.y - 40, 'heart', 12); say([[ME, g.item === 'bilhete' ? 'Um bilhete do ' + (ME === 'ana' ? 'Neco' : 'da Piquituxa') + '... "' + (g.note || '') + '"' : (LOVES[ME].includes(g.item) ? 'AAAH, ' + IT[g.item].n + '! Eu amo!' : 'Que fofo, ' + IT[g.item].n + '!') + (g.note ? ' E tem bilhete: "' + g.note + '"' : '')]]); closeModal(); });
@@ -2195,14 +2259,14 @@ function hobby(k, txt, xp) {
 function readAct() { hobby('ler', ME === 'ana' ? 'Ana Julia leu mais um capítulo do romance (e um de Direito Civil).' : 'Pietro leu sobre motores de F1 e cochilou na página 3.', 6); ev('read', {}); }
 function tvAct() {
   say([[ME, 'O que vamos fazer na TV?', [
-    ['Jogar videogame', () => { hobby('tv', ME === 'pietro' ? 'Neco zerou mais uma fase!' : 'Piquituxa ganhou do Neco de novo!', 6); ev('tv', { k: 'game' }); }],
+    ['Jogar videogame', () => { hobby('tv', ME === 'pietro' ? 'Pietro zerou mais uma fase!' : 'Ana Julia ganhou do Pietro de novo!', 6); ev('tv', { k: 'game' }); }],
     ['Assistir F1', () => { hobby('f1', 'Largada! Que corrida!', 5); ev('tv', { k: 'f1' }); }],
     ['Ver um filme', () => { hobby('filme', 'Filme de romance com pipoca.', 5); ev('tv', { k: 'filme' }); if (invN('pipoca')) { invAdd('pipoca', -1); addXp(4); } }],
     ['Nada', () => { }]]]]);
 }
 function clockAct() { if (W.done.e_gato && !W.done.e_relogio) { ev('clock', {}); return; } toast('São ' + dateStr().split('·')[1].trim() + '.'); }
 function doorAct() { ev('door', {}); if (!W.done.e_porta) say([['narr', 'A maçaneta só gira quando os dois seguram juntos.']]); }
-function clueAct(i) { const t = ['Pegadas de patinha na lama, indo pro lado do galinheiro...', 'Um tufo de pelo caramelo preso na cerca.', 'Uma coleira com plaquinha "Paçoca". Ele passou por aqui!'][i]; say([['narr', t]], () => ev('clue', { it: i })); }
+function clueAct(i) { const t = ['Pegadas de patinha na lama, indo pro lado do galinheiro...', 'Um tufo de pelo pretinho e prateado preso na cerca.', 'Uma coleira com plaquinha "Paçoca". Ele passou por aqui!'][i]; say([['narr', t]], () => ev('clue', { it: i })); }
 function snowmanAct() { const k = 'snow' + gameClock().year; if (W.flags[k]) { toast('Que boneco lindo. Até de chapéu de palha!'); return; } patch({ flags: { [k]: 1 } }); addXp(8); burst(player.x, player.y - 30, 'spark', 10); ev('snowman', {}); }
 function swingAct() { hobby('balanco', 'Balançando debaixo do ipê...', 4); if (partnerNear(3)) { burst(player.x, player.y - 40, 'heart', 10); toast('Balançando juntinhos!'); } }
 function dockAct() { ev('dock', {}); if (isNight()) ev('farol', {}); if (partnerNear(3)) { burst(player.x, player.y - 40, 'heart', 8); } else hobby('pier', 'Que vista bonita do píer.', 3); }
@@ -2210,7 +2274,7 @@ function fountainAct() { if (!spend(1)) return; burst(player.x, player.y - 30, '
 function tableAct() { if (partnerNear(3)) { const food = Object.keys(W.inv[ME]).find(k => IT[k] && IT[k].food && invN(k) > 0); if (food) { invAdd(food, -1); addXp(15); burst(player.x, player.y - 40, 'heart', 10); say([[ME, 'Jantarzinho a dois: ' + IT[food].n + '!'], [CH[ME].other, 'Ficou uma delícia!']]); ev('cook', { it: 'jantar' }); return; } } toast('Sentem juntos com alguma comida na mochila pra um jantar a dois.'); }
 function partnerAct() {
   const o = CH[ME].other;
-  say([[ME, 'Oi, ' + CH[o].nick + '!', [
+  say([[ME, 'Oi, ' + CH[o].name + '!', [
     ['Dar um abraço', () => { burst(player.x, player.y - 40, 'heart', 14); sfx('gift'); netEmit('fx', { c: ME, k: 'hug' }); hobby('abraco', 'Abraço apertado!', 5); }],
     ['Dar um beijo', () => { burst(player.x, player.y - 44, 'heart', 18); sfx('gift'); netEmit('fx', { c: ME, k: 'kiss' }); BUB[ME] = { emo: '😘', t: now() }; hobby('beijo', 'Beijinho!', 4); }],
     ['Dar um presente', () => openInventory()],
@@ -2233,7 +2297,7 @@ function courtAct() {
   say([['marcos', 'Quadra livre! Vai de quê?', [['Vôlei', () => startVolley()], ['Pênaltis', () => startSoccer()], ['Agora não', () => { }]]]]);
 }
 function jobAct(who) {
-  if (who !== ME) { toast(who === 'pietro' ? 'Esse é o computador do Neco (engenheiro). Ele que programa aqui!' : 'Essa é a mesa da Piquituxa (advogada). Os processos são dela!'); return; }
+  if (who !== ME) { toast(who === 'pietro' ? 'Esse é o computador do Pietro (engenheiro). Ele que programa aqui!' : 'Essa é a mesa da Ana Julia (advogada). Os processos são dela!'); return; }
   const left = 150 - (now() - (W.jobs[ME].t || 0)) / 1000;
   if (left > 0) { toast('Descansa um pouco! Próximo trabalho em ' + fmtT(left)); return; }
   if (ME === 'pietro') startCodeGame(); else startLawGame();
@@ -2247,7 +2311,7 @@ function jobPay(ok) {
 function openGallery() {
   const ex = PAINTINGS.filter(p => p.expo);
   let h = `<p style="margin-top:0">Quadros pintados no ateliê do sítio. Expor um quadro dá XP e um cachê.</p><div class="grid">`;
-  for (const p of PAINTINGS.slice(0, 24)) h += `<div class="it"><canvas data-pt="${esc(p.id)}" width="96" height="64" style="width:100%;height:auto;image-rendering:pixelated;border:4px solid #c99a2e;border-radius:4px"></canvas><b>${esc(p.title || 'Sem título')}</b><small>por ${esc(CH[p.by] ? CH[p.by].nick : '?')}</small>${p.expo ? '<span class="tag d">Exposto</span>' : `<button data-ex="${esc(p.id)}">Expor (+R$ 40)</button>`}</div>`;
+  for (const p of PAINTINGS.slice(0, 24)) h += `<div class="it"><canvas data-pt="${esc(p.id)}" width="96" height="64" style="width:100%;height:auto;image-rendering:pixelated;border:4px solid #c99a2e;border-radius:4px"></canvas><b>${esc(p.title || 'Sem título')}</b><small>por ${esc(CH[p.by] ? CH[p.by].name : '?')}</small>${p.expo ? '<span class="tag d">Exposto</span>' : `<button data-ex="${esc(p.id)}">Expor (+R$ 40)</button>`}</div>`;
   h += '</div>' + (PAINTINGS.length ? '' : '<p>Nenhum quadro ainda. Pinte no cavalete do ateliê!</p>');
   const b = openModal('Galeria do Sítio', h);
   b.querySelectorAll('canvas[data-pt]').forEach(c => { const p = PAINTINGS.find(x => x.id === c.dataset.pt); if (p) { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(paintingCanvas(p), 0, 0, 96, 64); } });
@@ -2263,10 +2327,10 @@ function tickWorld() {
   lastDay = c.dayN;
   const sp = specialDay(); if (sp && sp !== lastSpecial) { toast(sp, 5000); if (sp.startsWith('Natal')) burst(player.x, player.y - 40, 'conf', 30); }
   lastSpecial = sp;
-  if (c.m === 0 && c.di === 1 && ME === 'ana' && !W.flags['bday_a_' + c.year]) { patch({ flags: { ['bday_a_' + c.year]: 1 } }); say([['narr', 'Hoje é 8 de janeiro: aniversário da Piquituxa! Será que o Neco preparou alguma coisa?']]); }
-  if (c.m === 5 && c.di === 2 && ME === 'pietro' && !W.flags['bday_p_' + c.year]) { patch({ flags: { ['bday_p_' + c.year]: 1 } }); say([['narr', 'Hoje é 9 de junho: aniversário do Neco! Cheiro de churrasco no ar...']]); }
+  if (c.m === 0 && c.di === 1 && ME === 'ana' && !W.flags['bday_a_' + c.year]) { patch({ flags: { ['bday_a_' + c.year]: 1 } }); say([['narr', 'Hoje é 8 de janeiro: aniversário da Ana Julia! Será que o Pietro preparou alguma coisa?']]); }
+  if (c.m === 5 && c.di === 2 && ME === 'pietro' && !W.flags['bday_p_' + c.year]) { patch({ flags: { ['bday_p_' + c.year]: 1 } }); say([['narr', 'Hoje é 9 de junho: aniversário do Pietro! Cheiro de churrasco no ar...']]); }
   // festa dos aniversários: dispara quando os dois estão na sala
-  checkChkMissions(); checkAchievements(); checkStreak();
+  checkChkMissions(); checkAchievements(); tutTick(); if (!TUT && tutDone()) checkStreak();
   if (curMap && curMap.id === 'house' && player.y > 9 * TS && player.x < 14 * TS && partnerNear(8)) ev('party', {});
 }
 
@@ -2344,7 +2408,7 @@ function startVolley() {
       const rl = hard ? NPCS.vale.look : NPCS.marcos.look; g.save(); g.translate(540, 380); g.scale(3, 3); drawChar(g, 0, 0, Object.assign({}, DEFLOOK.pietro, rl), 1, S.t + 2, false, 1); g.restore();
       if (S.cool <= 0 || S.done) { g.fillStyle = '#ffd54a'; circ(g, S.bx, S.by, 12); g.fill(); g.strokeStyle = '#3b82f6'; g.lineWidth = 2; g.beginPath(); g.arc(S.bx - 10, S.by, 12, -.8, .8); g.stroke(); }
       if (S.side === 1 && S.ph > .78 && S.ph < 1.05) { g.strokeStyle = '#7bd65a'; g.lineWidth = 4; circ(g, S.bx, S.by, 20); g.stroke(); }
-      miniText(g, CH[ME].nick + ' ' + S.me + ' x ' + S.op + ' ' + rival, 320, 50, 30); miniText(g, S.msg, 320, 90, 22, '#ffcc33');
+      miniText(g, CH[ME].name + ' ' + S.me + ' x ' + S.op + ' ' + rival, 320, 50, 30); miniText(g, S.msg, 320, 90, 22, '#ffcc33');
     }
   });
   function next() {
@@ -2372,7 +2436,7 @@ function startSoccer() {
   });
 }
 
-// ---------- trabalho: programar (Neco) ----------
+// ---------- trabalho: programar (Pietro) ----------
 function startCodeGame() {
   const A = ['↑', '↓', '←', '→'], K = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
   const seq = Array.from({ length: 6 + Math.min(4, Math.floor(level() / 3)) }, () => pick(A)); let i = 0, t0 = now(), over = false;
@@ -2384,7 +2448,7 @@ function startCodeGame() {
   const tick = () => { if (over || $('modal').style.display !== 'flex') { removeEventListener('keydown', kh, true); return; } const l = 10 - (now() - t0) / 1000; $('ctime').textContent = 'Tempo: ' + l.toFixed(1) + 's'; if (l <= 0) { over = true; closeModal(); toast('O tempo acabou!'); jobPay(false); removeEventListener('keydown', kh, true); return; } requestAnimationFrame(tick); };
   show(); tick();
 }
-// ---------- trabalho: advocacia (Piquituxa) ----------
+// ---------- trabalho: advocacia (Ana Julia) ----------
 const CASES = [
   ['A vizinha diz que a galinha do Seu Jorge invade o quintal e come as couves dela.', ['Pedir que ele ajuste a cerca e pague as couves.', 'Mandar prender a galinha.', 'Mudar de cidade.'], 0],
   ['Um cliente comprou uma geladeira que veio quebrada, e a loja não quer trocar.', ['O cliente tem direito à troca ou conserto pelo Código de Defesa do Consumidor.', 'Azar do cliente.', 'Ele deve comprar outra.'], 0],
@@ -2440,7 +2504,7 @@ function openCustom(mode) {
   $('cOk').onclick = () => {
     const c = cost(); if (c && !spend(c)) return;
     LOOKS[ME] = clone(custLook); saveLook(); sfx('gift'); burst(player.x, player.y - 40, 'spark', 12);
-    if (c) { addXp(8); toast('Visual novo! ' + (ME === 'ana' ? 'O Neco vai babar.' : 'A Piquituxa vai amar.')); } else toast('Prontinho!');
+    if (c) { addXp(8); toast('Visual novo! ' + (ME === 'ana' ? 'O Pietro vai babar.' : 'A Ana Julia vai amar.')); } else toast('Prontinho!');
     closeModal();
   };
   upd();
@@ -2514,7 +2578,7 @@ function visitCity(C) {
   b.querySelectorAll('[data-a]').forEach(x => x.onclick = () => {
     const a = C.acts[+x.dataset.a], fk = 'trip_' + C.id + '_' + x.dataset.a + '_' + gameClock().dayN;
     if (W.flags[fk]) { toast('Já fizeram isso hoje. Amanhã tem mais!'); return; }
-    if (a[3] && !partnerOnline()) { toast('Esse é a dois: chama ' + CH[CH[ME].other].nick + '!'); return; }
+    if (a[3] && !partnerOnline()) { toast('Esse é a dois: chama ' + CH[CH[ME].other].name + '!'); return; }
     if (!spend(a[1])) return; patch({ flags: { [fk]: 1 } }); addXp(a[2]); sfx('win'); x.textContent = 'Feito!';
     toast(pick(['Momento perfeito.', 'Foto pro álbum!', 'Que dia!', 'Vão lembrar disso pra sempre.']));
   });
@@ -2524,8 +2588,8 @@ function visitCity(C) {
 
 // ---------- menu ----------
 function openMenu() {
-  const b = openModal('Menu', `<p style="margin-top:0">Você está jogando como <b>${esc(CH[ME].name)} (${esc(CH[ME].nick)})</b>.</p>
-  <div class="row"><button id="mSwap">Trocar de personagem</button><button id="mWed">Rever o casamento</button>${W.after ? '<button id="mEnd">Rever o despertar</button>' : ''}<button id="mCred">Créditos</button></div><div class="row" style="margin-top:6px"><button id="mJour">📖 Diário do Sonho</button><button id="mFr">♥ Amizades</button><button id="mAch">🏆 Conquistas</button><button id="mStreak">🎁 Presente diário</button><button id="mHowOn">Como jogar juntos</button></div>
+  const b = openModal('Menu', `<p style="margin-top:0">Você está jogando como <b>${esc(CH[ME].name)}</b>.</p>
+  <div class="row"><button id="mSwap">Trocar de personagem</button><button id="mWed">Rever o casamento</button>${W.after ? '<button id="mEnd">Rever o despertar</button>' : ''}<button id="mCred">Créditos</button></div><div class="row" style="margin-top:6px"><button id="mJour">📖 Diário do Sonho</button><button id="mFr">♥ Amizades</button><button id="mAch">🏆 Conquistas</button><button id="mStreak">🎁 Presente diário</button><button id="mTut">Tutorial</button><button id="mHowOn">Como jogar juntos</button></div>
   <h3>Como jogar</h3>
   <p>Setas ou WASD andam (Shift corre). Espaço ou E usa. M abre missões, I a mochila. No celular: joystick e botão Usar.</p>
   <p>Pra ir longe: converse com os moradores todo dia e dê presentes (cada um tem 4 histórias de coração). Procure as páginas brilhantes do <b>Diário do Sonho</b> pelo mapa, entregue os pedidos do <b>Quadro de pedidos</b> da praça, pegue o <b>presente diário</b> e resgate as <b>conquistas</b>. À noite, o farol do lago traz peixes raros.</p>
@@ -2537,6 +2601,7 @@ function openMenu() {
   $('mWed').onclick = () => { closeModal(); playCutscene('wedding'); };
   if ($('mEnd')) $('mEnd').onclick = () => { closeModal(); playCutscene('ending', true); };
   $('mCred').onclick = () => { closeModal(); playCutscene('credits'); };
+  $('mTut').onclick = () => { closeModal(); startTutorial(true); };
   $('mJour').onclick = () => openJournal(); $('mFr').onclick = () => openFriends(); $('mAch').onclick = () => openAchievements(); $('mStreak').onclick = () => openStreak();
   $('mHowOn').onclick = () => openModal('Como jogar juntos', `<p><b>1.</b> Quem tem o jogo clica em <b>Compartilhar</b> (canto da página) e convida o outro com permissão de <b>Editor</b>.</p><p><b>2.</b> Cada um abre o link no seu aparelho e escolhe o seu personagem.</p><p><b>3.</b> O ponto verde no canto mostra quando o outro está online. Aperte <b>T</b> (ou "Conversar") pra mandar mensagem, <b>1 a 8</b> pra emotes, e use <b>Chamar</b> / <b>Ir até</b> pra se encontrarem.</p><p>Plantas, dinheiro, missões, presentes e bilhetes ficam salvos pros dois, mesmo quando um está offline.</p>`);
 }
@@ -2581,7 +2646,7 @@ function endCutscene() {
     earn(1000); toast('5 anos depois... o sítio está ainda mais lindo. O sonho continua, infinito.', 6000);
     for (const k in staticCache) delete staticCache[k]; goMap('farm', 22, 11, 0);
   }
-  if (c.id === 'wedding') { lsSet('seenWedding_' + ME, 1); }
+  if (c.id === 'wedding') { lsSet('seenWedding_' + ME, 1); if (!tutDone()) setTimeout(() => startTutorial(), 600); }
   sendPresence(true);
 }
 
@@ -2645,9 +2710,16 @@ function actor(L, x, y, o = {}) { return Object.assign({ L, x, y, dir: 0, moving
 function npcLook(id, extra) { return Object.assign({}, DEFLOOK.pietro, { beard: '' }, NPCS[id].look, extra || {}); }
 function drawActor(g, a, t) {
   if (a.hidden) return;
-  if (a.dog) { drawDog(g, a.x, a.y - a.bob, a.dog, a.dir, t, a.moving, a.sit); if (a.bow) { pxRect(g, a.x - 4, a.y - 22 - a.bob, 3, 3, '#111'); pxRect(g, a.x + 1, a.y - 22 - a.bob, 3, 3, '#111'); pxRect(g, a.x - 1, a.y - 21 - a.bob, 2, 2, '#e11d48'); } return; }
+  if (a.dog) { drawDog(g, a.x, a.y - a.bob, a.dog, a.dir, t, a.moving, a.sit); if (a.bow) { const sd = a.dog === 'salsicha', bx = a.x + (sd ? (a.dir === 1 ? -11 : a.dir === 2 ? 11 : 0) : 0), by = a.y - a.bob + (sd ? (a.dir === 0 ? -15 : a.dir === 3 ? -14 : -18) : -22); pxRect(g, bx - 4, by, 3, 3, '#111'); pxRect(g, bx + 1, by, 3, 3, '#111'); pxRect(g, bx - 1, by + 1, 2, 2, '#e11d48'); } return; }
   drawChar(g, a.x, a.y - a.bob, a.L, a.dir, t + (a.ph || 0), a.moving, a.s, { face: a.face, sit: a.sit, sitPose: a.sitPose });
+  if (a.tears) drawTears(g, a, t);
 }
+function drawTears(g, a, t) {
+  const k = charScale(a.s), ey = a.y - a.bob - 61 * k + TEAR_EY * k;
+  const eyes = a.dir === 0 ? [-2.5, 2.5] : a.dir === 1 ? [-3.5] : a.dir === 2 ? [3.5] : [];
+  for (const [i, ex] of eyes.entries()) { const x = Math.round(a.x + ex * k); for (let j = 0; j < 2; j++) { const p = ((t * 1.3 + i * .37 + j * .5) % 1); g.fillStyle = `rgba(150,215,255,${1 - p * .5})`; g.fillRect(x, Math.round(ey + 1 + p * 9 * k), Math.max(1, Math.round(k * .8)), Math.max(2, Math.round(2.2 * k))); } g.fillStyle = 'rgba(220,245,255,.9)'; g.fillRect(x, Math.round(ey), 1, 1); }
+}
+let TEAR_EY = 27;
 function walkActor(a, tx, ty, sp, dt) {
   const dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy);
   if (d < 1) { a.x = tx; a.y = ty; a.moving = false; return true; }
@@ -2776,7 +2848,7 @@ function drawBalloon(g, x, y, t, c, i) { const bx = Math.round(x + Math.sin(t * 
 function wedLooks() {
   return {
     p: Object.assign(clone(LOOKS.pietro), { top: 'terno', topC: '#1f2937', pat: 'lisa', bot: 'social', botC: '#1f2937', shoe: 'tenis', shoeC: '#111111', hat: '' }),
-    a: Object.assign(clone(LOOKS.ana), { top: 'noiva', topC: '#fffdf8', pat: 'lisa', hat: 'tiara', hatC: '#ffffff', shoe: 'salto', shoeC: '#ffffff' })
+    a: Object.assign(clone(LOOKS.ana), { gl: '', top: 'noiva', topC: '#fffdf8', pat: 'lisa', hat: 'tiara', hatC: '#ffffff', shoe: 'salto', shoeC: '#ffffff' })
   };
 }
 const CUTS = {
@@ -2787,30 +2859,35 @@ const CUTS = {
     const outside = mapScene(T_, ['cida', 'lucia', 'ze', 'marcos', 'tico', 'neide'].map((id, i) => actor(npcLook(id), chx - 80 + i * 32, chy + 40 + (i % 2) * 10, { dir: 3, s: NPCS[id].s, ph: i })));
     const C = churchScene({ pL: pl, aL: al }); const { P, A, PR } = C;
     A.x = CHX; A.y = CHH + 30; A.dir = 3; P.x = CHX + 16;
-    const dog = actor(null, CHX + 58, 162, { dog: 'caramelo', dir: 1, bow: true, sit: true }); C.dog = dog;
+    const dog = actor(null, CHX + 58, 162, { dog: myDogBreed(), dir: 1, bow: true, sit: true }); C.dog = dog;
     const lookAt = (who) => { for (const gu of C.guests) gu.dir = 3; };
     const idle = (t) => { P.bob = 0; };
     let kiss = 0;
     return [
       { enter: () => { useScene(outside); camSet(chx, chy - 60, 1.4); CS.fade = 1; CS.fadeTo = 0; petals(chx - 200, chx + 200, chy - 200, 90, ['#ffffff', '#ffd1e8', '#ff9ecf']); }, big: '2030', auto: 3.2, upd: (st) => camTo(chx, chy - 20, 1.7, .012) },
-      { sp: 'narr', txt: 'Vila Aurora, 2030. Uma igrejinha cheia de flores e a vila inteira na porta, esperando.', upd: (st) => camTo(chx, chy + 10, 2.1, .02) },
-      { enter: () => { useScene(C); camSet(CHX + 16, 130, 4.2); CS.fade = 1; CS.fadeTo = 0; petals(0, CHW, 0, 60, ['#ffffff', '#ffd1e8']); }, sp: 'narr', txt: 'Lá dentro, um noivo loiro e alto não para de arrumar a gravata.', upd: (st, dt, t) => { P.dir = Math.floor(t * 1.5) % 4 === 1 ? 1 : 0; camTo(CHX + 16, 128, 4.4, .02); } },
-      { sp: 'narr', txt: 'As portas se abrem. Ana Julia entra, de óculos, cachos e véu. O Neco esquece como se respira.', minT: 1.5, enter: () => { P.dir = 0; CS.flash = .5; }, upd: (st, dt) => { const done = walkActor(A, A.y > 160 ? CHX : CHX - 16, 150, 34, dt); if (done) A.dir = 0; camTo(A.x, A.y - 40, 2.6, .05); } },
-      { sp: 'pietro', txt: '(baixinho) Piquituxa... você tá linda demais.', enter: () => { A.x = CHX - 16; A.y = 150; A.moving = false; A.dir = 0; P.face = 'happy'; }, upd: () => { P.dir = 1; camTo(CHX + 8, 126, 5, .05); } },
-      { sp: 'ana', txt: 'Para, Neco, senão eu choro antes da hora.', enter: () => { A.face = 'blush'; A.dir = 2; }, upd: () => camTo(CHX - 10, 128, 5, .05) },
-      { sp: 'padre', txt: 'Pietro, você aceita a Ana Julia como sua esposa, na alegria e na tristeza, no churrasco e na comida japonesa?', enter: () => { P.dir = A.dir = 3; P.face = A.face = ''; }, upd: () => camTo(CHX, 118, 3.6, .04) },
-      { sp: 'pietro', txt: 'Aceito. Prometo te fazer surpresa todo 8 de janeiro, dividir a última picanha e esperar você acordar, mesmo você dormindo mais que eu.', enter: () => { P.dir = 1; A.dir = 2; P.face = 'happy'; }, upd: () => camTo(CHX + 10, 126, 5.2, .04) },
-      { sp: 'ana', txt: 'Aceito. Prometo assistir F1 com você mesmo sem entender as bandeiras, ir à missa de mãos dadas e te amar em todos os sonhos.', enter: () => { A.face = 'happy'; }, upd: () => camTo(CHX - 10, 128, 5.2, .04) },
-      { sp: 'padre', txt: 'Então, pelo poder de Deus, eu vos declaro marido e mulher! Pode beijar a noiva!', enter: () => { P.face = A.face = ''; PR.face = 'happy'; }, upd: () => camTo(CHX, 128, 3.4, .04) },
-      { big: 'Sim!', auto: 5, enter: () => { kiss = 0; }, upd: (st, dt) => { kiss = Math.min(1, st / 1.2); P.x = lerp(CHX + 16, CHX + 9, kiss); A.x = lerp(CHX - 16, CHX - 9, kiss); P.face = A.face = 'closed'; camTo(CHX, 128, 6, .03); if (st > 1.2 && !C.kissed) { C.kissed = 1; CS.flash = .7; heartsAt(CHX, 110, 16); confettiAt(CHX, 60, 120); for (const gu of C.guests) gu.sit = false; } for (const [i, gu] of C.guests.entries()) gu.bob = C.kissed ? Math.abs(Math.sin(st * 8 + i)) * 4 : 0; } },
-      { sp: 'narr', txt: 'Arroz, pétalas e muito aplauso. Até o Paçoca, de gravatinha, latiu na hora certa.', enter: () => { P.face = A.face = 'happy'; P.dir = A.dir = 0; dog.sit = false; }, upd: (st, dt, t) => { dog.bob = Math.abs(Math.sin(t * 9)) * 5; for (const [i, gu] of C.guests.entries()) gu.bob = Math.abs(Math.sin(t * 7 + i)) * 3; if (Math.random() < dt * 3) confettiAt(rnd(40, CHW - 40), 40, 12); camTo(CHX + 10, 160, 3.2, .03); } },
+      { sp: 'narr', txt: 'Vila Aurora, um sábado de sol. A igrejinha enfeitada de flores brancas e a vila inteira esperando na porta.', upd: (st) => camTo(chx, chy + 10, 2.1, .02) },
+      { enter: () => { useScene(C); camSet(CHX + 16, 130, 4.2); CS.fade = 1; CS.fadeTo = 0; petals(0, CHW, 0, 60, ['#ffffff', '#ffd1e8']); }, sp: 'narr', txt: 'Lá dentro, o Pietro espera no altar. As mãos não param quietas.', upd: (st, dt, t) => { P.dir = Math.floor(t * 1.5) % 4 === 1 ? 1 : 0; camTo(CHX + 16, 128, 4.4, .02); } },
+      { sp: 'narr', txt: 'As portas se abrem. A Ana Julia entra de branco, com os cachos soltos e um buquê de rosas brancas.', minT: 1.5, enter: () => { P.dir = 0; CS.flash = .5; }, upd: (st, dt) => { const done = walkActor(A, A.y > 160 ? CHX : CHX - 16, 150, 34, dt); if (done) A.dir = 0; camTo(A.x, A.y - 40, 2.6, .05); } },
+      { sp: 'narr', txt: 'E o Pietro, que tinha jurado que não ia chorar, chora antes mesmo dela chegar no altar.', enter: () => { A.x = CHX - 16; A.y = 150; A.moving = false; A.dir = 0; P.dir = 0; P.tears = 1; }, upd: () => camTo(CHX + 16, 124, 6, .04) },
+      { sp: 'ana', txt: '(baixinho) Você prometeu que não ia chorar...', enter: () => { A.dir = 2; A.face = 'happy'; P.dir = 1; }, upd: () => camTo(CHX - 4, 126, 5.4, .05) },
+      { sp: 'pietro', txt: '(baixinho) Eu prometi um monte de coisa. Essa foi a única que eu não consegui cumprir.', enter: () => { P.face = 'happy'; A.face = 'blush'; }, upd: () => camTo(CHX + 8, 126, 5.4, .05) },
+      { sp: 'padre', txt: 'Queridos amigos, estamos aqui reunidos para celebrar, diante de Deus, o amor de Pietro e Ana Julia.', enter: () => { P.dir = A.dir = 3; P.face = A.face = ''; }, upd: () => camTo(CHX, 118, 3.6, .04) },
+      { sp: 'padre', txt: 'O amor é paciente, o amor é bondoso. Tudo desculpa, tudo crê, tudo espera, tudo suporta. O amor jamais passará.', upd: () => camTo(CHX, 112, 4.2, .03) },
+      { sp: 'pietro', txt: 'Eu, Pietro, te recebo, Ana Julia, por minha esposa, e prometo ser-te fiel, amar-te e respeitar-te, na alegria e na tristeza, na saúde e na doença, todos os dias da nossa vida.', enter: () => { P.dir = 1; A.dir = 2; }, upd: () => camTo(CHX + 10, 126, 5.6, .04) },
+      { sp: 'pietro', txt: 'E prometo ser a sua casa em qualquer lugar do mundo. Segurar a sua mão nos dias bons e principalmente nos difíceis. E te escolher de novo, todo dia, pelo resto da minha vida.', upd: () => camTo(CHX + 10, 126, 5.8, .02) },
+      { sp: 'ana', txt: 'Eu, Ana Julia, te recebo, Pietro, por meu esposo, e prometo ser-te fiel, amar-te e respeitar-te, na alegria e na tristeza, na saúde e na doença, todos os dias da nossa vida.', enter: () => { A.face = 'happy'; }, upd: () => camTo(CHX - 10, 128, 5.6, .04) },
+      { sp: 'ana', txt: 'Prometo rir com você, rezar com você e sonhar com você. Ter paciência nos dias difíceis e lembrar, todo dia, por que eu disse sim. Você é a resposta das minhas orações.', enter: () => { A.tears = 1; }, upd: () => camTo(CHX - 10, 128, 5.8, .02) },
+      { sp: 'narr', txt: 'Eles trocam as alianças. As mãos do Pietro tremem tanto que a igreja inteira sorri junto.', enter: () => { P.face = A.face = 'happy'; }, upd: (st, dt) => { camTo(CHX, 128, 6.4, .03); if (Math.random() < dt * 4) CS.fx.push({ k: 'glow', x: CHX + rnd(-4, 4), y: 118 + rnd(-3, 3), vx: 0, vy: -8, life: .8, c: '#ffe9a8', s: 1 }); } },
+      { sp: 'padre', txt: 'O que Deus uniu, o homem não separa. Eu vos declaro marido e mulher. Pietro, pode beijar a noiva.', enter: () => { P.face = A.face = ''; PR.face = 'happy'; P.dir = A.dir = 3; }, upd: () => camTo(CHX, 128, 3.4, .04) },
+      { big: 'Sim!', auto: 5, enter: () => { kiss = 0; P.dir = 1; A.dir = 2; }, upd: (st, dt) => { kiss = Math.min(1, st / 1.2); P.x = lerp(CHX + 16, CHX + 9, kiss); A.x = lerp(CHX - 16, CHX - 9, kiss); P.face = A.face = 'closed'; camTo(CHX, 128, 6, .03); if (st > 1.2 && !C.kissed) { C.kissed = 1; CS.flash = .7; heartsAt(CHX, 110, 16); confettiAt(CHX, 60, 120); for (const gu of C.guests) gu.sit = false; } for (const [i, gu] of C.guests.entries()) gu.bob = C.kissed ? Math.abs(Math.sin(st * 8 + i)) * 4 : 0; } },
+      { sp: 'narr', txt: 'Pétalas, aplausos e lágrimas de alegria. O Paçoca, de gravatinha, foi o primeiro a correr pro altar.', enter: () => { P.face = A.face = 'happy'; P.dir = A.dir = 0; dog.sit = false; dog.moving = true; dog.dir = 1; }, upd: (st, dt, t) => { if (walkActor(dog, CHX + 30, 156, 40, dt)) { dog.moving = false; dog.dir = 0; dog.bob = Math.abs(Math.sin(t * 9)) * 4; } for (const [i, gu] of C.guests.entries()) gu.bob = Math.abs(Math.sin(t * 7 + i)) * 3; if (Math.random() < dt * 3) confettiAt(rnd(40, CHW - 40), 40, 12); camTo(CHX + 10, 160, 3.2, .03); } },
       { enter: () => {
           const F = MAPS.farm, hx = 22 * TS + 16, hy = 11 * TS;
-          const p2 = actor(pl, hx + 14, 31 * TS, { dir: 3, s: HEIGHT.pietro }), a2 = actor(al, hx - 14, 31 * TS, { dir: 3, s: HEIGHT.ana }), d2 = actor(null, hx + 40, 31 * TS + 20, { dog: 'caramelo', dir: 3, bow: true });
+          const p2 = actor(pl, hx + 14, 31 * TS, { dir: 3, s: HEIGHT.pietro }), a2 = actor(al, hx - 14, 31 * TS, { dir: 3, s: HEIGHT.ana }), d2 = actor(null, hx + 40, 31 * TS + 20, { dog: myDogBreed(), dir: 3, bow: true });
           const sc = mapScene(F, [p2, a2, d2], { tint: 'rgba(255,130,60,.16)', p2, a2, d2, opt: { skip: o => o.tree && false } });
           useScene(sc); camSet(hx, 26 * TS, 1.6); CS.fade = 1; CS.fadeTo = 0; petals(hx - 300, hx + 300, 20 * TS, 80, ['#ffffff', '#ffd1e8', '#ffcc33']);
         }, big: 'Sítio Sonho Nosso', auto: 3.5, upd: (st, dt) => { const s = CS.scene; walkActor(s.p2, s.p2.x, 15 * TS, 40, dt); walkActor(s.a2, s.a2.x, 15 * TS, 40, dt); walkActor(s.d2, s.d2.x, 15 * TS + 16, 44, dt); camTo(s.p2.x - 14, s.p2.y - 60, 1.9, .03); } },
-      { sp: 'narr', txt: 'E assim começou a vida dos dois no sítio. Será que foi um sonho? Só o tempo vai dizer.', upd: (st, dt) => { const s = CS.scene; walkActor(s.p2, s.p2.x, 12 * TS, 40, dt); walkActor(s.a2, s.a2.x, 12 * TS, 40, dt); walkActor(s.d2, s.d2.x, 12 * TS + 16, 44, dt); if (s.p2.y <= 12 * TS + 1) { s.p2.dir = 1; s.a2.dir = 2; s.a2.face = s.p2.face = 'happy'; } camTo(22 * TS + 16, 10 * TS, 2, .02); } }
+      { sp: 'narr', txt: 'E assim começou a vida dos dois no Sítio Sonho Nosso. Uma vida tão bonita que parecia um sonho.', upd: (st, dt) => { const s = CS.scene; walkActor(s.p2, s.p2.x, 12 * TS, 40, dt); walkActor(s.a2, s.a2.x, 12 * TS, 40, dt); walkActor(s.d2, s.d2.x, 12 * TS + 16, 44, dt); if (s.p2.y <= 12 * TS + 1) { s.p2.dir = 1; s.a2.dir = 2; s.a2.face = s.p2.face = 'happy'; } camTo(22 * TS + 16, 10 * TS, 2, .02); } }
     ];
   },
   ending() {
@@ -2867,8 +2944,8 @@ const CUTS = {
       { sp: 'narr', txt: 'E então, o sol.', auto: 4, upd: (st, dt) => { split.sun = Math.min(1, split.sun + dt * .3); camTo(bx + 60, by + 60, 1.8, .02); } },
       { sp: 'pietro', txt: '...Piquituxa? Você tá aí?', upd: (st, dt) => { split.sun = Math.min(1, split.sun + dt * .3); split.riseP = Math.min(1, split.riseP + dt * .8); camTo(bx - 40, by + 40, 3.6, .04); } },
       { sp: 'ana', txt: 'Tô... Neco, eu sonhei com a gente. Numa fazenda.', upd: (st, dt) => { split.sun = 1; split.riseA = Math.min(1, split.riseA + dt * .8); camTo(bx + 160, by + 40, 3.6, .04); } },
-      { sp: 'pietro', txt: 'Com um cachorro caramelo? E um gato que falava?', upd: () => camTo(bx - 40, by + 40, 3.6, .04) },
-      { sp: 'ana', txt: 'E a gente se casando num altar cheio de flores... e você me chamando de Piquituxa no meio da missa.', upd: () => camTo(bx + 160, by + 40, 3.6, .04) },
+      { sp: 'pietro', txt: 'Com um salsichinha malhado? E um gato que falava?', upd: () => camTo(bx - 40, by + 40, 3.6, .04) },
+      { sp: 'ana', txt: 'E a gente se casando num altar cheio de flores... e você chorando no altar antes de eu chegar.', upd: () => camTo(bx + 160, by + 40, 3.6, .04) },
       { sp: 'pietro', txt: 'A gente sonhou o mesmo sonho.', upd: () => camTo(bx + 60, by + 60, 2, .03) },
       { sp: 'ana', txt: 'Então não foi só um sonho. Foi um plano.', upd: () => camTo(bx + 60, by + 56, 2.3, .02) },
       { big: 'Isso é o agora.', dark: true, auto: 5, minT: 2, enter: () => { useScene(white); CS.flash = 1; } },
@@ -2921,13 +2998,13 @@ function partyShots(who) {
   const sc = mapScene(H, [B, O, ...gs], {
     tint: 'rgba(255,200,120,.06)',
     opt: { extra: [{ y: tc(15) + 10, f: () => { spr(cvG(), 'tableRound', tc(4), tc(15) + 12, .5, 1, 1); drawCake(cvG(), tc(4), tc(15) - 2, CS.t); } }] },
-    after(g, t) { for (const [i, b] of balloons.entries()) drawBalloon(g, b[0], b[1], t, b[2], i); drawBanner(g, tc(2), tc(12), tc(8) + 12, t, who === 'ana' ? 'Feliz aniversário, Piquituxa!' : 'Feliz aniversário, Neco!'); }
+    after(g, t) { for (const [i, b] of balloons.entries()) drawBalloon(g, b[0], b[1], t, b[2], i); drawBanner(g, tc(2), tc(12), tc(8) + 12, t, who === 'ana' ? 'Feliz aniversário, Ana Julia!' : 'Feliz aniversário, Pietro!'); }
   });
   let cvGg = null; function cvG() { return cvGg; }
   const baseDraw = sc.draw; sc.draw = function (g, t) { cvGg = g; baseDraw.call(this, g, t); };
   const cheer = (st) => { for (const [i, g] of gs.entries()) g.bob = Math.abs(Math.sin(st * 7 + i)) * 4; };
   const lines = who === 'ana' ? [
-    ['narr', 'A Piquituxa entra na sala achando que é um dia comum...'],
+    ['narr', 'A Ana Julia entra na sala achando que é um dia comum...'],
     ['ana', 'NECO! Você fez isso tudo?!'],
     ['pietro', 'Combinei com a vila inteira. A Dona Cida guardou segredo, acredita?'],
     ['cida', 'Quase contei três vezes!'],
@@ -2935,7 +3012,7 @@ function partyShots(who) {
     ['pietro', 'Feliz aniversário, Piquituxa. Faz um pedido.'],
     ['ana', 'Eu já tenho tudo que eu pedi. Mas aceito o bolo.']
   ] : [
-    ['narr', 'O Neco entra na sala sentindo cheiro de churrasco...'],
+    ['narr', 'O Pietro entra na sala sentindo cheiro de churrasco...'],
     ['pietro', 'Piquituxa... isso é um carro de F1 na nossa sala?!'],
     ['ana', 'De brinquedo, calma! Mas a camisa é oficial.'],
     ['marcos', 'Parabéns, Pietro! Depois tem pelada na quadra!'],
@@ -2951,7 +3028,7 @@ function partyShots(who) {
   return shots;
 }
 
-const CREDITS_LINES = ['# Sítio Sonho Nosso', 'Um jogo feito para Pietro (Neco) e Ana Julia (Piquituxa)', '', '# Roteiro, código e cutscenes', 'Escritos com o Claude (Anthropic)', '',
+const CREDITS_LINES = ['# Sítio Sonho Nosso', 'Um jogo feito para Pietro e Ana Julia', '', '# Roteiro, código e cutscenes', 'Escritos com o Claude (Anthropic)', '',
   '# Arte: LPC Revised (OGA-BY 3.0)', 'Eliza Wyatt (ElizaWy)', 'Lanea Zimmerman (Sharm)', 'Stephen Challener (Redshrike)', 'Johannes Sjölund (Wulax)', 'BlueCarrot16 · BenCreating · Durrani', 'YuriNikolai · Craftpix.net', '',
   '# Personagens: Universal LPC Character Generator', '(OGA-BY 3.0 · CC-BY-SA 3.0 · GPL 3.0 · CC-BY)', 'JaidynReiman · ElizaWy · bluecarrot16 · Redshrike · wulax', 'Nila122 · Manuel Riecke (MrBeast) · Matthew Krohn (makrohn)', 'Thane Brimhall (pennomi) · laetissima · BenCreating · Joe White', 'Evert · TheraHedwig · MuffinElZangano · Durrani · Mandi Paugh', 'William.Thompsonj · Pierre Vigier · MadMarcel · Sharm', 'Nemisys · kcilds/Rocetti/Eredah · thecilekli · Luke Mehl', 'Michael Whitlock (bigbeargames) · Ahmad3366', '',
   '# Plantações e animais da fazenda', 'Daniel Eddeland (CC-BY-SA 3.0 / GPL)', '', '# Cachorros', 'Sevarihk (CC-BY 4.0)', '', 'Arte livre da comunidade OpenGameArt.org', 'Lista completa no arquivo CREDITS.md do projeto', '', '', '# Obrigado por sonhar junto.', 'O sonho continua...'];
@@ -2980,7 +3057,7 @@ function netReady(room) {
   room.on('fx', msg => {
     if (msg.sameTab || msg.kind === 'agent') return; const d = msg.data || {};
     if (!CH[d.c] || d.c === ME) return;
-    const nick = CH[d.c].nick;
+    const nick = CH[d.c].name;
     if (d.k === 'emo') { const E = EMOTES.find(x => x.k === d.v); if (E) { BUB[d.c] = { emo: E.e, t: now() }; if (!(PARTNER && PARTNER.m === curMap?.id)) toast(nick + ': ' + E.e + ' ' + E.n); sfx('tap'); } }
     else if (d.k === 'call') { toast(nick + ' está te chamando! (' + (MAPS[d.m]?.name || 'no sítio') + ')'); sfx('gift'); callArrow = { m: d.m, t: now() }; }
     else if (d.k === 'hug') { if (PARTNER && PARTNER.m === curMap.id) burst(PARTNER.rx, PARTNER.ry - 40, 'heart', 14); if (player) burst(player.x, player.y - 40, 'heart', 10); toast(nick + ' te deu um abraço apertado! ❤️'); sfx('gift'); }
@@ -3006,7 +3083,7 @@ function gotChat(m, live) {
   if (CHATLOG.some(x => x.c === m.c && x.t === m.t)) return;
   CHATLOG.push(m); CHATLOG = CHATLOG.slice(-60);
   BUB[m.c] = { txt: m.txt, t: now() };
-  if (m.c !== ME) { chatUnread++; sfx('tap'); if (!(PARTNER && PARTNER.m === curMap?.id)) toast(CH[m.c].nick + ': ' + m.txt); }
+  if (m.c !== ME) { chatUnread++; sfx('tap'); if (!(PARTNER && PARTNER.m === curMap?.id)) toast(CH[m.c].name + ': ' + m.txt); }
   renderChatFeed();
 }
 function sendChat(txt) {
@@ -3022,8 +3099,8 @@ function sendEmote(k) {
   BUB[ME] = { emo: E.e, t: now() }; netEmit('fx', { c: ME, k: 'emo', v: k }); sfx('tap');
 }
 function callPartner() {
-  if (!partnerOnline()) { toast(CH[CH[ME].other].nick + ' não está online agora.'); return; }
-  netEmit('fx', { c: ME, k: 'call', m: curMap.id }); toast('Você chamou ' + CH[CH[ME].other].nick + '!');
+  if (!partnerOnline()) { toast(CH[CH[ME].other].name + ' não está online agora.'); return; }
+  netEmit('fx', { c: ME, k: 'call', m: curMap.id }); toast('Você chamou ' + CH[CH[ME].other].name + '!');
 }
 function goToPartner() {
   if (!partnerOnline()) return; const P = PARTNER;
@@ -3065,7 +3142,7 @@ function drawPartnerArrow(g) {
   const ax = cx + Math.cos(a) * k, ay = cy + Math.sin(a) * k, col = PARTNER.c === 'ana' ? '#ff5c8a' : '#3b82f6';
   g.save(); g.translate(ax, ay); g.scale(DPR, DPR);
   g.fillStyle = 'rgba(10,25,40,.8)'; circ(g, 0, 0, 17); g.fill(); g.strokeStyle = col; g.lineWidth = 2.5; g.stroke();
-  g.fillStyle = '#fff'; g.font = '700 9px Inter, sans-serif'; g.textAlign = 'center'; g.fillText(CH[PARTNER.c].nick.slice(0, 4), 0, 3);
+  g.fillStyle = '#fff'; g.font = '700 9px Inter, sans-serif'; g.textAlign = 'center'; g.fillText(CH[PARTNER.c].name.slice(0, 4), 0, 3);
   g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(24, 0); g.lineTo(15, -7); g.lineTo(15, 7); g.fill();
   g.restore();
 }
@@ -3127,13 +3204,13 @@ function renderChatFeed() {
   const b = $('chatBadge'); if (b) { b.hidden = !chatUnread; b.textContent = chatUnread > 9 ? '9+' : chatUnread; }
   const open = $('chatIn').style.display === 'flex', recent = CHATLOG.filter(m => open || now() - m.t < 12000).slice(open ? -8 : -4);
   fd.style.bottom = open ? '120px' : '62px'; fd.style.display = $('emoBox').style.display === 'flex' ? 'none' : 'flex';
-  fd.replaceChildren(...recent.map(m => { const d = document.createElement('div'); const n = document.createElement('b'); n.textContent = CH[m.c].nick + ':'; n.style.color = m.c === 'ana' ? '#ffb3d1' : '#a5d8ff'; d.append(n, document.createTextNode(m.txt)); if (!open) d.style.opacity = Math.min(1, (12000 - (now() - m.t)) / 2000); return d; }));
+  fd.replaceChildren(...recent.map(m => { const d = document.createElement('div'); const n = document.createElement('b'); n.textContent = CH[m.c].name + ':'; n.style.color = m.c === 'ana' ? '#ffb3d1' : '#a5d8ff'; d.append(n, document.createTextNode(m.txt)); if (!open) d.style.opacity = Math.min(1, (12000 - (now() - m.t)) / 2000); return d; }));
 }
 function openChatHistory() {
   openModal('Nossa conversa', '<div class="chatHist" id="chatHist"></div><p style="opacity:.7;font-size:13px">As mensagens ficam guardadas: quem chegar depois lê o bilhete.</p>');
   const h = $('chatHist');
   if (!CHATLOG.length) { const d = document.createElement('div'); d.textContent = 'Nenhuma mensagem ainda. Aperte T pra escrever.'; h.append(d); }
-  for (const m of CHATLOG) { const d = document.createElement('div'); d.className = m.c === ME ? 'me' : 'ot'; const n = document.createElement('b'); n.textContent = CH[m.c].nick + ': '; d.append(n, document.createTextNode(m.txt)); const tm = document.createElement('small'); tm.style.opacity = .55; tm.textContent = '  ' + new Date(m.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); d.append(tm); h.append(d); }
+  for (const m of CHATLOG) { const d = document.createElement('div'); d.className = m.c === ME ? 'me' : 'ot'; const n = document.createElement('b'); n.textContent = CH[m.c].name + ': '; d.append(n, document.createTextNode(m.txt)); const tm = document.createElement('small'); tm.style.opacity = .55; tm.textContent = '  ' + new Date(m.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); d.append(tm); h.append(d); }
   h.scrollTop = h.scrollHeight;
   chatUnread = 0; if (ME) lsSet('chatSeen_' + ME, now()); renderChatFeed();
 }
@@ -3144,9 +3221,9 @@ function partnerHudHtml() {
   if (!DB) { dot.className = 'dot off'; txt.textContent = 'Modo sozinho (salvo neste navegador)'; el.append(dot, txt); return; }
   if (partnerOnline()) {
     dot.className = 'dot on'; const where = PARTNER.m === curMap?.id ? 'aqui com você' : ('em ' + (MAPS[PARTNER.m]?.name || 'outro lugar'));
-    txt.textContent = CH[o].nick + ' online · ' + where; el.append(dot, txt);
+    txt.textContent = CH[o].name + ' online · ' + where; el.append(dot, txt);
     if (PARTNER.m !== curMap?.id) { const b = document.createElement('button'); b.id = 'goP'; b.textContent = 'Ir até'; b.onclick = goToPartner; el.append(b); }
-  } else { dot.className = 'dot off'; txt.textContent = CH[o].nick + ' offline · tudo fica salvo pros dois'; el.append(dot, txt); }
+  } else { dot.className = 'dot off'; txt.textContent = CH[o].name + ' offline · tudo fica salvo pros dois'; el.append(dot, txt); }
 }
 buildNetUi();
 { const loc = lsGet('chatlog', null); if (Array.isArray(loc)) CHATLOG = loc.filter(m => CH[m.c]); }
@@ -3166,7 +3243,7 @@ const PAGES = [
   { id: 8, m: 'farm', x: 20, y: 28, pre: 'e_gato', t: 'Bigodes', txt: 'O guardião do sonho escolhe a forma em que os sonhadores mais confiam. Pra um casal que ama bicho, ele escolheu bigodes e um rabo bem arrumado.' },
   { id: 9, m: 'house', x: 8, y: 6, lvl: 2, t: 'O travesseiro', txt: 'Duas pessoas, duas cidades, uma ligação aberta. O travesseiro é a porta mais antiga que existe, e a mais fácil de abrir.' },
   { id: 10, m: 'house', x: 24, y: 6, lvl: 4, t: 'Janelas pintadas', txt: 'Tudo que é pintado aqui vira lembrança lá fora. Quadro é janela que funciona pros dois lados.' },
-  { id: 11, m: 'house', x: 12, y: 16, lvl: 3, t: 'A TV da sala', txt: 'A TV da sala passa as corridas que o Neco viu acordado e os filmes que a Piquituxa ainda quer ver. Nenhum dos dois manda no controle. Os dois mandam.' },
+  { id: 11, m: 'house', x: 12, y: 16, lvl: 3, t: 'A TV da sala', txt: 'A TV da sala passa as corridas que o Pietro viu acordado e os filmes que a Ana Julia ainda quer ver. Nenhum dos dois manda no controle. Os dois mandam.' },
   { id: 12, m: 'house', x: 21, y: 15, night: 1, lvl: 3, t: 'O ingrediente secreto', txt: 'Receita de sonho tem um ingrediente que não aparece na lista: alguém com fome esperando na mesa, contando as horas.' },
   { id: 13, m: 'town', x: 10, y: 12, lvl: 2, t: 'A primeira construção', txt: 'A igreja foi a primeira construção da Vila Aurora. Dizem que foi sonhada por duas pessoas rezando a mesma oração, em casas diferentes, na mesma hora.' },
   { id: 14, m: 'town', x: 22, y: 7, lvl: 2, t: 'Por que Aurora', txt: 'A vila tem esse nome porque só existe no instante em que a noite vira dia, o mesmo instante em que os sonhadores quase acordam e decidem ficar mais um pouquinho.' },
@@ -3210,7 +3287,7 @@ function addPageObjects() {
 function openJournal() {
   let h = `<p style="margin-top:0">Páginas encontradas: <b>${pagesN()}/24</b>. Elas aparecem pelo sítio, pela vila e pela casa conforme o casal sobe de nível. Algumas só brilham à noite, outras alguém da vila vai te entregar quando confiar em vocês.</p><div class="chatHist" style="max-height:60vh">`;
   for (const P of PAGES) {
-    if (W.pages[P.id]) h += `<div class="ot" style="background:#fff6dc;align-self:stretch"><b>${P.id}. ${esc(P.t)}</b><br>${esc(P.txt)}<br><small style="opacity:.6">encontrada por ${esc(CH[W.pages[P.id]] ? CH[W.pages[P.id]].nick : '?')}</small></div>`;
+    if (W.pages[P.id]) h += `<div class="ot" style="background:#fff6dc;align-self:stretch"><b>${P.id}. ${esc(P.t)}</b><br>${esc(P.txt)}<br><small style="opacity:.6">encontrada por ${esc(CH[W.pages[P.id]] ? CH[W.pages[P.id]].name : '?')}</small></div>`;
     else h += `<div style="opacity:.55;align-self:stretch"><b>${P.id}. ???</b> <small>${P.gift ? (P.gift === 'gato' ? 'Alguém de bigodes guarda essa.' : 'Um morador da vila guarda essa página.') : P.night ? 'Só aparece à noite.' : P.lvl && level() < P.lvl ? 'Aparece no nível ' + P.lvl + '.' : P.pre ? 'Aparece mais adiante na história.' : 'Está por aí, brilhando.'}</small></div>`;
   }
   openModal('Diário do Sonho', h + '</div>');
@@ -3276,8 +3353,8 @@ const HEART_EV = {
     8: { l: [['hana', 'Quando vocês forem a Tóquio de verdade, comam no balcão. É onde o sushi chega mais rápido no coração.']], r: { it: { sushi: 2 }, $: 180 } }
   },
   lucia: {
-    2: { l: [['lucia', 'Cacho bonito é cacho livre. Nada de pente seco, viu? Dedo e creme.'], ['lucia', 'E pro moço loiro: menos gel, por favor.']], r: { xp: 40 } },
-    4: { l: [['lucia', 'Ganhei um kit de maquiagem a mais. Fica pra Piquituxa, ela vai saber usar melhor que eu.']], r: { it: { maquiagem: 1 } } },
+    2: { l: [['lucia', 'Cacho bonito é cacho livre. Nada de pente seco, viu? Dedo e creme.'], ['lucia', 'E pro moço alto: menos gel, por favor.']], r: { xp: 40 } },
+    4: { l: [['lucia', 'Ganhei um kit de maquiagem a mais. Fica pra Ana Julia, ela vai saber usar melhor que eu.']], r: { it: { maquiagem: 1 } } },
     6: { l: [['lucia', 'Eu sou lembrança de uma cabeleireira de verdade, sabia? Ela dava conselho de graça e cobrava só o corte.'], ['lucia', 'Às vezes eu acho que ela também sonha com esse salão.']], r: { $: 120 } },
     8: { l: [['lucia', 'Vocês são o casal mais bonito que já sentou nessa cadeira. E olha que eu já penteei muita noiva.']], r: { it: { perfume: 1 }, $: 150 } }
   },
@@ -3370,7 +3447,7 @@ function openBoard() {
   let h = '<p style="margin-top:0">Pedidos dos moradores. Renovam todo dia (a cada 24 minutos reais). Entregar rende dinheiro, XP e amizade.</p><div class="grid">';
   for (const r of R) {
     const done = W.req[r.k];
-    h += `<div class="it"><div class="top"><canvas data-ic="${r.it}"></canvas><div><b>${esc(NPCS[r.who].n)}</b><br><small>${r.q}x ${esc(IT[r.it].n)} ${esc(REQ_TXT[r.who])}</small></div></div><small>Recompensa: R$ ${r.$} · ${r.xp} XP · ♥ · Você tem ${invN(r.it)}</small>${done ? '<b style="color:#16a34a">Entregue por ' + esc(CH[done] ? CH[done].nick : '') + '</b>' : `<button class="pri" data-rq="${r.k}" ${invN(r.it) >= r.q ? '' : 'disabled'}>Entregar</button>`}</div>`;
+    h += `<div class="it"><div class="top"><canvas data-ic="${r.it}"></canvas><div><b>${esc(NPCS[r.who].n)}</b><br><small>${r.q}x ${esc(IT[r.it].n)} ${esc(REQ_TXT[r.who])}</small></div></div><small>Recompensa: R$ ${r.$} · ${r.xp} XP · ♥ · Você tem ${invN(r.it)}</small>${done ? '<b style="color:#16a34a">Entregue por ' + esc(CH[done] ? CH[done].name : '') + '</b>' : `<button class="pri" data-rq="${r.k}" ${invN(r.it) >= r.q ? '' : 'disabled'}>Entregar</button>`}</div>`;
   }
   h += `</div><p style="opacity:.75">Pedidos entregues pelo casal: ${(W.st && W.st.req) || 0}</p>`;
   const b = openModal('Quadro de pedidos da Vila Aurora', h); paintIcons(b);
@@ -3519,7 +3596,7 @@ function checkStreak() {
 }
 function openStreak() {
   const n = streakNext(), cur = ((W.streak || {})[ME] || {}).n || 0, show = n || cur;
-  let h = `<p style="margin-top:0">Entre todo dia pra manter a sequência. Cada dia vale um presente melhor, e o 7º dia traz um presente pra dar pra ${esc(CH[CH[ME].other].nick)}. Depois do 7º, recomeça valendo mais.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">`;
+  let h = `<p style="margin-top:0">Entre todo dia pra manter a sequência. Cada dia vale um presente melhor, e o 7º dia traz um presente pra dar pra ${esc(CH[CH[ME].other].name)}. Depois do 7º, recomeça valendo mais.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">`;
   const base = Math.floor((Math.max(1, show) - 1) / 7) * 7;
   for (let i = 1; i <= 7; i++) {
     const d = base + i, r = streakReward(d), got = n ? d < n : d <= cur, today = n && d === n;
@@ -3595,6 +3672,93 @@ CUTS.aurora = function () {
 function __w() { return W; }
 function __set(path, v) { patch(path); return W; }
 
+// ===================== TUTORIAL GUIADO (bem passo a passo) =====================
+const TUT_INTRO = [
+  ['🌻', 'Bem-vindo ao Sítio Sonho Nosso!', 'Esse é um jogo calmo: não tem como perder e nada é com pressa. Vá no seu tempo. Agora eu vou te mostrar tudo, bem devagarinho.'],
+  ['🚶', 'Como andar', '<b>No computador:</b> use as setas do teclado ou as teclas W A S D.<br><b>No celular:</b> encoste o dedo no lado esquerdo da tela e arraste pra onde quer ir.'],
+  ['👆', 'Como usar as coisas', 'Chegue pertinho de alguma coisa (uma planta, uma pessoa, uma porta). Aparece um balão dizendo o que dá pra fazer.<br><b>No computador:</b> aperte <b>Espaço</b>.<br><b>No celular:</b> toque no botão redondo <b>Usar</b>.'],
+  ['🎯', 'O que eu faço?', 'No canto de cima tem uma faixinha amarela com a <b>próxima meta</b>. Toque nela pra ver todas as missões. O botão <b>Missões</b> faz a mesma coisa.'],
+  ['🎒', 'Botões de baixo', '<b>Missões:</b> o que fazer agora.<br><b>Mochila:</b> suas coisas e presentes.<br><b>Menu:</b> roupas, diário, conquistas e ajuda.<br><b>Conversar:</b> mandar mensagem pro outro.'],
+  ['⏰', 'O tempo passa sozinho', 'As plantas crescem mesmo com o jogo fechado. Plante, vá fazer outra coisa e volte depois pra colher. Se ficar com dúvida, aperte <b>Menu → Tutorial</b> e eu explico de novo.'],
+  ['💛', 'Vamos juntos?', 'Agora eu vou te guiar com uma <b>setinha amarela</b> na tela. É só seguir a seta e fazer o que o quadrinho de cima pedir.']
+];
+const TUT_STEPS = [
+  { t: 'Ande até a horta', d: 'Siga a setinha amarela até os canteiros de terra, do lado esquerdo da casa.', m: 'farm', at: () => [tc(7), tc(15)], done: () => curMap.id === 'farm' && Math.hypot(player.x - tc(7), player.y - tc(15)) < 90 },
+  { t: 'Plante uma semente', d: 'Fique em cima de um canteiro e aperte Espaço (no celular, o botão Usar). Escolha a semente de alface.', m: 'farm', at: () => [tc(7), tc(15)], on: 'plant' },
+  { t: 'Faça carinho no Paçoca', d: 'Plantou! A alface fica pronta em 1 minutinho. Enquanto isso, chegue perto do Paçoca, o salsichinha, e aperte Espaço (ou Usar).', m: 'farm', at: () => { const d = (typeof dogs !== 'undefined' && dogs[0]) || null; return d ? [d.x, d.y] : null; }, on: 'pet' },
+  { t: 'Abra a Mochila', d: 'Toque no botão Mochila, embaixo à direita (no computador também dá com a tecla I). Lá ficam suas coisas. Depois é só fechar.', on: 'inv', btn: 'bInv' },
+  { t: 'Abra as Missões', d: 'Toque no botão Missões (ou tecla M). Lá aparece tudo que dá pra fazer. Depois feche.', on: 'mis', btn: 'bMis' },
+  { t: 'Colha a alface', d: 'Volte no canteiro. Quando a alface estiver pronta, aperte Espaço (ou Usar) em cima dela pra colher. Se ainda não estiver pronta, aparece quanto tempo falta.', m: 'farm', at: () => { for (let i = 0; i < 54; i++) { const p = W.plots['p' + i]; if (p && p.c) return [tc(5 + i % 9), tc(14 + Math.floor(i / 9))]; } return [tc(7), tc(15)]; }, on: 'harvest' },
+  { t: 'Venda na caixa de vendas', d: 'Siga a seta até a caixa de madeira escrita VENDAS e aperte Espaço (ou Usar). Venda a alface pra ganhar dinheiro.', m: 'farm', at: () => [tc(15), tc(13)], on: 'sell' }
+];
+let TUT = null; // { i } passo atual do guia
+function tutKey() { return 'tutg_' + ME; }
+function tutDone() { return lsGet(tutKey(), 0) === 'ok'; }
+function startTutorial(force) {
+  if (!force && tutDone()) return;
+  let i = 0;
+  const show = () => {
+    const [ic, t, d] = TUT_INTRO[i];
+    const dots = TUT_INTRO.map((_, k) => `<span style="display:inline-block;width:10px;height:10px;border-radius:5px;margin:0 3px;background:${k === i ? '#f59e0b' : 'rgba(255,255,255,.3)'}"></span>`).join('');
+    const b = openModal('Tutorial', `<div style="text-align:center;font-size:64px;line-height:1.1">${ic}</div><h2 style="text-align:center;margin:8px 0">${t}</h2><p style="font-size:19px;line-height:1.5;text-align:center">${d}</p><div style="text-align:center;margin:10px 0">${dots}</div><div class="row" style="justify-content:center"><button id="tutBack" ${i ? '' : 'style="visibility:hidden"'}>Voltar</button><button class="pri" id="tutNext" style="font-size:20px;padding:12px 28px">${i === TUT_INTRO.length - 1 ? 'Começar!' : 'Próximo'}</button></div><p style="text-align:center;opacity:.6;margin-bottom:0"><a href="#" id="tutSkip" style="color:inherit">pular tutorial</a></p>`);
+    $('tutNext').onclick = () => { i++; if (i >= TUT_INTRO.length) { closeModal(); TUT = { i: 0 }; tutCard(); } else show(); };
+    $('tutBack').onclick = () => { i = Math.max(0, i - 1); show(); };
+    $('tutSkip').onclick = e => { e.preventDefault(); closeModal(); endTutorial(true); };
+  };
+  show();
+}
+function tutCard() {
+  let el = $('tut');
+  if (!TUT) { if (el) el.style.display = 'none'; return; }
+  if (!el) { el = document.createElement('div'); el.id = 'tut'; document.body.appendChild(el); }
+  const S = TUT_STEPS[TUT.i];
+  el.style.display = 'block';
+  el.innerHTML = `<small>Tutorial · passo ${TUT.i + 1} de ${TUT_STEPS.length}</small><b>${S.t}</b><span>${S.d}</span><a href="#" id="tutX">pular</a>`;
+  $('tutX').onclick = e => { e.preventDefault(); e.stopPropagation(); endTutorial(true); };
+  document.querySelectorAll('.tutGlow').forEach(x => x.classList.remove('tutGlow'));
+  if (S.btn && $(S.btn)) $(S.btn).classList.add('tutGlow');
+}
+function tutEv(on) {
+  if (!TUT) return; const S = TUT_STEPS[TUT.i]; if (S.on !== on) return; tutAdvance();
+}
+function tutAdvance() {
+  sfx('coin'); burst(player.x, player.y - 40, 'spark', 10); TUT.i++;
+  if (TUT.i >= TUT_STEPS.length) { endTutorial(false); return; }
+  tutCard();
+}
+function tutTick() { if (!TUT || !player || !curMap) return; const S = TUT_STEPS[TUT.i]; if (S.done && S.done()) tutAdvance(); }
+function endTutorial(skipped) {
+  TUT = null; lsSet(tutKey(), 'ok'); tutCard(); document.querySelectorAll('.tutGlow').forEach(x => x.classList.remove('tutGlow'));
+  if (!skipped) { earn(100); addXp(20); celebrate(); say([['narr', 'Tutorial completo! Você ganhou R$ 100.'], ['narr', 'Agora é com você. Siga a faixinha amarela 🎯 no canto de cima: ela sempre mostra o próximo passo. E se esquecer alguma coisa, é só abrir Menu → Tutorial.']]); }
+}
+// seta amarela que pula em cima do alvo (ou na borda da tela apontando pra ele)
+function drawTutArrow(g) {
+  if (!TUT || !player || csOn) return; const S = TUT_STEPS[TUT.i]; if (!S.at) return;
+  const t = performance.now() / 1000;
+  if (S.m && curMap.id !== S.m) { const ax = cv.width / 2, ay = cv.height - 120 * DPR; g.save(); g.translate(ax, ay); g.scale(DPR, DPR); g.fillStyle = 'rgba(10,25,40,.85)'; rr(g, -150, -18, 300, 36, 18); g.fill(); g.fillStyle = '#ffd34d'; g.font = '700 15px Inter, sans-serif'; g.textAlign = 'center'; g.fillText(curMap.indoor ? 'Saia pela porta pra continuar ⬇' : 'Volte pro sítio pra continuar', 0, 5); g.restore(); return; }
+  const p = S.at(); if (!p) return;
+  const Sc = ZOOM * DPR, sx = (p[0] - cam.x) * Sc + cv.width / 2, sy = (p[1] - 40 - cam.y) * Sc + cv.height / 2, mg = 50 * DPR;
+  g.save();
+  if (sx > mg && sx < cv.width - mg && sy > mg && sy < cv.height - mg) {
+    const b = Math.abs(Math.sin(t * 4)) * 12 * DPR; g.translate(sx, sy - b); g.scale(DPR * 1.3, DPR * 1.3);
+    g.fillStyle = '#ffd34d'; g.strokeStyle = '#5a3a00'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 14); g.lineTo(-14, -4); g.lineTo(-6, -4); g.lineTo(-6, -20); g.lineTo(6, -20); g.lineTo(6, -4); g.lineTo(14, -4); g.closePath(); g.stroke(); g.fill();
+  } else {
+    const cx = cv.width / 2, cy = cv.height / 2, a = Math.atan2(sy - cy, sx - cx);
+    const k = Math.min((cv.width / 2 - mg) / Math.abs(Math.cos(a) || 1e-6), (cv.height / 2 - mg) / Math.abs(Math.sin(a) || 1e-6));
+    g.translate(cx + Math.cos(a) * k, cy + Math.sin(a) * k); g.scale(DPR * 1.3, DPR * 1.3); g.rotate(a);
+    const b = Math.sin(t * 6) * 4; g.fillStyle = '#ffd34d'; g.strokeStyle = '#5a3a00'; g.lineWidth = 3; g.beginPath(); g.moveTo(18 + b, 0); g.lineTo(0 + b, -14); g.lineTo(0 + b, -6); g.lineTo(-16 + b, -6); g.lineTo(-16 + b, 6); g.lineTo(0 + b, 6); g.lineTo(0 + b, 14); g.closePath(); g.stroke(); g.fill();
+  }
+  g.restore();
+}
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `#tut{position:fixed;left:50%;transform:translateX(-50%);top:118px;z-index:30;width:min(520px,92vw);background:#fff8e1;color:#4a2e0a;border:3px solid #f59e0b;border-radius:16px;padding:12px 16px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:17px;line-height:1.4;display:none}
+#tut small{display:block;opacity:.7;font-size:13px}#tut b{display:block;font-size:21px;margin:2px 0 4px}#tut a{position:absolute;right:12px;top:8px;color:#8a5a1a;font-size:13px}
+.tutGlow{animation:tutG 1s ease-in-out infinite;outline:3px solid #ffd34d!important}@keyframes tutG{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media(max-width:640px){#tut{top:auto;bottom:170px;font-size:15px}#tut b{font-size:18px}}`;
+  document.head.appendChild(st);
+})();
+
 // ===================== INÍCIO =====================
 let worldIsReady = false, dogCount = 0;
 function drawStartPortraits() {
@@ -3625,14 +3789,15 @@ function worldReady() {
 function begin() {
   $('start').style.display = 'none'; paused = false;
   if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); }
+  if (W.dogs.d0 && W.dogs.d0.breed === 'caramelo' && !W.flags.dachs) { patch({ dogs: { d0: { breed: 'salsicha' } }, flags: { dachs: 1 } }); }
   if (!player) player = makePlayer();
   curMap = MAPS.farm; player.x = MAPS.farm.spawn.x + (ME === 'ana' ? -24 : 24); player.y = MAPS.farm.spawn.y; player.dir = 0;
   snapCam(); placeDogs(); placeNPCs(); refreshHud(); sendPresence(true);
   dogCount = Object.keys(W.dogs).length;
   const seen = lsGet('seenWedding_' + ME, 0);
   if (!seen && !W.after) setTimeout(() => playCutscene('wedding'), 400);
-  else setTimeout(() => toast('Bem-vindo de volta, ' + CH[ME].nick + '!'), 600);
-  if (!lsGet('tut_' + ME, 0)) { lsSet('tut_' + ME, 1); setTimeout(() => { if (!csOn) say([['narr', 'Dica: abra "Missões" pra ver o que fazer. Comece plantando na horta ao lado da casa (tem sementes na mochila).'], ['narr', 'O tempo do sonho anda sozinho: 24 minutos reais são um dia. Plantas e bichos contam mesmo com o jogo fechado.']]); }, 1500); }
+  else setTimeout(() => toast('Bem-vindo de volta, ' + CH[ME].name + '!'), 600);
+  if (seen && !tutDone()) setTimeout(() => { if (!csOn) startTutorial(); }, 1200);
 }
 function onRemoteWorld() {
   const n = Object.keys(W.dogs).length; if (n !== dogCount) { dogCount = n; placeDogs(); }

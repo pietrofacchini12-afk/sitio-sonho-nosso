@@ -169,6 +169,7 @@ function charTop(s) { return 56 * charScale(s); }
 const _dogCache = {};
 function dogSheet(br) {
   if (_dogCache[br]) return _dogCache[br];
+  if (br === 'salsicha') return (_dogCache[br] = makeDachsSheet());
   const B = BREEDS.find(b => b.id === br) || BREEDS[0];
   const src = ART.im.dog, c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0);
   if (br !== 'caramelo') {
@@ -183,6 +184,66 @@ function dogSheet(br) {
   }
   return (_dogCache[br] = c);
 }
+// ---------- salsicha malhado (dachshund arlequim) desenhado em pixel art ----------
+function makeDachsSheet() {
+  const c = document.createElement('canvas'); c.width = 384; c.height = 192; const g = c.getContext('2d');
+  const BASE = '#2a2224', MID = '#3d3335', TAN = '#b8743c', TAN2 = '#d89a5c', SIL = '#a7a8b4', SIL2 = '#d4d5dd', OUT = '#110b0c', NOSE = '#0a0607';
+  const frame = (cx, cy, paint) => {
+    const px = new Map(); const put = (x, y, col) => px.set(x + ',' + y, col);
+    const rect = (x, y, w, h, col) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(x + i, y + j, col); };
+    paint(rect, put);
+    // manchas de arlequim na pelagem preta
+    for (const [k, col] of px) if (col === BASE || col === MID) { const [x, y] = k.split(',').map(Number); const n = hash(Math.floor(x / 3), Math.floor(y / 3), 77) + hash(x, y, 78) * .25; if (n > .98) px.set(k, SIL2); else if (n > .8) px.set(k, SIL); }
+    // contorno
+    for (const k of [...px.keys()]) { const [x, y] = k.split(',').map(Number); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = (x + dx) + ',' + (y + dy); if (!px.has(q)) px.set(q, '#out'); } }
+    for (const [k, col] of px) { const [x, y] = k.split(',').map(Number); g.fillStyle = col === '#out' ? OUT : col; g.fillRect(cx + x, cy + y, 1, 1); }
+  };
+  // sombra
+  const shadow = (cx, cy, w) => { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(cx + 24, cy + 42, w, 3, 0, 0, 7); g.fill(); };
+  const side = (cx, cy, f, flip) => {
+    shadow(cx, cy, 16);
+    const X = x => flip ? 47 - x : x;
+    frame(cx, cy, (rect, put) => {
+      const R = (x, y, w, h, col) => { for (let i = 0; i < w; i++) rect(X(x + i), y, 1, h, col); };
+      const sw = f < 0 ? 0 : Math.round(Math.sin(f / 8 * Math.PI * 2) * 1.5);
+      // pernas (curtinhas)
+      for (const [lx, ph] of [[13, 1], [17, -1], [29, -1], [33, 1]]) { const o = sw * ph; R(lx + o, 36, 3, 5, BASE); R(lx + o, 39, 3, 2, TAN); R(lx + o - (lx < 20 ? 1 : 0), 41, 4, 1, TAN2); }
+      // corpo comprido
+      R(15, 28, 18, 1, MID); R(13, 29, 22, 7, BASE); R(14, 36, 20, 1, BASE); R(12, 33, 7, 4, BASE); R(13, 35, 5, 2, TAN);
+      R(16, 29, 14, 1, MID);
+      // pescoço e cabeça
+      R(10, 23, 7, 8, BASE); R(6, 19, 9, 7, BASE); R(7, 18, 6, 1, BASE); R(2, 23, 6, 4, BASE); R(1, 24, 2, 2, NOSE); R(3, 26, 6, 1, TAN); R(7, 21, 2, 1, TAN2);
+      put(X(7), 22, '#000'); put(X(8), 22, '#000'); put(X(7), 21, BASE);
+      // orelha caída
+      R(11, 20, 3, 10, MID); R(12, 29, 2, 1, MID);
+      // rabo
+      const wag = f < 0 ? Math.round(Math.sin(Date.now()) * 0) : (f % 2); for (let i = 0; i < 6; i++) R(34 + i, 29 - i - (i > 3 ? wag : 0), 2, 1, BASE);
+    });
+  };
+  const front = (cx, cy, f, walk) => {
+    shadow(cx, cy, 8);
+    frame(cx, cy, (rect, put) => {
+      const s = walk ? (f % 2 ? 1 : -1) : 0, bob = !walk && f % 4 === 2 ? 1 : 0;
+      rect(19, 37 + Math.max(0, s), 3, 4 - Math.max(0, s), BASE); rect(26, 37 + Math.max(0, -s), 3, 4 - Math.max(0, -s), BASE); rect(19, 40, 3, 1, TAN2); rect(26, 40, 3, 1, TAN2);
+      rect(19, 29, 10, 9, BASE); rect(21, 32, 6, 5, TAN);
+      rect(19, 17 + bob, 10, 10, BASE); rect(18, 18 + bob, 12, 8, BASE); rect(20, 16 + bob, 8, 1, BASE); rect(21, 24 + bob, 6, 5, TAN); rect(22, 28 + bob, 4, 1, TAN);
+      rect(23, 26 + bob, 2, 2, NOSE); put(20, 21 + bob, '#000'); put(27, 21 + bob, '#000'); put(20, 20 + bob, TAN2); put(27, 20 + bob, TAN2);
+      rect(15, 19 + bob, 3, 11, MID); rect(30, 19 + bob, 3, 11, MID);
+    });
+  };
+  const back = (cx, cy, f, walk) => {
+    shadow(cx, cy, 8);
+    frame(cx, cy, (rect, put) => {
+      const s = walk ? (f % 2 ? 1 : -1) : 0, wag = Math.round(Math.sin(f * 1.6) * 2);
+      rect(19, 37 + Math.max(0, s), 3, 4 - Math.max(0, s), BASE); rect(26, 37 + Math.max(0, -s), 3, 4 - Math.max(0, -s), BASE); rect(19, 40, 3, 1, TAN2); rect(26, 40, 3, 1, TAN2);
+      rect(18, 27, 12, 11, BASE); rect(19, 18, 10, 10, BASE); rect(15, 20, 4, 10, MID); rect(29, 20, 4, 10, MID);
+      for (let i = 0; i < 7; i++) rect(23 + Math.round(wag * i / 7), 27 - i, 2, 1, BASE);
+    });
+  };
+  for (let i = 0; i < 8; i++) { front(i * 48, 0, i, i >= 4); side(i * 48, 48, i, false); side(i * 48, 96, i, true); back(i * 48, 144, i, i >= 4); }
+  return c;
+}
+function myDogBreed() { return (W && W.dogs && W.dogs.d0 && W.dogs.d0.breed) || 'salsicha'; }
 function drawDog(g, x, y, br, dir, t, moving, sit) {
   if (!ART.ok) return; const sh = dogSheet(br); const B = BREEDS.find(b => b.id === br) || BREEDS[0];
   const sc = B.short ? .78 : B.long ? .85 : B.fluffy ? .9 : 1; let row, col;

@@ -72,7 +72,7 @@ function startVolley() {
       const rl = hard ? NPCS.vale.look : NPCS.marcos.look; g.save(); g.translate(540, 380); g.scale(3, 3); drawChar(g, 0, 0, Object.assign({}, DEFLOOK.pietro, rl), 1, S.t + 2, false, 1); g.restore();
       if (S.cool <= 0 || S.done) { g.fillStyle = '#ffd54a'; circ(g, S.bx, S.by, 12); g.fill(); g.strokeStyle = '#3b82f6'; g.lineWidth = 2; g.beginPath(); g.arc(S.bx - 10, S.by, 12, -.8, .8); g.stroke(); }
       if (S.side === 1 && S.ph > .78 && S.ph < 1.05) { g.strokeStyle = '#7bd65a'; g.lineWidth = 4; circ(g, S.bx, S.by, 20); g.stroke(); }
-      miniText(g, CH[ME].nick + ' ' + S.me + ' x ' + S.op + ' ' + rival, 320, 50, 30); miniText(g, S.msg, 320, 90, 22, '#ffcc33');
+      miniText(g, CH[ME].name + ' ' + S.me + ' x ' + S.op + ' ' + rival, 320, 50, 30); miniText(g, S.msg, 320, 90, 22, '#ffcc33');
     }
   });
   function next() {
@@ -100,7 +100,7 @@ function startSoccer() {
   });
 }
 
-// ---------- trabalho: programar (Neco) ----------
+// ---------- trabalho: programar (Pietro) ----------
 function startCodeGame() {
   const A = ['↑', '↓', '←', '→'], K = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
   const seq = Array.from({ length: 6 + Math.min(4, Math.floor(level() / 3)) }, () => pick(A)); let i = 0, t0 = now(), over = false;
@@ -112,7 +112,7 @@ function startCodeGame() {
   const tick = () => { if (over || $('modal').style.display !== 'flex') { removeEventListener('keydown', kh, true); return; } const l = 10 - (now() - t0) / 1000; $('ctime').textContent = 'Tempo: ' + l.toFixed(1) + 's'; if (l <= 0) { over = true; closeModal(); toast('O tempo acabou!'); jobPay(false); removeEventListener('keydown', kh, true); return; } requestAnimationFrame(tick); };
   show(); tick();
 }
-// ---------- trabalho: advocacia (Piquituxa) ----------
+// ---------- trabalho: advocacia (Ana Julia) ----------
 const CASES = [
   ['A vizinha diz que a galinha do Seu Jorge invade o quintal e come as couves dela.', ['Pedir que ele ajuste a cerca e pague as couves.', 'Mandar prender a galinha.', 'Mudar de cidade.'], 0],
   ['Um cliente comprou uma geladeira que veio quebrada, e a loja não quer trocar.', ['O cliente tem direito à troca ou conserto pelo Código de Defesa do Consumidor.', 'Azar do cliente.', 'Ele deve comprar outra.'], 0],

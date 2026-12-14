@@ -28,14 +28,15 @@ function worldReady() {
 function begin() {
   $('start').style.display = 'none'; paused = false;
   if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); }
+  if (W.dogs.d0 && W.dogs.d0.breed === 'caramelo' && !W.flags.dachs) { patch({ dogs: { d0: { breed: 'salsicha' } }, flags: { dachs: 1 } }); }
   if (!player) player = makePlayer();
   curMap = MAPS.farm; player.x = MAPS.farm.spawn.x + (ME === 'ana' ? -24 : 24); player.y = MAPS.farm.spawn.y; player.dir = 0;
   snapCam(); placeDogs(); placeNPCs(); refreshHud(); sendPresence(true);
   dogCount = Object.keys(W.dogs).length;
   const seen = lsGet('seenWedding_' + ME, 0);
   if (!seen && !W.after) setTimeout(() => playCutscene('wedding'), 400);
-  else setTimeout(() => toast('Bem-vindo de volta, ' + CH[ME].nick + '!'), 600);
-  if (!lsGet('tut_' + ME, 0)) { lsSet('tut_' + ME, 1); setTimeout(() => { if (!csOn) say([['narr', 'Dica: abra "Missões" pra ver o que fazer. Comece plantando na horta ao lado da casa (tem sementes na mochila).'], ['narr', 'O tempo do sonho anda sozinho: 24 minutos reais são um dia. Plantas e bichos contam mesmo com o jogo fechado.']]); }, 1500); }
+  else setTimeout(() => toast('Bem-vindo de volta, ' + CH[ME].name + '!'), 600);
+  if (seen && !tutDone()) setTimeout(() => { if (!csOn) startTutorial(); }, 1200);
 }
 function onRemoteWorld() {
   const n = Object.keys(W.dogs).length; if (n !== dogCount) { dogCount = n; placeDogs(); }

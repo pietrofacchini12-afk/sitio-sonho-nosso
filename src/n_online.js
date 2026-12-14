@@ -21,7 +21,7 @@ function netReady(room) {
   room.on('fx', msg => {
     if (msg.sameTab || msg.kind === 'agent') return; const d = msg.data || {};
     if (!CH[d.c] || d.c === ME) return;
-    const nick = CH[d.c].nick;
+    const nick = CH[d.c].name;
     if (d.k === 'emo') { const E = EMOTES.find(x => x.k === d.v); if (E) { BUB[d.c] = { emo: E.e, t: now() }; if (!(PARTNER && PARTNER.m === curMap?.id)) toast(nick + ': ' + E.e + ' ' + E.n); sfx('tap'); } }
     else if (d.k === 'call') { toast(nick + ' está te chamando! (' + (MAPS[d.m]?.name || 'no sítio') + ')'); sfx('gift'); callArrow = { m: d.m, t: now() }; }
     else if (d.k === 'hug') { if (PARTNER && PARTNER.m === curMap.id) burst(PARTNER.rx, PARTNER.ry - 40, 'heart', 14); if (player) burst(player.x, player.y - 40, 'heart', 10); toast(nick + ' te deu um abraço apertado! ❤️'); sfx('gift'); }
@@ -47,7 +47,7 @@ function gotChat(m, live) {
   if (CHATLOG.some(x => x.c === m.c && x.t === m.t)) return;
   CHATLOG.push(m); CHATLOG = CHATLOG.slice(-60);
   BUB[m.c] = { txt: m.txt, t: now() };
-  if (m.c !== ME) { chatUnread++; sfx('tap'); if (!(PARTNER && PARTNER.m === curMap?.id)) toast(CH[m.c].nick + ': ' + m.txt); }
+  if (m.c !== ME) { chatUnread++; sfx('tap'); if (!(PARTNER && PARTNER.m === curMap?.id)) toast(CH[m.c].name + ': ' + m.txt); }
   renderChatFeed();
 }
 function sendChat(txt) {
@@ -63,8 +63,8 @@ function sendEmote(k) {
   BUB[ME] = { emo: E.e, t: now() }; netEmit('fx', { c: ME, k: 'emo', v: k }); sfx('tap');
 }
 function callPartner() {
-  if (!partnerOnline()) { toast(CH[CH[ME].other].nick + ' não está online agora.'); return; }
-  netEmit('fx', { c: ME, k: 'call', m: curMap.id }); toast('Você chamou ' + CH[CH[ME].other].nick + '!');
+  if (!partnerOnline()) { toast(CH[CH[ME].other].name + ' não está online agora.'); return; }
+  netEmit('fx', { c: ME, k: 'call', m: curMap.id }); toast('Você chamou ' + CH[CH[ME].other].name + '!');
 }
 function goToPartner() {
   if (!partnerOnline()) return; const P = PARTNER;
@@ -106,7 +106,7 @@ function drawPartnerArrow(g) {
   const ax = cx + Math.cos(a) * k, ay = cy + Math.sin(a) * k, col = PARTNER.c === 'ana' ? '#ff5c8a' : '#3b82f6';
   g.save(); g.translate(ax, ay); g.scale(DPR, DPR);
   g.fillStyle = 'rgba(10,25,40,.8)'; circ(g, 0, 0, 17); g.fill(); g.strokeStyle = col; g.lineWidth = 2.5; g.stroke();
-  g.fillStyle = '#fff'; g.font = '700 9px Inter, sans-serif'; g.textAlign = 'center'; g.fillText(CH[PARTNER.c].nick.slice(0, 4), 0, 3);
+  g.fillStyle = '#fff'; g.font = '700 9px Inter, sans-serif'; g.textAlign = 'center'; g.fillText(CH[PARTNER.c].name.slice(0, 4), 0, 3);
   g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(24, 0); g.lineTo(15, -7); g.lineTo(15, 7); g.fill();
   g.restore();
 }
@@ -168,13 +168,13 @@ function renderChatFeed() {
   const b = $('chatBadge'); if (b) { b.hidden = !chatUnread; b.textContent = chatUnread > 9 ? '9+' : chatUnread; }
   const open = $('chatIn').style.display === 'flex', recent = CHATLOG.filter(m => open || now() - m.t < 12000).slice(open ? -8 : -4);
   fd.style.bottom = open ? '120px' : '62px'; fd.style.display = $('emoBox').style.display === 'flex' ? 'none' : 'flex';
-  fd.replaceChildren(...recent.map(m => { const d = document.createElement('div'); const n = document.createElement('b'); n.textContent = CH[m.c].nick + ':'; n.style.color = m.c === 'ana' ? '#ffb3d1' : '#a5d8ff'; d.append(n, document.createTextNode(m.txt)); if (!open) d.style.opacity = Math.min(1, (12000 - (now() - m.t)) / 2000); return d; }));
+  fd.replaceChildren(...recent.map(m => { const d = document.createElement('div'); const n = document.createElement('b'); n.textContent = CH[m.c].name + ':'; n.style.color = m.c === 'ana' ? '#ffb3d1' : '#a5d8ff'; d.append(n, document.createTextNode(m.txt)); if (!open) d.style.opacity = Math.min(1, (12000 - (now() - m.t)) / 2000); return d; }));
 }
 function openChatHistory() {
   openModal('Nossa conversa', '<div class="chatHist" id="chatHist"></div><p style="opacity:.7;font-size:13px">As mensagens ficam guardadas: quem chegar depois lê o bilhete.</p>');
   const h = $('chatHist');
   if (!CHATLOG.length) { const d = document.createElement('div'); d.textContent = 'Nenhuma mensagem ainda. Aperte T pra escrever.'; h.append(d); }
-  for (const m of CHATLOG) { const d = document.createElement('div'); d.className = m.c === ME ? 'me' : 'ot'; const n = document.createElement('b'); n.textContent = CH[m.c].nick + ': '; d.append(n, document.createTextNode(m.txt)); const tm = document.createElement('small'); tm.style.opacity = .55; tm.textContent = '  ' + new Date(m.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); d.append(tm); h.append(d); }
+  for (const m of CHATLOG) { const d = document.createElement('div'); d.className = m.c === ME ? 'me' : 'ot'; const n = document.createElement('b'); n.textContent = CH[m.c].name + ': '; d.append(n, document.createTextNode(m.txt)); const tm = document.createElement('small'); tm.style.opacity = .55; tm.textContent = '  ' + new Date(m.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); d.append(tm); h.append(d); }
   h.scrollTop = h.scrollHeight;
   chatUnread = 0; if (ME) lsSet('chatSeen_' + ME, now()); renderChatFeed();
 }
@@ -185,9 +185,9 @@ function partnerHudHtml() {
   if (!DB) { dot.className = 'dot off'; txt.textContent = 'Modo sozinho (salvo neste navegador)'; el.append(dot, txt); return; }
   if (partnerOnline()) {
     dot.className = 'dot on'; const where = PARTNER.m === curMap?.id ? 'aqui com você' : ('em ' + (MAPS[PARTNER.m]?.name || 'outro lugar'));
-    txt.textContent = CH[o].nick + ' online · ' + where; el.append(dot, txt);
+    txt.textContent = CH[o].name + ' online · ' + where; el.append(dot, txt);
     if (PARTNER.m !== curMap?.id) { const b = document.createElement('button'); b.id = 'goP'; b.textContent = 'Ir até'; b.onclick = goToPartner; el.append(b); }
-  } else { dot.className = 'dot off'; txt.textContent = CH[o].nick + ' offline · tudo fica salvo pros dois'; el.append(dot, txt); }
+  } else { dot.className = 'dot off'; txt.textContent = CH[o].name + ' offline · tudo fica salvo pros dois'; el.append(dot, txt); }
 }
 buildNetUi();
 { const loc = lsGet('chatlog', null); if (Array.isArray(loc)) CHATLOG = loc.filter(m => CH[m.c]); }

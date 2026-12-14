@@ -132,11 +132,11 @@ const CITIES = [
 
 // ---------- cachorros ----------
 const BREEDS = [
-  { id: 'caramelo', n: 'Vira-lata caramelo', c: '#d4954a', c2: '#f3d3a3', lvl: 1, cost: 0 },
+  { id: 'caramelo', n: 'Vira-lata caramelo', c: '#d4954a', c2: '#f3d3a3', lvl: 2, cost: 250 },
   { id: 'golden', n: 'Golden', c: '#e8b45a', c2: '#f7dca0', lvl: 3, cost: 300 },
   { id: 'pug', n: 'Pug', c: '#e9d3a8', c2: '#3a2a20', lvl: 4, cost: 350, short: 1 },
   { id: 'husky', n: 'Husky', c: '#8a96a8', c2: '#ffffff', lvl: 6, cost: 500 },
-  { id: 'salsicha', n: 'Salsicha', c: '#7a3b1d', c2: '#c27a4a', lvl: 5, cost: 400, long: 1 },
+  { id: 'salsicha', n: 'Salsicha malhado', c: '#2a2224', c2: '#a7a8b4', lvl: 1, cost: 0 },
   { id: 'poodle', n: 'Poodle', c: '#ffffff', c2: '#f2e6e6', lvl: 7, cost: 550, fluffy: 1 },
   { id: 'border', n: 'Border collie', c: '#1f1f24', c2: '#ffffff', lvl: 9, cost: 650 }
 ];

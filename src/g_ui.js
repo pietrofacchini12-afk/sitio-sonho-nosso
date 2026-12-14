@@ -4,15 +4,15 @@ function refreshHud() {
   if (!W || !ME) return;
   $('money').textContent = 'R$ ' + money().toLocaleString('pt-BR');
   const L = levelFromXp(totalXp()); $('lvl').textContent = L.l; $('xpb').style.width = (L.rest / L.need * 100) + '%';
-  const sp = specialDay(); $('hDate').textContent = dateStr() + (sp ? ' · ' + sp : '');
-  $('hName').textContent = CH[ME].name + ' (' + CH[ME].nick + ')' + (curMap ? ' · ' + curMap.name : '');
+  const sp = specialDay(); $('hDate').textContent = (innerWidth > 640 ? dateStr() : dateStr().replace(/ de 20\d\d/, '')) + (sp ? ' · ' + sp : '');
+  $('hName').textContent = CH[ME].name + (curMap && innerWidth > 640 ? ' · ' + curMap.name : '');
   const o = CH[ME].other;
   partnerHudHtml(); refreshGoal();
 }
 // ---------- diálogo ----------
 let dlgQ = [], dlgCb = null;
-const SPEAK = { narr: { n: '' }, pietro: { n: 'Neco' }, ana: { n: 'Piquituxa' }, gato: { n: 'Sr. Bigode' } };
-function speakerName(k) { if (SPEAK[k]) return k === 'pietro' || k === 'ana' ? (CH[k].name + ' (' + CH[k].nick + ')') : SPEAK[k].n; return NPCS[k] ? NPCS[k].n : k; }
+const SPEAK = { narr: { n: '' }, pietro: { n: 'Pietro' }, ana: { n: 'Ana Julia' }, gato: { n: 'Sr. Bigode' } };
+function speakerName(k) { if (SPEAK[k]) return k === 'pietro' || k === 'ana' ? CH[k].name : SPEAK[k].n; return NPCS[k] ? NPCS[k].n : k; }
 function say(lines, cb) { dlgQ = lines.slice(); dlgCb = cb || null; paused = true; dlgShow(); }
 function dlgOpen() { return $('dlg').style.display === 'block'; }
 function dlgShow() {
@@ -75,7 +75,7 @@ function missionMine(m) { return m.who === 'any' || m.who === 'coop' || m.who ==
 // dispara um evento de jogo
 function ev(on, data = {}) {
   if (!W) return;
-  try { statHook(on, data); } catch (e) { }
+  try { statHook(on, data); tutEv(on); } catch (e) { }
   const h = gameClock().hour;
   for (const m of activeMissions()) {
     if (m.on !== on || !missionMine(m)) continue;
@@ -83,7 +83,7 @@ function ev(on, data = {}) {
     if (m.to && data.to !== m.to) continue;
     if (m.hours && !(h >= m.hours[0] && h < m.hours[1])) continue;
     if (m.hard && !data.hard) continue;
-    if (m.near && !partnerNear(m.near === 1 ? 7 : m.near)) { if (m.who === 'coop') toast('"' + m.t + '" precisa de ' + CH[CH[ME].other].nick + ' online e perto de você.'); continue; }
+    if (m.near && !partnerNear(m.near === 1 ? 7 : m.near)) { if (m.who === 'coop') toast('"' + m.t + '" precisa de ' + CH[CH[ME].other].name + ' online e perto de você.'); continue; }
     let key = m.id;
     if (m.uniq) { const seenKey = 'u_' + m.id + '_' + (data.it ?? data.k ?? ''); if (W.flags[seenKey]) continue; patch({ flags: { [seenKey]: 1 } }); }
     const n = (W.prog[key] || 0) + 1;
@@ -101,8 +101,9 @@ function completeMission(m) {
 }
 
 function openMissions() {
+  tutEv('mis');
   const list = activeMissions();
-  const tag = m => m.who === 'pietro' ? '<span class="tag p">Neco</span>' : m.who === 'ana' ? '<span class="tag a">Piquituxa</span>' : m.who === 'coop' ? '<span class="tag c">Os dois juntos</span>' : '<span class="tag s">Qualquer um</span>';
+  const tag = m => m.who === 'pietro' ? '<span class="tag p">Pietro</span>' : m.who === 'ana' ? '<span class="tag a">Ana Julia</span>' : m.who === 'coop' ? '<span class="tag c">Os dois juntos</span>' : '<span class="tag s">Qualquer um</span>';
   const groups = {};
   for (const m of list) (groups[m.ch] = groups[m.ch] || []).push(m);
   let h = `<p style="margin-top:0">Missões com <span class="tag c">Os dois juntos</span> só contam com os dois online e perto. As outras cada um faz quando quiser: o progresso é do casal.</p>`;

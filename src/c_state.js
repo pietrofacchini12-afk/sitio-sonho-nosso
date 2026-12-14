@@ -23,7 +23,7 @@ function newWorld() {
     inv: { pietro: { alface: 0 }, ana: { alface: 0 } },
     seeds: { pietro: { alface: 6, tomate: 3 }, ana: { alface: 6, tomate: 3 } },
     done: {}, prog: {}, flags: {}, deco: {}, stove: {},
-    dogs: { d0: { name: 'Paçoca', breed: 'caramelo' } },
+    dogs: { d0: { name: 'Paçoca', breed: 'salsicha' } },
     jobs: { pietro: { t: 0 }, ana: { t: 0 } }, hob: { pietro: {}, ana: {} },
     trips: {}, souv: {}, daily: {}, fr: {}, pages: {}, st: {}, req: {}, streak: {}
   };
@@ -57,7 +57,7 @@ function gameClock() {
   return { dayN, hour, m, di, dn, year, wd: WEEK[dayN % 7], minOfDay };
 }
 function dateStr() { const c = gameClock(); const h = Math.floor(c.hour), mi = Math.floor((c.hour - h) * 60 / 10) * 10; return `${c.wd}, ${c.dn} de ${MONTHS[c.m]} de ${c.year} · ${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`; }
-function specialDay() { const c = gameClock(); if (c.m === 0 && c.di === 1) return 'Aniversário da Piquituxa!'; if (c.m === 5 && c.di === 2) return 'Aniversário do Neco!'; if (c.m === 11 && c.di === 5) return 'Natal!'; if (c.m === 11 && c.di === 6) return 'Véspera de Ano Novo'; return ''; }
+function specialDay() { const c = gameClock(); if (c.m === 0 && c.di === 1) return 'Aniversário da Ana Julia!'; if (c.m === 5 && c.di === 2) return 'Aniversário do Pietro!'; if (c.m === 11 && c.di === 5) return 'Natal!'; if (c.m === 11 && c.di === 6) return 'Véspera de Ano Novo'; return ''; }
 function isNight() { const h = gameClock().hour; return h >= 19 || h < 5.5; }
 function snowing() { const c = gameClock(); return c.m === 11 || (c.m === 0 && c.di < 3); }
 function raining() { const c = gameClock(); if (W && W.done.t_1 && !W.done.t_3) return true; return !snowing() && hash(c.dayN, 7, 3) < 0.18 && c.hour > 13 && c.hour < 18; }
@@ -133,7 +133,7 @@ async function connect() {
     db.collection('gifts').onSnapshot(s => {
       const before = new Set(GIFTS.map(g => g.id));
       GIFTS = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.t - a.t);
-      if (ME && before.size) for (const g of GIFTS) if (!before.has(g.id) && g.to === ME && !g.opened) { toast('Chegou um presente de ' + CH[g.from].nick + ' na caixa de correio!'); sfx('gift'); }
+      if (ME && before.size) for (const g of GIFTS) if (!before.has(g.id) && g.to === ME && !g.opened) { toast('Chegou um presente de ' + CH[g.from].name + ' na caixa de correio!'); sfx('gift'); }
     }, () => { });
   } catch (e) { clearTimeout(timer); fallback(); return; }
   // sala ao vivo (posição do outro jogador)
@@ -144,8 +144,8 @@ async function connect() {
       room.onPeers(change => {
         let best = null;
         for (const p of (change && change.peers) || []) { if (p.sameTab || p.kind === 'agent') continue; const s = p.presence || {}; if (s.c && s.c !== ME && (CH[s.c]) && (!best || (s.t || 0) > (best.t || 0))) best = s; }
-        if (best) { if (!PARTNER) { toast(CH[best.c].nick + ' entrou no sonho!'); sfx('gift'); } PARTNER = Object.assign(PARTNER || {}, best, { seen: now() }); if (PARTNER.rx === undefined) { PARTNER.rx = best.x; PARTNER.ry = best.y; } }
-        else { if (PARTNER) toast(CH[PARTNER.c].nick + ' saiu do sonho.'); PARTNER = null; }
+        if (best) { if (!PARTNER) { toast(CH[best.c].name + ' entrou no sonho!'); sfx('gift'); } PARTNER = Object.assign(PARTNER || {}, best, { seen: now() }); if (PARTNER.rx === undefined) { PARTNER.rx = best.x; PARTNER.ry = best.y; } }
+        else { if (PARTNER) toast(CH[PARTNER.c].name + ' saiu do sonho.'); PARTNER = null; }
         refreshHud();
       });
     }

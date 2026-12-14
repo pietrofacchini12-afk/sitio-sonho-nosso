@@ -38,7 +38,7 @@ function endCutscene() {
     earn(1000); toast('5 anos depois... o sítio está ainda mais lindo. O sonho continua, infinito.', 6000);
     for (const k in staticCache) delete staticCache[k]; goMap('farm', 22, 11, 0);
   }
-  if (c.id === 'wedding') { lsSet('seenWedding_' + ME, 1); }
+  if (c.id === 'wedding') { lsSet('seenWedding_' + ME, 1); if (!tutDone()) setTimeout(() => startTutorial(), 600); }
   sendPresence(true);
 }
 
@@ -102,9 +102,16 @@ function actor(L, x, y, o = {}) { return Object.assign({ L, x, y, dir: 0, moving
 function npcLook(id, extra) { return Object.assign({}, DEFLOOK.pietro, { beard: '' }, NPCS[id].look, extra || {}); }
 function drawActor(g, a, t) {
   if (a.hidden) return;
-  if (a.dog) { drawDog(g, a.x, a.y - a.bob, a.dog, a.dir, t, a.moving, a.sit); if (a.bow) { pxRect(g, a.x - 4, a.y - 22 - a.bob, 3, 3, '#111'); pxRect(g, a.x + 1, a.y - 22 - a.bob, 3, 3, '#111'); pxRect(g, a.x - 1, a.y - 21 - a.bob, 2, 2, '#e11d48'); } return; }
+  if (a.dog) { drawDog(g, a.x, a.y - a.bob, a.dog, a.dir, t, a.moving, a.sit); if (a.bow) { const sd = a.dog === 'salsicha', bx = a.x + (sd ? (a.dir === 1 ? -11 : a.dir === 2 ? 11 : 0) : 0), by = a.y - a.bob + (sd ? (a.dir === 0 ? -15 : a.dir === 3 ? -14 : -18) : -22); pxRect(g, bx - 4, by, 3, 3, '#111'); pxRect(g, bx + 1, by, 3, 3, '#111'); pxRect(g, bx - 1, by + 1, 2, 2, '#e11d48'); } return; }
   drawChar(g, a.x, a.y - a.bob, a.L, a.dir, t + (a.ph || 0), a.moving, a.s, { face: a.face, sit: a.sit, sitPose: a.sitPose });
+  if (a.tears) drawTears(g, a, t);
 }
+function drawTears(g, a, t) {
+  const k = charScale(a.s), ey = a.y - a.bob - 61 * k + TEAR_EY * k;
+  const eyes = a.dir === 0 ? [-2.5, 2.5] : a.dir === 1 ? [-3.5] : a.dir === 2 ? [3.5] : [];
+  for (const [i, ex] of eyes.entries()) { const x = Math.round(a.x + ex * k); for (let j = 0; j < 2; j++) { const p = ((t * 1.3 + i * .37 + j * .5) % 1); g.fillStyle = `rgba(150,215,255,${1 - p * .5})`; g.fillRect(x, Math.round(ey + 1 + p * 9 * k), Math.max(1, Math.round(k * .8)), Math.max(2, Math.round(2.2 * k))); } g.fillStyle = 'rgba(220,245,255,.9)'; g.fillRect(x, Math.round(ey), 1, 1); }
+}
+let TEAR_EY = 27;
 function walkActor(a, tx, ty, sp, dt) {
   const dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy);
   if (d < 1) { a.x = tx; a.y = ty; a.moving = false; return true; }
@@ -233,7 +240,7 @@ function drawBalloon(g, x, y, t, c, i) { const bx = Math.round(x + Math.sin(t * 
 function wedLooks() {
   return {
     p: Object.assign(clone(LOOKS.pietro), { top: 'terno', topC: '#1f2937', pat: 'lisa', bot: 'social', botC: '#1f2937', shoe: 'tenis', shoeC: '#111111', hat: '' }),
-    a: Object.assign(clone(LOOKS.ana), { top: 'noiva', topC: '#fffdf8', pat: 'lisa', hat: 'tiara', hatC: '#ffffff', shoe: 'salto', shoeC: '#ffffff' })
+    a: Object.assign(clone(LOOKS.ana), { gl: '', top: 'noiva', topC: '#fffdf8', pat: 'lisa', hat: 'tiara', hatC: '#ffffff', shoe: 'salto', shoeC: '#ffffff' })
   };
 }
 const CUTS = {
@@ -244,30 +251,35 @@ const CUTS = {
     const outside = mapScene(T_, ['cida', 'lucia', 'ze', 'marcos', 'tico', 'neide'].map((id, i) => actor(npcLook(id), chx - 80 + i * 32, chy + 40 + (i % 2) * 10, { dir: 3, s: NPCS[id].s, ph: i })));
     const C = churchScene({ pL: pl, aL: al }); const { P, A, PR } = C;
     A.x = CHX; A.y = CHH + 30; A.dir = 3; P.x = CHX + 16;
-    const dog = actor(null, CHX + 58, 162, { dog: 'caramelo', dir: 1, bow: true, sit: true }); C.dog = dog;
+    const dog = actor(null, CHX + 58, 162, { dog: myDogBreed(), dir: 1, bow: true, sit: true }); C.dog = dog;
     const lookAt = (who) => { for (const gu of C.guests) gu.dir = 3; };
     const idle = (t) => { P.bob = 0; };
     let kiss = 0;
     return [
       { enter: () => { useScene(outside); camSet(chx, chy - 60, 1.4); CS.fade = 1; CS.fadeTo = 0; petals(chx - 200, chx + 200, chy - 200, 90, ['#ffffff', '#ffd1e8', '#ff9ecf']); }, big: '2030', auto: 3.2, upd: (st) => camTo(chx, chy - 20, 1.7, .012) },
-      { sp: 'narr', txt: 'Vila Aurora, 2030. Uma igrejinha cheia de flores e a vila inteira na porta, esperando.', upd: (st) => camTo(chx, chy + 10, 2.1, .02) },
-      { enter: () => { useScene(C); camSet(CHX + 16, 130, 4.2); CS.fade = 1; CS.fadeTo = 0; petals(0, CHW, 0, 60, ['#ffffff', '#ffd1e8']); }, sp: 'narr', txt: 'Lá dentro, um noivo loiro e alto não para de arrumar a gravata.', upd: (st, dt, t) => { P.dir = Math.floor(t * 1.5) % 4 === 1 ? 1 : 0; camTo(CHX + 16, 128, 4.4, .02); } },
-      { sp: 'narr', txt: 'As portas se abrem. Ana Julia entra, de óculos, cachos e véu. O Neco esquece como se respira.', minT: 1.5, enter: () => { P.dir = 0; CS.flash = .5; }, upd: (st, dt) => { const done = walkActor(A, A.y > 160 ? CHX : CHX - 16, 150, 34, dt); if (done) A.dir = 0; camTo(A.x, A.y - 40, 2.6, .05); } },
-      { sp: 'pietro', txt: '(baixinho) Piquituxa... você tá linda demais.', enter: () => { A.x = CHX - 16; A.y = 150; A.moving = false; A.dir = 0; P.face = 'happy'; }, upd: () => { P.dir = 1; camTo(CHX + 8, 126, 5, .05); } },
-      { sp: 'ana', txt: 'Para, Neco, senão eu choro antes da hora.', enter: () => { A.face = 'blush'; A.dir = 2; }, upd: () => camTo(CHX - 10, 128, 5, .05) },
-      { sp: 'padre', txt: 'Pietro, você aceita a Ana Julia como sua esposa, na alegria e na tristeza, no churrasco e na comida japonesa?', enter: () => { P.dir = A.dir = 3; P.face = A.face = ''; }, upd: () => camTo(CHX, 118, 3.6, .04) },
-      { sp: 'pietro', txt: 'Aceito. Prometo te fazer surpresa todo 8 de janeiro, dividir a última picanha e esperar você acordar, mesmo você dormindo mais que eu.', enter: () => { P.dir = 1; A.dir = 2; P.face = 'happy'; }, upd: () => camTo(CHX + 10, 126, 5.2, .04) },
-      { sp: 'ana', txt: 'Aceito. Prometo assistir F1 com você mesmo sem entender as bandeiras, ir à missa de mãos dadas e te amar em todos os sonhos.', enter: () => { A.face = 'happy'; }, upd: () => camTo(CHX - 10, 128, 5.2, .04) },
-      { sp: 'padre', txt: 'Então, pelo poder de Deus, eu vos declaro marido e mulher! Pode beijar a noiva!', enter: () => { P.face = A.face = ''; PR.face = 'happy'; }, upd: () => camTo(CHX, 128, 3.4, .04) },
-      { big: 'Sim!', auto: 5, enter: () => { kiss = 0; }, upd: (st, dt) => { kiss = Math.min(1, st / 1.2); P.x = lerp(CHX + 16, CHX + 9, kiss); A.x = lerp(CHX - 16, CHX - 9, kiss); P.face = A.face = 'closed'; camTo(CHX, 128, 6, .03); if (st > 1.2 && !C.kissed) { C.kissed = 1; CS.flash = .7; heartsAt(CHX, 110, 16); confettiAt(CHX, 60, 120); for (const gu of C.guests) gu.sit = false; } for (const [i, gu] of C.guests.entries()) gu.bob = C.kissed ? Math.abs(Math.sin(st * 8 + i)) * 4 : 0; } },
-      { sp: 'narr', txt: 'Arroz, pétalas e muito aplauso. Até o Paçoca, de gravatinha, latiu na hora certa.', enter: () => { P.face = A.face = 'happy'; P.dir = A.dir = 0; dog.sit = false; }, upd: (st, dt, t) => { dog.bob = Math.abs(Math.sin(t * 9)) * 5; for (const [i, gu] of C.guests.entries()) gu.bob = Math.abs(Math.sin(t * 7 + i)) * 3; if (Math.random() < dt * 3) confettiAt(rnd(40, CHW - 40), 40, 12); camTo(CHX + 10, 160, 3.2, .03); } },
+      { sp: 'narr', txt: 'Vila Aurora, um sábado de sol. A igrejinha enfeitada de flores brancas e a vila inteira esperando na porta.', upd: (st) => camTo(chx, chy + 10, 2.1, .02) },
+      { enter: () => { useScene(C); camSet(CHX + 16, 130, 4.2); CS.fade = 1; CS.fadeTo = 0; petals(0, CHW, 0, 60, ['#ffffff', '#ffd1e8']); }, sp: 'narr', txt: 'Lá dentro, o Pietro espera no altar. As mãos não param quietas.', upd: (st, dt, t) => { P.dir = Math.floor(t * 1.5) % 4 === 1 ? 1 : 0; camTo(CHX + 16, 128, 4.4, .02); } },
+      { sp: 'narr', txt: 'As portas se abrem. A Ana Julia entra de branco, com os cachos soltos e um buquê de rosas brancas.', minT: 1.5, enter: () => { P.dir = 0; CS.flash = .5; }, upd: (st, dt) => { const done = walkActor(A, A.y > 160 ? CHX : CHX - 16, 150, 34, dt); if (done) A.dir = 0; camTo(A.x, A.y - 40, 2.6, .05); } },
+      { sp: 'narr', txt: 'E o Pietro, que tinha jurado que não ia chorar, chora antes mesmo dela chegar no altar.', enter: () => { A.x = CHX - 16; A.y = 150; A.moving = false; A.dir = 0; P.dir = 0; P.tears = 1; }, upd: () => camTo(CHX + 16, 124, 6, .04) },
+      { sp: 'ana', txt: '(baixinho) Você prometeu que não ia chorar...', enter: () => { A.dir = 2; A.face = 'happy'; P.dir = 1; }, upd: () => camTo(CHX - 4, 126, 5.4, .05) },
+      { sp: 'pietro', txt: '(baixinho) Eu prometi um monte de coisa. Essa foi a única que eu não consegui cumprir.', enter: () => { P.face = 'happy'; A.face = 'blush'; }, upd: () => camTo(CHX + 8, 126, 5.4, .05) },
+      { sp: 'padre', txt: 'Queridos amigos, estamos aqui reunidos para celebrar, diante de Deus, o amor de Pietro e Ana Julia.', enter: () => { P.dir = A.dir = 3; P.face = A.face = ''; }, upd: () => camTo(CHX, 118, 3.6, .04) },
+      { sp: 'padre', txt: 'O amor é paciente, o amor é bondoso. Tudo desculpa, tudo crê, tudo espera, tudo suporta. O amor jamais passará.', upd: () => camTo(CHX, 112, 4.2, .03) },
+      { sp: 'pietro', txt: 'Eu, Pietro, te recebo, Ana Julia, por minha esposa, e prometo ser-te fiel, amar-te e respeitar-te, na alegria e na tristeza, na saúde e na doença, todos os dias da nossa vida.', enter: () => { P.dir = 1; A.dir = 2; }, upd: () => camTo(CHX + 10, 126, 5.6, .04) },
+      { sp: 'pietro', txt: 'E prometo ser a sua casa em qualquer lugar do mundo. Segurar a sua mão nos dias bons e principalmente nos difíceis. E te escolher de novo, todo dia, pelo resto da minha vida.', upd: () => camTo(CHX + 10, 126, 5.8, .02) },
+      { sp: 'ana', txt: 'Eu, Ana Julia, te recebo, Pietro, por meu esposo, e prometo ser-te fiel, amar-te e respeitar-te, na alegria e na tristeza, na saúde e na doença, todos os dias da nossa vida.', enter: () => { A.face = 'happy'; }, upd: () => camTo(CHX - 10, 128, 5.6, .04) },
+      { sp: 'ana', txt: 'Prometo rir com você, rezar com você e sonhar com você. Ter paciência nos dias difíceis e lembrar, todo dia, por que eu disse sim. Você é a resposta das minhas orações.', enter: () => { A.tears = 1; }, upd: () => camTo(CHX - 10, 128, 5.8, .02) },
+      { sp: 'narr', txt: 'Eles trocam as alianças. As mãos do Pietro tremem tanto que a igreja inteira sorri junto.', enter: () => { P.face = A.face = 'happy'; }, upd: (st, dt) => { camTo(CHX, 128, 6.4, .03); if (Math.random() < dt * 4) CS.fx.push({ k: 'glow', x: CHX + rnd(-4, 4), y: 118 + rnd(-3, 3), vx: 0, vy: -8, life: .8, c: '#ffe9a8', s: 1 }); } },
+      { sp: 'padre', txt: 'O que Deus uniu, o homem não separa. Eu vos declaro marido e mulher. Pietro, pode beijar a noiva.', enter: () => { P.face = A.face = ''; PR.face = 'happy'; P.dir = A.dir = 3; }, upd: () => camTo(CHX, 128, 3.4, .04) },
+      { big: 'Sim!', auto: 5, enter: () => { kiss = 0; P.dir = 1; A.dir = 2; }, upd: (st, dt) => { kiss = Math.min(1, st / 1.2); P.x = lerp(CHX + 16, CHX + 9, kiss); A.x = lerp(CHX - 16, CHX - 9, kiss); P.face = A.face = 'closed'; camTo(CHX, 128, 6, .03); if (st > 1.2 && !C.kissed) { C.kissed = 1; CS.flash = .7; heartsAt(CHX, 110, 16); confettiAt(CHX, 60, 120); for (const gu of C.guests) gu.sit = false; } for (const [i, gu] of C.guests.entries()) gu.bob = C.kissed ? Math.abs(Math.sin(st * 8 + i)) * 4 : 0; } },
+      { sp: 'narr', txt: 'Pétalas, aplausos e lágrimas de alegria. O Paçoca, de gravatinha, foi o primeiro a correr pro altar.', enter: () => { P.face = A.face = 'happy'; P.dir = A.dir = 0; dog.sit = false; dog.moving = true; dog.dir = 1; }, upd: (st, dt, t) => { if (walkActor(dog, CHX + 30, 156, 40, dt)) { dog.moving = false; dog.dir = 0; dog.bob = Math.abs(Math.sin(t * 9)) * 4; } for (const [i, gu] of C.guests.entries()) gu.bob = Math.abs(Math.sin(t * 7 + i)) * 3; if (Math.random() < dt * 3) confettiAt(rnd(40, CHW - 40), 40, 12); camTo(CHX + 10, 160, 3.2, .03); } },
       { enter: () => {
           const F = MAPS.farm, hx = 22 * TS + 16, hy = 11 * TS;
-          const p2 = actor(pl, hx + 14, 31 * TS, { dir: 3, s: HEIGHT.pietro }), a2 = actor(al, hx - 14, 31 * TS, { dir: 3, s: HEIGHT.ana }), d2 = actor(null, hx + 40, 31 * TS + 20, { dog: 'caramelo', dir: 3, bow: true });
+          const p2 = actor(pl, hx + 14, 31 * TS, { dir: 3, s: HEIGHT.pietro }), a2 = actor(al, hx - 14, 31 * TS, { dir: 3, s: HEIGHT.ana }), d2 = actor(null, hx + 40, 31 * TS + 20, { dog: myDogBreed(), dir: 3, bow: true });
           const sc = mapScene(F, [p2, a2, d2], { tint: 'rgba(255,130,60,.16)', p2, a2, d2, opt: { skip: o => o.tree && false } });
           useScene(sc); camSet(hx, 26 * TS, 1.6); CS.fade = 1; CS.fadeTo = 0; petals(hx - 300, hx + 300, 20 * TS, 80, ['#ffffff', '#ffd1e8', '#ffcc33']);
         }, big: 'Sítio Sonho Nosso', auto: 3.5, upd: (st, dt) => { const s = CS.scene; walkActor(s.p2, s.p2.x, 15 * TS, 40, dt); walkActor(s.a2, s.a2.x, 15 * TS, 40, dt); walkActor(s.d2, s.d2.x, 15 * TS + 16, 44, dt); camTo(s.p2.x - 14, s.p2.y - 60, 1.9, .03); } },
-      { sp: 'narr', txt: 'E assim começou a vida dos dois no sítio. Será que foi um sonho? Só o tempo vai dizer.', upd: (st, dt) => { const s = CS.scene; walkActor(s.p2, s.p2.x, 12 * TS, 40, dt); walkActor(s.a2, s.a2.x, 12 * TS, 40, dt); walkActor(s.d2, s.d2.x, 12 * TS + 16, 44, dt); if (s.p2.y <= 12 * TS + 1) { s.p2.dir = 1; s.a2.dir = 2; s.a2.face = s.p2.face = 'happy'; } camTo(22 * TS + 16, 10 * TS, 2, .02); } }
+      { sp: 'narr', txt: 'E assim começou a vida dos dois no Sítio Sonho Nosso. Uma vida tão bonita que parecia um sonho.', upd: (st, dt) => { const s = CS.scene; walkActor(s.p2, s.p2.x, 12 * TS, 40, dt); walkActor(s.a2, s.a2.x, 12 * TS, 40, dt); walkActor(s.d2, s.d2.x, 12 * TS + 16, 44, dt); if (s.p2.y <= 12 * TS + 1) { s.p2.dir = 1; s.a2.dir = 2; s.a2.face = s.p2.face = 'happy'; } camTo(22 * TS + 16, 10 * TS, 2, .02); } }
     ];
   },
   ending() {
@@ -324,8 +336,8 @@ const CUTS = {
       { sp: 'narr', txt: 'E então, o sol.', auto: 4, upd: (st, dt) => { split.sun = Math.min(1, split.sun + dt * .3); camTo(bx + 60, by + 60, 1.8, .02); } },
       { sp: 'pietro', txt: '...Piquituxa? Você tá aí?', upd: (st, dt) => { split.sun = Math.min(1, split.sun + dt * .3); split.riseP = Math.min(1, split.riseP + dt * .8); camTo(bx - 40, by + 40, 3.6, .04); } },
       { sp: 'ana', txt: 'Tô... Neco, eu sonhei com a gente. Numa fazenda.', upd: (st, dt) => { split.sun = 1; split.riseA = Math.min(1, split.riseA + dt * .8); camTo(bx + 160, by + 40, 3.6, .04); } },
-      { sp: 'pietro', txt: 'Com um cachorro caramelo? E um gato que falava?', upd: () => camTo(bx - 40, by + 40, 3.6, .04) },
-      { sp: 'ana', txt: 'E a gente se casando num altar cheio de flores... e você me chamando de Piquituxa no meio da missa.', upd: () => camTo(bx + 160, by + 40, 3.6, .04) },
+      { sp: 'pietro', txt: 'Com um salsichinha malhado? E um gato que falava?', upd: () => camTo(bx - 40, by + 40, 3.6, .04) },
+      { sp: 'ana', txt: 'E a gente se casando num altar cheio de flores... e você chorando no altar antes de eu chegar.', upd: () => camTo(bx + 160, by + 40, 3.6, .04) },
       { sp: 'pietro', txt: 'A gente sonhou o mesmo sonho.', upd: () => camTo(bx + 60, by + 60, 2, .03) },
       { sp: 'ana', txt: 'Então não foi só um sonho. Foi um plano.', upd: () => camTo(bx + 60, by + 56, 2.3, .02) },
       { big: 'Isso é o agora.', dark: true, auto: 5, minT: 2, enter: () => { useScene(white); CS.flash = 1; } },
@@ -378,13 +390,13 @@ function partyShots(who) {
   const sc = mapScene(H, [B, O, ...gs], {
     tint: 'rgba(255,200,120,.06)',
     opt: { extra: [{ y: tc(15) + 10, f: () => { spr(cvG(), 'tableRound', tc(4), tc(15) + 12, .5, 1, 1); drawCake(cvG(), tc(4), tc(15) - 2, CS.t); } }] },
-    after(g, t) { for (const [i, b] of balloons.entries()) drawBalloon(g, b[0], b[1], t, b[2], i); drawBanner(g, tc(2), tc(12), tc(8) + 12, t, who === 'ana' ? 'Feliz aniversário, Piquituxa!' : 'Feliz aniversário, Neco!'); }
+    after(g, t) { for (const [i, b] of balloons.entries()) drawBalloon(g, b[0], b[1], t, b[2], i); drawBanner(g, tc(2), tc(12), tc(8) + 12, t, who === 'ana' ? 'Feliz aniversário, Ana Julia!' : 'Feliz aniversário, Pietro!'); }
   });
   let cvGg = null; function cvG() { return cvGg; }
   const baseDraw = sc.draw; sc.draw = function (g, t) { cvGg = g; baseDraw.call(this, g, t); };
   const cheer = (st) => { for (const [i, g] of gs.entries()) g.bob = Math.abs(Math.sin(st * 7 + i)) * 4; };
   const lines = who === 'ana' ? [
-    ['narr', 'A Piquituxa entra na sala achando que é um dia comum...'],
+    ['narr', 'A Ana Julia entra na sala achando que é um dia comum...'],
     ['ana', 'NECO! Você fez isso tudo?!'],
     ['pietro', 'Combinei com a vila inteira. A Dona Cida guardou segredo, acredita?'],
     ['cida', 'Quase contei três vezes!'],
@@ -392,7 +404,7 @@ function partyShots(who) {
     ['pietro', 'Feliz aniversário, Piquituxa. Faz um pedido.'],
     ['ana', 'Eu já tenho tudo que eu pedi. Mas aceito o bolo.']
   ] : [
-    ['narr', 'O Neco entra na sala sentindo cheiro de churrasco...'],
+    ['narr', 'O Pietro entra na sala sentindo cheiro de churrasco...'],
     ['pietro', 'Piquituxa... isso é um carro de F1 na nossa sala?!'],
     ['ana', 'De brinquedo, calma! Mas a camisa é oficial.'],
     ['marcos', 'Parabéns, Pietro! Depois tem pelada na quadra!'],
@@ -408,7 +420,7 @@ function partyShots(who) {
   return shots;
 }
 
-const CREDITS_LINES = ['# Sítio Sonho Nosso', 'Um jogo feito para Pietro (Neco) e Ana Julia (Piquituxa)', '', '# Roteiro, código e cutscenes', 'Escritos com o Claude (Anthropic)', '',
+const CREDITS_LINES = ['# Sítio Sonho Nosso', 'Um jogo feito para Pietro e Ana Julia', '', '# Roteiro, código e cutscenes', 'Escritos com o Claude (Anthropic)', '',
   '# Arte: LPC Revised (OGA-BY 3.0)', 'Eliza Wyatt (ElizaWy)', 'Lanea Zimmerman (Sharm)', 'Stephen Challener (Redshrike)', 'Johannes Sjölund (Wulax)', 'BlueCarrot16 · BenCreating · Durrani', 'YuriNikolai · Craftpix.net', '',
   '# Personagens: Universal LPC Character Generator', '(OGA-BY 3.0 · CC-BY-SA 3.0 · GPL 3.0 · CC-BY)', 'JaidynReiman · ElizaWy · bluecarrot16 · Redshrike · wulax', 'Nila122 · Manuel Riecke (MrBeast) · Matthew Krohn (makrohn)', 'Thane Brimhall (pennomi) · laetissima · BenCreating · Joe White', 'Evert · TheraHedwig · MuffinElZangano · Durrani · Mandi Paugh', 'William.Thompsonj · Pierre Vigier · MadMarcel · Sharm', 'Nemisys · kcilds/Rocetti/Eredah · thecilekli · Luke Mehl', 'Michael Whitlock (bigbeargames) · Ahmad3366', '',
   '# Plantações e animais da fazenda', 'Daniel Eddeland (CC-BY-SA 3.0 / GPL)', '', '# Cachorros', 'Sevarihk (CC-BY 4.0)', '', 'Arte livre da comunidade OpenGameArt.org', 'Lista completa no arquivo CREDITS.md do projeto', '', '', '# Obrigado por sonhar junto.', 'O sonho continua...'];
