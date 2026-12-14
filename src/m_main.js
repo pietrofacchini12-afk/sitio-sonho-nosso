@@ -14,15 +14,16 @@ function showStart(force) {
 }
 function choose(c) {
   ME = c; lsSet('me', c);
+  if (!ART.ok) { $('startNote').textContent = 'Carregando a arte do jogo…'; return; }
   if (!worldIsReady) { $('startNote').textContent = 'Carregando o mundo… só um instante.'; return; }
   begin();
 }
 $('wP').onclick = () => choose('pietro'); $('wA').onclick = () => choose('ana');
 function worldReady() {
   worldIsReady = true;
-  $('startNote').textContent = DB ? 'Mundo compartilhado carregado. O que um fizer, o outro vê.' : 'Modo sozinho: o progresso fica salvo neste navegador.';
+  if (ART.ok) $('startNote').textContent = DB ? 'Mundo compartilhado carregado. O que um fizer, o outro vê.' : 'Modo sozinho: o progresso fica salvo neste navegador.';
   if (ME && $('start').style.display === 'none') return;
-  if (ME) begin();
+  if (ME && ART.ok) begin();
 }
 function begin() {
   $('start').style.display = 'none'; paused = false;
@@ -44,6 +45,10 @@ function onRemoteWorld() {
 resize(); setupTouch();
 { const saved = lsGet('me', null); if (saved && CH[saved]) ME = saved; }
 showStart();
+$('startNote').textContent = 'Carregando a arte do jogo… 0%';
+loadArt(p => { if (!worldIsReady || !ART.ok) $('startNote').textContent = 'Carregando a arte do jogo… ' + Math.round(p * 100) + '%'; })
+  .then(() => { $('startNote').textContent = worldIsReady ? (DB ? 'Mundo compartilhado carregado. O que um fizer, o outro vê.' : 'Modo sozinho: o progresso fica salvo neste navegador.') : 'Carregando o mundo… só um instante.'; if (ME && worldIsReady && $('start').style.display !== 'none') begin(); })
+  .catch(e => { $('startNote').textContent = 'Não consegui carregar a arte. Recarregue a página. (' + e.message + ')'; });
 if (ME) $('startNote').textContent = 'Carregando o mundo…';
 connect();
 addEventListener('pagehide', () => { clearTimeout(wTimer); flush(); });

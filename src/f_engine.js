@@ -9,7 +9,8 @@ const staticCache = {};
 function resize() {
   DPR = Math.min(2, window.devicePixelRatio || 1); VW = innerWidth; VH = innerHeight;
   cv.width = VW * DPR; cv.height = VH * DPR;
-  ZOOM = clamp(Math.min(VW / (15 * TS), VH / (10 * TS)), 1.1, 2.6);
+  ZOOM = clamp(Math.min(VW / (21 * TS), VH / (13 * TS)), 1, 2.2);
+  ZOOM = Math.max(1, Math.floor(ZOOM * DPR * 2) / 2) / DPR; // escala inteira/meia para pixel art nítida
 }
 addEventListener('resize', resize);
 
@@ -32,45 +33,27 @@ function tileColor(m, t, x, y) {
     default: return '#0d2236';
   }
 }
+function staticKey(m) { return m.id + (m.indoor ? '' : winterArt() ? ':w' : ':s'); }
 function buildStatic(m) {
-  const c = document.createElement('canvas'); c.width = m.w * TS; c.height = m.h * TS; const g = c.getContext('2d');
-  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-    const t = m.get(x, y), px = x * TS, py = y * TS, h = hash(x, y, 1);
-    g.fillStyle = tileColor(m, t, x, y); g.fillRect(px, py, TS, TS);
-    if (t === T.GRASS) {
-      g.strokeStyle = 'rgba(40,110,40,.35)'; g.lineWidth = 1;
-      for (let i = 0; i < 5; i++) { const bx = px + hash(x, y, i + 3) * TS, by = py + hash(y, x, i + 9) * TS; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + 1.5, by - 4); g.stroke(); }
-      if (h < .07) { const cc = ['#fff', '#ffcc33', '#ff9ecf', '#b794f4'][Math.floor(h * 57) % 4]; for (let i = 0; i < 3; i++) { g.fillStyle = cc; circ(g, px + 6 + i * 8, py + 10 + (i % 2) * 9, 2); g.fill(); g.fillStyle = '#ffcc33'; circ(g, px + 6 + i * 8, py + 10 + (i % 2) * 9, .8); g.fill(); } }
-      if (h > .93) { g.fillStyle = 'rgba(30,90,30,.25)'; ell(g, px + 16, py + 16, 14, 8); g.fill(); }
-    } else if (t === T.PATH || t === T.SAND) {
-      g.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 4; i++) { circ(g, px + hash(x, y, i) * TS, py + hash(y, x, i) * TS, 1.3); g.fill(); }
-      // borda suave com a grama
-      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) if (m.get(x + dx, y + dy) === T.GRASS) { g.fillStyle = 'rgba(124,195,86,.55)'; for (let i = 0; i < 6; i++) { const ox = dx ? (dx > 0 ? TS - 3 : 0) : hash(x, i, 4) * TS, oy = dy ? (dy > 0 ? TS - 3 : 0) : hash(i, y, 4) * TS; circ(g, px + ox + 1.5, py + oy + 1.5, 3); g.fill(); } }
-    } else if (t === T.WOOD || t === T.DOCK) {
-      g.fillStyle = 'rgba(0,0,0,.12)'; for (let i = 0; i < TS; i += 8) g.fillRect(px, py + i, TS, 1); g.fillRect(px + ((y * 13) % TS), py, 1, TS);
-      if (t === T.DOCK) { g.fillStyle = '#6d4428'; g.fillRect(px + 2, py + TS - 4, 4, 4); g.fillRect(px + TS - 6, py + TS - 4, 4, 4); }
-    } else if (t === T.STONE) {
-      g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1; g.strokeRect(px + .5, py + .5, TS / 2, TS / 2); g.strokeRect(px + TS / 2 + .5, py + TS / 2 + .5, TS / 2, TS / 2);
-    } else if (t === T.SOIL) {
-      g.fillStyle = 'rgba(0,0,0,.15)'; for (let i = 0; i < 3; i++) g.fillRect(px, py + 6 + i * 10, TS, 2);
-    } else if (t === T.CARPET) {
-      g.fillStyle = 'rgba(255,255,255,.25)'; circ(g, px + 16, py + 16, 3); g.fill();
-    } else if (t === T.WATER) {
-      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const n = m.get(x + dx, y + dy); if (n !== T.WATER && n !== T.DOCK) { g.fillStyle = 'rgba(255,255,255,.35)'; if (dy) g.fillRect(px, py + (dy > 0 ? TS - 4 : 0), TS, 4); else g.fillRect(px + (dx > 0 ? TS - 4 : 0), py, 4, TS); } }
-      g.fillStyle = 'rgba(0,40,90,.18)'; ell(g, px + 16, py + 16, 10, 6); g.fill();
-    } else if (t === T.WALL && m.indoor) {
-      const below = m.get(x, y + 1);
-      if (below !== T.WALL && below !== T.VOID) { // face da parede
-        g.fillStyle = 'rgba(0,0,0,.06)'; for (let i = 0; i < TS; i += 6) g.fillRect(px + i, py, 2, TS);
-        g.fillStyle = '#7a5134'; g.fillRect(px, py + TS - 5, TS, 5);
-      } else { g.fillStyle = '#5b3f31'; g.fillRect(px, py, TS, TS); g.fillStyle = '#6d4c3d'; g.fillRect(px + 2, py + 2, TS - 4, TS - 4); }
+  const c = document.createElement('canvas'); c.width = m.w * TS; c.height = m.h * TS; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  if (m.indoor) renderInterior(g, m);
+  else {
+    renderTerrain(g, m);
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+      const t = m.get(x, y), px = x * TS, py = y * TS;
+      if (t === T.STONE) { g.drawImage(ART.im.herring, 0, 32, 32, 32, px, py, 32, 32); }
+      else if (t === T.COURT) { g.fillStyle = (x + y) % 2 ? '#3f8f52' : '#46985a'; g.fillRect(px, py, TS, TS); }
+      else if (t === T.DOCK) { g.drawImage(ART.im.wood_floor, 32, (x % 3) * 32, 32, 32, px, py, 32, 32); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(px, py + 30, 32, 2); g.fillStyle = '#4a2f1d'; g.fillRect(px + 2, py + 28, 4, 4); g.fillRect(px + 26, py + 28, 4, 4); }
     }
   }
   // janelas nas paredes da casa
-  if (m.id === 'house') for (const [x, y] of [[3, 0], [7, 0], [13, 0], [22, 0], [26, 0], [17, 8], [25, 8]]) { if (m.get(x, y + 1) === T.WALL) continue; g.fillStyle = '#7a5134'; g.fillRect(x * TS + 4, y * TS + 4, TS - 8, TS - 10); g.fillStyle = '#9fd3f2'; g.fillRect(x * TS + 7, y * TS + 7, TS - 14, TS - 16); g.fillStyle = '#7a5134'; g.fillRect(x * TS + TS / 2 - 1, y * TS + 7, 2, TS - 16); }
-  // linhas de água rasa no tapete de porta
+  if (m.id === 'house') for (const [x, y] of [[3, 0], [7, 0], [13, 0], [22, 0], [26, 0], [17, 8], [25, 8]]) {
+    if (m.get(x, y + 1) === T.WALL) continue; const px = x * TS, py = y * TS;
+    g.fillStyle = '#5d3c24'; g.fillRect(px + 5, py + 4, 22, 20); g.fillStyle = '#9fd3f2'; g.fillRect(px + 7, py + 6, 18, 16);
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(px + 9, py + 8, 3, 10); g.fillStyle = '#5d3c24'; g.fillRect(px + 15, py + 6, 2, 16); g.fillRect(px + 7, py + 13, 18, 2);
+  }
   if (m.id === 'house') { g.fillStyle = '#8a5a35'; g.fillRect(6 * TS + 2, 17 * TS + 18, TS - 4, 12); }
-  staticCache[m.id] = c;
+  staticCache[staticKey(m)] = c;
 }
 
 // ---------- jogador ----------
@@ -140,15 +123,15 @@ function updateDogs(dt) {
 
 // ---------- NPCs ----------
 const NPCS = {
-  cida: { n: 'Dona Cida', look: { skin: '#e9b48a', hair: 'coque', hairC: '#d1d5db', top: 'social', topC: '#e53935', pat: 'xadrez', patC: '#fff', bot: 'saialonga', botC: '#1e3a8a', shoe: 'sandalia', shoeC: '#7a4a2a', gl: 'redondo', glC: '#7a4a2a', blush: 1 }, s: .95, map: 'town', x: 6, y: 25 },
-  padre: { n: 'Padre Antônio', look: { skin: '#f6cfa8', hair: 'raspado', hairC: '#9ca3af', top: 'terno', topC: '#111827', bot: 'calca', botC: '#111827', shoe: 'tenis', shoeC: '#111', gl: 'quadrado', glC: '#333' }, s: 1.05, map: 'town', x: 9, y: 11 },
-  vale: { n: 'Valentina', look: { skin: '#f6cfa8', hair: 'liso', hairC: '#b33a2a', len: .7, top: 'cropped', topC: '#22c1a1', bot: 'short', botC: '#ffffff', shoe: 'tenis', shoeC: '#ff9ecf', lips: '#ff7aa2', blush: 1, earr: 1, hat: 'bone', hatC: '#22c1a1' }, s: .98, map: 'town', x: 22, y: 21, cond: () => level() >= 5 },
-  marcos: { n: 'Marcos', look: { skin: '#a26a42', hair: 'curto', hairC: '#111', top: 'futebol', topC: '#16a34a', bot: 'bermuda', botC: '#111827', shoe: 'chuteira', shoeC: '#ffcc33' }, s: 1.1, map: 'town', x: 6, y: 18 },
-  ze: { n: 'Seu Zé', look: { skin: '#c98d5f', hair: 'raspado', hairC: '#555', top: 'camiseta', topC: '#fff', bot: 'calca', botC: '#3b82f6', shoe: 'tenis', shoeC: '#333', hat: 'bone', hatC: '#b91c1c' }, s: 1.05, map: 'town', x: 46, y: 24 },
-  hana: { n: 'Hana', look: { skin: '#ffe0c7', hair: 'franja', hairC: '#111', top: 'social', topC: '#dc2626', bot: 'calca', botC: '#111827', shoe: 'sandalia', shoeC: '#111', lips: '#d6455d' }, s: .92, map: 'town', x: 43, y: 23 },
-  lucia: { n: 'Lúcia', look: { skin: '#6e4428', hair: 'blackpower', hairC: '#2b1d16', hairC2: '#ff6fa8', top: 'vestido', topC: '#8b5cf6', pat: 'flores', patC: '#ffcc33', bot: 'saia', botC: '#8b5cf6', shoe: 'salto', shoeC: '#ffcc33', lips: '#b0234a', earr: 1 }, s: 1, map: 'town', x: 19, y: 24 },
-  tico: { n: 'Tico', look: { skin: '#e9b48a', hair: 'topete', hairC: '#8a5a2b', top: 'camiseta', topC: '#ffcc33', pat: 'estrelas', patC: '#3b82f6', bot: 'bermuda', botC: '#3b82f6', shoe: 'tenis', shoeC: '#e53935' }, s: .72, map: 'town', x: 28, y: 20 },
-  neide: { n: 'Dona Neide', look: { skin: '#f6cfa8', hair: 'rabo', hairC: '#e5e5e5', top: 'vestido', topC: '#22c55e', pat: 'flores', patC: '#fff', bot: 'saia', botC: '#22c55e', shoe: 'sandalia', shoeC: '#7a4a2a', hat: 'chapeu', hatC: '#22c55e' }, s: .93, map: 'town', x: 18, y: 10 }
+  cida: { n: 'Dona Cida', look: { body: 'f', old: 1, beard: '', skin: '#e9b48a', hair: 'coque', hairC: '#d1d5db', top: 'social', topC: '#e53935', pat: 'xadrez', patC: '#fff', bot: 'saialonga', botC: '#1e3a8a', shoe: 'sandalia', shoeC: '#7a4a2a', gl: 'redondo', glC: '#7a4a2a', blush: 1 }, s: .95, map: 'town', x: 6, y: 25 },
+  padre: { n: 'Padre Antônio', look: { old: 1, beard: '', skin: '#f6cfa8', hair: 'raspado', hairC: '#9ca3af', top: 'terno', topC: '#111827', bot: 'calca', botC: '#111827', shoe: 'tenis', shoeC: '#111', gl: 'quadrado', glC: '#333' }, s: 1.05, map: 'town', x: 9, y: 11 },
+  vale: { n: 'Valentina', look: { body: 'f', beard: '', skin: '#f6cfa8', hair: 'liso', hairC: '#b33a2a', len: .7, top: 'cropped', topC: '#22c1a1', bot: 'short', botC: '#ffffff', shoe: 'tenis', shoeC: '#ff9ecf', lips: '#ff7aa2', blush: 1, earr: 1, hat: 'bone', hatC: '#22c1a1' }, s: .98, map: 'town', x: 22, y: 21, cond: () => level() >= 5 },
+  marcos: { n: 'Marcos', look: { beard: 'barba', skin: '#a26a42', hair: 'curto', hairC: '#111', top: 'futebol', topC: '#16a34a', bot: 'bermuda', botC: '#111827', shoe: 'chuteira', shoeC: '#ffcc33' }, s: 1.1, map: 'town', x: 6, y: 18 },
+  ze: { n: 'Seu Zé', look: { beard: 'bigode', skin: '#c98d5f', hair: 'raspado', hairC: '#555', top: 'camiseta', topC: '#fff', bot: 'calca', botC: '#3b82f6', shoe: 'tenis', shoeC: '#333', hat: 'bone', hatC: '#b91c1c' }, s: 1.05, map: 'town', x: 46, y: 24 },
+  hana: { n: 'Hana', look: { body: 'f', beard: '', skin: '#ffe0c7', hair: 'franja', hairC: '#111', top: 'social', topC: '#dc2626', bot: 'calca', botC: '#111827', shoe: 'sandalia', shoeC: '#111', lips: '#d6455d' }, s: .92, map: 'town', x: 43, y: 23 },
+  lucia: { n: 'Lúcia', look: { body: 'f', beard: '', skin: '#6e4428', hair: 'blackpower', hairC: '#2b1d16', hairC2: '#ff6fa8', top: 'vestido', topC: '#8b5cf6', pat: 'flores', patC: '#ffcc33', bot: 'saia', botC: '#8b5cf6', shoe: 'salto', shoeC: '#ffcc33', lips: '#b0234a', earr: 1 }, s: 1, map: 'town', x: 19, y: 24 },
+  tico: { n: 'Tico', look: { beard: '', skin: '#e9b48a', hair: 'topete', hairC: '#8a5a2b', top: 'camiseta', topC: '#ffcc33', pat: 'estrelas', patC: '#3b82f6', bot: 'bermuda', botC: '#3b82f6', shoe: 'tenis', shoeC: '#e53935' }, s: .72, map: 'town', x: 28, y: 20 },
+  neide: { n: 'Dona Neide', look: { body: 'f', old: 1, beard: '', skin: '#f6cfa8', hair: 'rabo', hairC: '#e5e5e5', top: 'vestido', topC: '#22c55e', pat: 'flores', patC: '#fff', bot: 'saia', botC: '#22c55e', shoe: 'sandalia', shoeC: '#7a4a2a', hat: 'chapeu', hatC: '#22c55e' }, s: .93, map: 'town', x: 18, y: 10 }
 };
 function placeNPCs() {
   npcs = [];
@@ -251,7 +234,7 @@ function paintingCanvas(p) {
   for (let i = 0; i < PW * PH; i++) { const k = parseInt(d[i] || '0', 16) || 0; g.fillStyle = PALETTE[k]; g.fillRect(i % PW, Math.floor(i / PW), 1, 1); }
   paintCache.set(p.id, c); return c;
 }
-function drawPaintingImg(g, p, x, y, w, h) { const c = paintingCanvas(p); g.imageSmoothingEnabled = false; g.drawImage(c, x, y, w, h); g.imageSmoothingEnabled = true; }
+function drawPaintingImg(g, p, x, y, w, h) { const c = paintingCanvas(p); g.imageSmoothingEnabled = false; g.drawImage(c, x, y, w, h); }
 function drawFrames(g) {
   if (curMap.id !== 'house') return;
   const ps = PAINTINGS.slice(0, curMap.frames.length);
@@ -267,9 +250,10 @@ function drawWorld(t) {
   const g = ctx; g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = curMap.indoor ? '#1b1020' : '#2f6a3a'; g.fillRect(0, 0, cv.width, cv.height);
   const S = ZOOM * DPR;
-  g.setTransform(S, 0, 0, S, VW / 2 * DPR - cam.x * S, VH / 2 * DPR - cam.y * S);
-  if (!staticCache[curMap.id]) buildStatic(curMap);
-  g.drawImage(staticCache[curMap.id], 0, 0);
+  g.setTransform(S, 0, 0, S, Math.round(VW / 2 * DPR - cam.x * S), Math.round(VH / 2 * DPR - cam.y * S));
+  if (!staticCache[staticKey(curMap)]) buildStatic(curMap);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(staticCache[staticKey(curMap)], 0, 0);
   const vx0 = cam.x - VW / 2 / ZOOM - 80, vy0 = cam.y - VH / 2 / ZOOM - 80, vx1 = cam.x + VW / 2 / ZOOM + 80, vy1 = cam.y + VH / 2 / ZOOM + 140;
   // água animada
   if (!curMap.indoor) {
@@ -296,9 +280,11 @@ function drawWorld(t) {
   for (const f of floaters) { g.globalAlpha = Math.min(1, f.life); g.font = '700 12px Fredoka'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(f.s, f.x, f.y); g.fillStyle = f.c; g.fillText(f.s, f.x, f.y); g.globalAlpha = 1; }
   // seta de interação
   if (focusObj) { const d = focusObj.dyn ? focusObj.dyn() : focusObj; const fy = (focusObj.promptY ? focusObj.promptY : d.y - 44) + Math.sin(t * 5) * 3; g.fillStyle = '#ffcc33'; g.beginPath(); g.moveTo(d.x - 6, fy - 8); g.lineTo(d.x + 6, fy - 8); g.lineTo(d.x, fy); g.fill(); }
+  drawBubbles(g, t);
   for (const p of particles) if (p.k === 'snow' || p.k === 'rain') drawParticle(g, p);
   g.setTransform(1, 0, 0, 1, 0, 0);
   drawLighting(g);
+  drawPartnerArrow(g);
   if (fadeA > 0) { g.fillStyle = `rgba(0,0,0,${fadeA})`; g.fillRect(0, 0, cv.width, cv.height); }
 }
 function nameTag(g, x, y, s, c) { g.font = '600 9px Fredoka'; g.textAlign = 'center'; const w = g.measureText(s).width + 10; g.fillStyle = 'rgba(10,25,40,.7)'; rr(g, x - w / 2, y - 9, w, 13, 6); g.fill(); g.fillStyle = c; g.fillText(s, x, y + 1); }

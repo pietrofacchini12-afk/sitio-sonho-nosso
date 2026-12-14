@@ -128,6 +128,7 @@ async function connect() {
         if (c === ME) LOOKS._loaded = 1;
       }, () => { });
     }
+    netBindDb(db);
     db.collection('paintings').onSnapshot(s => { PAINTINGS = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => b.t - a.t); paintCache.clear(); }, () => { });
     db.collection('gifts').onSnapshot(s => {
       const before = new Set(GIFTS.map(g => g.id));
@@ -139,7 +140,7 @@ async function connect() {
   try {
     const room = await window.claude.use('room');
     if (room) {
-      ROOM = room;
+      ROOM = room; netReady(room);
       room.onPeers(change => {
         let best = null;
         for (const p of (change && change.peers) || []) { if (p.sameTab || p.kind === 'agent') continue; const s = p.presence || {}; if (s.c && s.c !== ME && (CH[s.c]) && (!best || (s.t || 0) > (best.t || 0))) best = s; }

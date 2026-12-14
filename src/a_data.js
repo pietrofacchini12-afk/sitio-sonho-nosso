@@ -144,18 +144,22 @@ const DECOR = [
 const HAIR = [
   { id: 'curto', n: 'Curto' }, { id: 'topete', n: 'Topete' }, { id: 'raspado', n: 'Raspado' }, { id: 'franja', n: 'Franja' },
   { id: 'cacheado', n: 'Cacheado' }, { id: 'cacheadolongo', n: 'Cachos longos' }, { id: 'liso', n: 'Liso longo' },
-  { id: 'rabo', n: 'Rabo de cavalo' }, { id: 'coque', n: 'Coque' }, { id: 'blackpower', n: 'Black power' }, { id: 'tranca', n: 'Tranças' }
+  { id: 'rabo', n: 'Rabo de cavalo' }, { id: 'coque', n: 'Coque' }, { id: 'blackpower', n: 'Black power' }, { id: 'tranca', n: 'Tranças' },
+  { id: 'chanel', n: 'Chanel' }, { id: 'joaozinho', n: 'Joãozinho' }, { id: 'ondulado', n: 'Ondulado' }, { id: 'baguncado', n: 'Bagunçado' }, { id: 'espetado', n: 'Espetado' },
+  { id: 'cachinho', n: 'Cachinhos curtos' }, { id: 'franjao', n: 'Franjão' }, { id: 'redemoinho', n: 'Redemoinho' }
 ];
 const TOPS = [
   { id: 'camiseta', n: 'Camiseta', c: 0 }, { id: 'regata', n: 'Regata', c: 40 }, { id: 'social', n: 'Camisa social', c: 90 },
   { id: 'moletom', n: 'Moletom', c: 80 }, { id: 'cropped', n: 'Cropped', c: 60 }, { id: 'vestido', n: 'Vestido', c: 120 },
   { id: 'f1', n: 'Camisa de equipe F1', c: 150 }, { id: 'futebol', n: 'Camisa de time', c: 100 }, { id: 'jaqueta', n: 'Jaqueta jeans', c: 140 },
-  { id: 'natal', n: 'Suéter de Natal', c: 70 }, { id: 'terno', n: 'Terno', c: 300 }, { id: 'noiva', n: 'Vestido de festa', c: 300 }
+  { id: 'natal', n: 'Suéter de Natal', c: 70 }, { id: 'terno', n: 'Terno', c: 300 }, { id: 'noiva', n: 'Vestido de festa', c: 300 },
+  { id: 'macacao', n: 'Macacão de fazenda', c: 110 }
 ];
 const BOTS = [
   { id: 'calca', n: 'Calça', c: 0 }, { id: 'bermuda', n: 'Bermuda', c: 40 }, { id: 'saia', n: 'Saia', c: 50 },
   { id: 'short', n: 'Short', c: 40 }, { id: 'saialonga', n: 'Saia longa', c: 80 }, { id: 'legging', n: 'Legging', c: 50 }
 ];
+const BEARDS = [{ id: '', n: 'Sem barba' }, { id: 'sombra', n: 'Barba por fazer' }, { id: 'barba', n: 'Barba aparada' }, { id: 'bigode', n: 'Bigode' }];
 const SHOES = [{ id: 'tenis', n: 'Tênis', c: 0 }, { id: 'bota', n: 'Bota', c: 80 }, { id: 'sandalia', n: 'Sandália', c: 40 }, { id: 'salto', n: 'Salto', c: 110 }, { id: 'chuteira', n: 'Chuteira', c: 90 }];
 const PATS = [{ id: 'lisa', n: 'Lisa' }, { id: 'listras', n: 'Listras' }, { id: 'xadrez', n: 'Xadrez' }, { id: 'bolinhas', n: 'Bolinhas' }, { id: 'estrelas', n: 'Estrelas' }, { id: 'flores', n: 'Florzinhas' }];
 const HATS = [{ id: '', n: 'Nenhum' }, { id: 'bone', n: 'Boné', c: 40 }, { id: 'gorro', n: 'Gorro de Natal', c: 30 }, { id: 'chapeu', n: 'Chapéu de palha', c: 50 }, { id: 'laco', n: 'Laço', c: 30 }, { id: 'tiara', n: 'Tiara', c: 45 }, { id: 'coroa', n: 'Coroa de flores', c: 60 }];
@@ -166,8 +170,8 @@ const SKINS = ['#ffe0c7', '#f6cfa8', '#e9b48a', '#c98d5f', '#a26a42', '#6e4428']
 const LIPS = ['', '#d6455d', '#b0234a', '#ff7aa2', '#c2185b', '#8d3b3b', '#ff9e7a'];
 
 const DEFLOOK = {
-  pietro: { skin: '#f6cfa8', hair: 'topete', hairC: '#f3d27a', hairC2: '', len: 0.3, top: 'camiseta', topC: '#3b82f6', pat: 'lisa', patC: '#ffffff', bot: 'calca', botC: '#1e3a8a', shoe: 'tenis', shoeC: '#ffffff', hat: '', hatC: '#e10600', gl: '', glC: '#222222', lips: '', blush: 0, earr: 0 },
-  ana: { skin: '#f6cfa8', hair: 'cacheado', hairC: '#3a2418', hairC2: '', len: 0.6, top: 'cropped', topC: '#ff9ecf', pat: 'lisa', patC: '#ffffff', bot: 'saia', botC: '#8b5cf6', shoe: 'tenis', shoeC: '#ffffff', hat: '', hatC: '#ff5c8a', gl: 'redondo', glC: '#2b1d16', lips: '#d6455d', blush: 1, earr: 1 }
+  pietro: { body: 'm', beard: 'sombra', skin: '#f6cfa8', hair: 'franjao', hairC: '#f3d27a', hairC2: '', len: 0.3, top: 'camiseta', topC: '#3b82f6', pat: 'lisa', patC: '#ffffff', bot: 'calca', botC: '#1e3a8a', shoe: 'tenis', shoeC: '#ffffff', hat: '', hatC: '#e10600', gl: '', glC: '#222222', lips: '', blush: 0, earr: 0 },
+  ana: { body: 'f', skin: '#f6cfa8', hair: 'cacheadolongo', hairC: '#3a2418', hairC2: '', len: 0.6, top: 'cropped', topC: '#ff9ecf', pat: 'lisa', patC: '#ffffff', bot: 'saia', botC: '#8b5cf6', shoe: 'tenis', shoeC: '#ffffff', hat: '', hatC: '#ff5c8a', gl: 'redondo', glC: '#2b1d16', lips: '#d6455d', blush: 1, earr: 1 }
 };
 const HEIGHT = { pietro: 1.18, ana: 0.9 };
 

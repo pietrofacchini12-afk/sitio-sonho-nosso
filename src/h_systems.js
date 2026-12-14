@@ -234,7 +234,8 @@ function tableAct() { if (partnerNear(3)) { const food = Object.keys(W.inv[ME]).
 function partnerAct() {
   const o = CH[ME].other;
   say([[ME, 'Oi, ' + CH[o].nick + '!', [
-    ['Dar um abraço', () => { burst(player.x, player.y - 40, 'heart', 14); sfx('gift'); hobby('abraco', 'Abraço apertado!', 5); }],
+    ['Dar um abraço', () => { burst(player.x, player.y - 40, 'heart', 14); sfx('gift'); netEmit('fx', { c: ME, k: 'hug' }); hobby('abraco', 'Abraço apertado!', 5); }],
+    ['Dar um beijo', () => { burst(player.x, player.y - 44, 'heart', 18); sfx('gift'); netEmit('fx', { c: ME, k: 'kiss' }); BUB[ME] = { emo: '😘', t: now() }; hobby('beijo', 'Beijinho!', 4); }],
     ['Dar um presente', () => openInventory()],
     ['Elogiar', () => { const L = ME === 'pietro' ? ['Você tá linda hoje, Piquituxa.', 'Seus cachos tão perfeitos.', 'Adoro esses óculos.'] : ['Você é o homem mais lindo do sítio, Neco.', 'Que topete, hein!', 'Eu amo você, sabia?']; say([[ME, pick(L)]]); hobby('elogio', '', 3); }],
     ['Nada', () => { }]]]]);

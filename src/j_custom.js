@@ -10,10 +10,10 @@ function openCustom(mode) {
   let ctl = '';
   if (mode === 'salon') {
     ctl = `<p style="margin-top:0">Corte: R$ 30 · Pintura: R$ 40. Você vê tudo antes de pagar.</p>
-    <h4>Corte</h4>${opts('hair', HAIR)}<h4>Comprimento</h4><input type="range" min="0" max="1" step=".05" value="${custLook.len}" data-r="len" style="width:100%">
-    <h4>Cor do cabelo</h4>${sw('hairC', HAIRCOL)}<h4>Mechas / luzes</h4>${sw('hairC2', [''].concat(HAIRCOL))}`;
+    <h4>Corte</h4>${opts('hair', HAIR)}
+    <h4>Cor do cabelo</h4>${sw('hairC', HAIRCOL)}${ME === 'pietro' ? `<h4>Barba</h4>${opts('beard', BEARDS)}` : ''}`;
   } else if (mode === 'mirror') {
-    ctl = `<h4>Batom</h4>${sw('lips', LIPS)}<h4>Blush</h4><div class="row"><button data-f="blush" data-v="1" class="${custLook.blush ? 'pri' : ''}">Com blush</button><button data-f="blush" data-v="0" class="${custLook.blush ? '' : 'pri'}">Sem</button></div>
+    ctl = `<h4>Blush</h4><div class="row"><button data-f="blush" data-v="1" class="${custLook.blush ? 'pri' : ''}">Com blush</button><button data-f="blush" data-v="0" class="${custLook.blush ? '' : 'pri'}">Sem</button></div>
     <h4>Brincos</h4><div class="row"><button data-f="earr" data-v="1" class="${custLook.earr ? 'pri' : ''}">Com brincos</button><button data-f="earr" data-v="0" class="${custLook.earr ? '' : 'pri'}">Sem</button></div>
     <h4>Óculos</h4>${opts('gl', GLASSES)}${sw('glC', ['#2b1d16', '#111111', '#c99a2e', '#ff5c8a', '#3b82f6', '#e53935', '#ffffff'])}<h4>Tom de pele</h4>${sw('skin', SKINS)}`;
   } else {
@@ -124,7 +124,7 @@ function visitCity(C) {
 // ---------- menu ----------
 function openMenu() {
   const b = openModal('Menu', `<p style="margin-top:0">Você está jogando como <b>${esc(CH[ME].name)} (${esc(CH[ME].nick)})</b>.</p>
-  <div class="row"><button id="mSwap">Trocar de personagem</button><button id="mWed">Rever o casamento (3D)</button>${W.after ? '<button id="mEnd">Rever o despertar (3D)</button>' : ''}</div>
+  <div class="row"><button id="mSwap">Trocar de personagem</button><button id="mWed">Rever o casamento</button>${W.after ? '<button id="mEnd">Rever o despertar</button>' : ''}<button id="mCred">Créditos</button><button id="mHowOn">Como jogar juntos</button></div>
   <h3>Como jogar</h3>
   <p>Setas ou WASD andam (Shift corre). Espaço ou E usa. M abre missões, I a mochila. No celular: joystick e botão Usar.</p>
   <p>O tempo do sonho passa sozinho, mesmo com o jogo fechado: 24 minutos reais são 1 dia, e cada mês dura 7 dias. Plantas, fogão e bichos contam em tempo real.</p>
@@ -134,4 +134,6 @@ function openMenu() {
   $('mSwap').onclick = () => { closeModal(); try { LS && LS.removeItem('ssn_me'); } catch (e) { } showStart(true); };
   $('mWed').onclick = () => { closeModal(); playCutscene('wedding'); };
   if ($('mEnd')) $('mEnd').onclick = () => { closeModal(); playCutscene('ending', true); };
+  $('mCred').onclick = () => { closeModal(); playCutscene('credits'); };
+  $('mHowOn').onclick = () => openModal('Como jogar juntos', `<p><b>1.</b> Quem tem o jogo clica em <b>Compartilhar</b> (canto da página) e convida o outro com permissão de <b>Editor</b>.</p><p><b>2.</b> Cada um abre o link no seu aparelho e escolhe o seu personagem.</p><p><b>3.</b> O ponto verde no canto mostra quando o outro está online. Aperte <b>T</b> (ou "Conversar") pra mandar mensagem, <b>1 a 8</b> pra emotes, e use <b>Chamar</b> / <b>Ir até</b> pra se encontrarem.</p><p>Plantas, dinheiro, missões, presentes e bilhetes ficam salvos pros dois, mesmo quando um está offline.</p>`);
 }

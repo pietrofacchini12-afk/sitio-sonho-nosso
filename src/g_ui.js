@@ -7,7 +7,7 @@ function refreshHud() {
   const sp = specialDay(); $('hDate').textContent = dateStr() + (sp ? ' · ' + sp : '');
   $('hName').textContent = CH[ME].name + ' (' + CH[ME].nick + ')' + (curMap ? ' · ' + curMap.name : '');
   const o = CH[ME].other;
-  $('partner').textContent = !DB ? 'Modo sozinho (salvo neste navegador)' : partnerOnline() ? (CH[o].nick + ' está online' + (PARTNER.m === curMap?.id ? ' aqui perto' : '')) : (CH[o].nick + ' está offline · progresso salvo para os dois');
+  partnerHudHtml();
 }
 // ---------- diálogo ----------
 let dlgQ = [], dlgCb = null;

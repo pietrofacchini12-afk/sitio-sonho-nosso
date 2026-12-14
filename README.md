@@ -18,7 +18,9 @@ Controles: setas ou WASD para andar (Shift corre), Espaço ou E para usar, M mis
 - Viagens: Rio, Gramado, Barretos, Tóquio, Lisboa, Paris, Mônaco e Nova York.
 - Missões solo, do Neco, da Piquituxa e só dos dois juntos. Missões do dia infinitas.
 - História em capítulos: recém-casados, o ciúme do "Pi", Natal, aniversários, a tempestade, coisas estranhas e o despertar.
-- Cutscenes em 3D (Three.js): casamento, festas de aniversário, o despertar, "Isso é o agora" e o salto de 5 anos.
+- Cutscenes cinematográficas em pixel art (câmera, luz, fogos, partículas): casamento, festas de aniversário, o despertar, "Isso é o agora" e o salto de 5 anos.
+- Online de verdade: chat (T), emotes (1 a 8), abraço e beijo ao vivo, "Chamar" e "Ir até", indicador de quem está online, bilhetes salvos.
+- Arte em pixel art da comunidade LPC (créditos em CREDITS.md e na tela de créditos do jogo).
 - Tempo: 24 minutos reais = 1 dia no jogo. Cada mês tem 7 dias.
 
 ## Código
