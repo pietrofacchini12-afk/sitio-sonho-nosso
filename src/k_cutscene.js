@@ -83,6 +83,7 @@ function csFx(g, dt) {
     p.vy += (p.gr || 0) * dt; p.x += p.vx * dt + (p.sway ? Math.sin(CS.t * 2 + p.ph) * p.sway * dt : 0); p.y += p.vy * dt;
     const a = Math.min(1, p.life / (p.fadeT || .6));
     if (p.k === 'spark' || p.k === 'rocket' || p.k === 'glow') { g.globalCompositeOperation = 'lighter'; g.fillStyle = p.c; g.globalAlpha = a; g.fillRect(Math.round(p.x), Math.round(p.y), p.s || 2, p.s || 2); if (p.k !== 'glow') { g.globalAlpha = a * .25; g.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 1, (p.s || 2) + 2, (p.s || 2) + 2); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    else if (p.k === 'drop') { g.globalAlpha = a; g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 7); g.globalAlpha = 1; }
     else if (p.k === 'heart') { g.globalAlpha = a; heart(g, p.x, p.y, p.s || 6, p.c || '#ff5c8a'); g.globalAlpha = 1; }
     else { g.globalAlpha = a; g.fillStyle = p.c; const w = p.s || 2, h = p.k === 'conf' ? Math.max(1, Math.abs(Math.sin(CS.t * 8 + p.ph)) * 3) : (p.s || 2); g.fillRect(Math.round(p.x), Math.round(p.y), w, h); g.globalAlpha = 1; }
   }
@@ -131,7 +132,7 @@ function drawMapScene(g, m, actors, t, opt = {}) {
   g.imageSmoothingEnabled = false; g.drawImage(staticCache[staticKey(m)], 0, 0);
   if (!m.indoor) for (let ty = 0; ty < m.h; ty++) for (let tx = 0; tx < m.w; tx++) { if (m.get(tx, ty) !== T.WATER) continue; const k = Math.sin(t * 1.5 + tx * .7 + ty * 1.3); g.fillStyle = `rgba(255,255,255,${.12 + k * .08})`; g.fillRect(tx * TS + 6 + Math.round(k * 4), ty * TS + 12, 10, 1); g.fillRect(tx * TS + 16 - Math.round(k * 3), ty * TS + 24, 8, 1); }
   const list = [];
-  for (const o of m.objs) { if (o.noDraw || (o.cond && !o.cond()) || (opt.skip && opt.skip(o))) continue; const d = o.dyn ? o.dyn() : o; list.push({ y: o.floor ? -1e9 : d.y, f: () => o.draw(g, t) }); }
+  for (const o of m.objs) { if (o.noDraw || o.noCs || (o.cond && !o.cond()) || (opt.skip && opt.skip(o))) continue; const d = o.dyn ? o.dyn() : o; list.push({ y: o.floor ? -1e9 : d.y, f: () => o.draw(g, t) }); }
   if (m.chickens) for (const c of m.chickens) list.push({ y: c.y, f: () => drawChicken(g, c.x, c.y, t, c.f) });
   for (const a of actors) list.push({ y: a.y + (a.zy || 0), f: () => drawActor(g, a, t) });
   if (opt.extra) for (const e of opt.extra) list.push(e);
@@ -185,7 +186,15 @@ function churchScene(opt = {}) {
   const guests = [];
   const gl = ['cida', 'lucia', 'ze', 'marcos', 'tico', 'vale', 'hana', 'neide'];
   let gi = 0;
-  for (let r = 0; r < 6; r++) for (const side of [-1, 1]) { if (hash(r, side + 3) < .2 || r > 4) continue; const id = gl[gi++ % gl.length]; guests.push(actor(npcLook(id), CHX + side * (52 + hash(r, side) * 60), 220 + r * 64 - 2, { dir: 3, s: NPCS[id].s, sit: true, sitPose: 0, ph: gi })); }
+  const named = gl.concat(typeof STORY_IDS !== 'undefined' ? STORY_IDS : []); let fi = 0;
+  for (let r = 0; r < 6; r++) for (const side of [-1, 1]) for (let k = 0; k < 4; k++) {
+    if (r === 5 && hash(k, side, 7) < .35) continue;
+    const x = side < 0 ? 40 + k * 38 : CHX + 54 + k * 38, y = 220 + r * 64 - 2;
+    const useNamed = (r + k + (side > 0 ? 1 : 0)) % 3 === 0 && gi < named.length;
+    const L = useNamed ? npcLook(named[gi]) : (typeof fillerLook === 'function' ? fillerLook(900 + fi++, { fancy: 1 }) : npcLook(gl[fi++ % gl.length]));
+    const sz = useNamed ? (NPCS[named[gi]].s || 1) : (L.kid ? .72 : .92 + hash(fi, 3) * .14); if (useNamed) gi++;
+    guests.push(actor(typeof sitSafe === 'function' ? sitSafe(L) : L, x + (hash(r, k, side + 5) - .5) * 6, y, { dir: 3, s: sz, sit: true, sitPose: 0, ph: gi + fi }));
+  }
   const actors = [P, A, PR, ...guests];
   const sc = {
     bg: '#2a1d16', P, A, PR, guests, actors,
@@ -248,7 +257,7 @@ const CUTS = {
     const { p: pl, a: al } = wedLooks();
     const T_ = MAPS.town, chx = 8 * TS, chy = 10 * TS;
     // fora da igreja
-    const outside = mapScene(T_, ['cida', 'lucia', 'ze', 'marcos', 'tico', 'neide'].map((id, i) => actor(npcLook(id), chx - 80 + i * 32, chy + 40 + (i % 2) * 10, { dir: 3, s: NPCS[id].s, ph: i })));
+    const outside = mapScene(T_, ['cida', 'lucia', 'ze', 'marcos', 'tico', 'neide'].map((id, i) => actor(npcLook(id), chx - 80 + i * 32, chy + 40 + (i % 2) * 10, { dir: 3, s: NPCS[id].s, ph: i })).concat(Array.from({ length: 22 }, (_, i) => actor(fillerLook(700 + i, { fancy: 1 }), chx - 150 + (i % 11) * 30 + (hash(i, 2) - .5) * 10, chy + 70 + Math.floor(i / 11) * 22 + hash(i, 3) * 8, { dir: 3, s: .92 + hash(i, 4) * .12, ph: i + 7 }))));
     const C = churchScene({ pL: pl, aL: al }); const { P, A, PR } = C;
     A.x = CHX; A.y = CHH + 30; A.dir = 3; P.x = CHX + 16;
     const dog = actor(null, CHX + 58, 162, { dog: myDogBreed(), dir: 1, bow: true, sit: true }); C.dog = dog;
@@ -259,6 +268,7 @@ const CUTS = {
       { enter: () => { useScene(outside); camSet(chx, chy - 60, 1.4); CS.fade = 1; CS.fadeTo = 0; petals(chx - 200, chx + 200, chy - 200, 90, ['#ffffff', '#ffd1e8', '#ff9ecf']); }, big: '2030', auto: 3.2, upd: (st) => camTo(chx, chy - 20, 1.7, .012) },
       { sp: 'narr', txt: 'Vila Aurora, um sábado de sol. A igrejinha enfeitada de flores brancas e a vila inteira esperando na porta.', upd: (st) => camTo(chx, chy + 10, 2.1, .02) },
       { enter: () => { useScene(C); camSet(CHX + 16, 130, 4.2); CS.fade = 1; CS.fadeTo = 0; petals(0, CHW, 0, 60, ['#ffffff', '#ffd1e8']); }, sp: 'narr', txt: 'Lá dentro, o Pietro espera no altar. As mãos não param quietas.', upd: (st, dt, t) => { P.dir = Math.floor(t * 1.5) % 4 === 1 ? 1 : 0; camTo(CHX + 16, 128, 4.4, .02); } },
+      { sp: 'narr', txt: 'A igreja está lotada. Família, amigos de infância, a turma da igreja e a vila inteira. Não sobrou um lugar vazio, e teve gente assistindo em pé lá no fundo.', enter: () => { camSet(CHX, 420, 1.25); }, upd: () => camTo(CHX, 330, 1.45, .012) },
       { sp: 'narr', txt: 'As portas se abrem. A Ana Julia entra de branco, com os cachos soltos e um buquê de rosas brancas.', minT: 1.5, enter: () => { P.dir = 0; CS.flash = .5; }, upd: (st, dt) => { const done = walkActor(A, A.y > 160 ? CHX : CHX - 16, 150, 34, dt); if (done) A.dir = 0; camTo(A.x, A.y - 40, 2.6, .05); } },
       { sp: 'narr', txt: 'E o Pietro, que tinha jurado que não ia chorar, chora antes mesmo dela chegar no altar.', enter: () => { A.x = CHX - 16; A.y = 150; A.moving = false; A.dir = 0; P.dir = 0; P.tears = 1; }, upd: () => camTo(CHX + 16, 124, 6, .04) },
       { sp: 'ana', txt: '(baixinho) Você prometeu que não ia chorar...', enter: () => { A.dir = 2; A.face = 'happy'; P.dir = 1; }, upd: () => camTo(CHX - 4, 126, 5.4, .05) },

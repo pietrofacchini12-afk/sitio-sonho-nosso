@@ -76,7 +76,7 @@ function missionMine(m) { return m.who === 'any' || m.who === 'coop' || m.who ==
 // dispara um evento de jogo
 function ev(on, data = {}) {
   if (!W) return;
-  try { statHook(on, data); tutEv(on); } catch (e) { }
+  try { statHook(on, data); tutEv(on); loveHook(on, data); } catch (e) { }
   const h = gameClock().hour;
   for (const m of activeMissions()) {
     if (m.on !== on || !missionMine(m)) continue;
@@ -97,6 +97,7 @@ function completeMission(m) {
   toast('Missão concluída: ' + m.t + (m.$ ? ' · +R$ ' + m.$ : '') + ' · +' + m.xp + ' XP', 4000);
   if (m.$) earn(m.$); addXp(m.xp);
   if (m.fx) try { m.fx(); } catch (e) { console.warn(e); }
+  if (m.who === 'coop') try { addLove(3); } catch (e) { }
   const after = () => { if (m.cut) playCutscene(m.cut); };
   if (m.end) setTimeout(() => say(m.end.map(([s, x, o]) => [s || ME, x, o]), after), 500); else after();
 }

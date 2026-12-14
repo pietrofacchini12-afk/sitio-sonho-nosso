@@ -25,7 +25,7 @@ function newWorld() {
     done: {}, prog: {}, flags: {}, deco: {}, stove: {},
     dogs: { d0: { name: 'Paçoca', breed: 'salsicha' } },
     jobs: { pietro: { t: 0 }, ana: { t: 0 } }, hob: { pietro: {}, ana: {} },
-    trips: {}, souv: {}, daily: {}, fr: {}, pages: {}, st: {}, req: {}, streak: {}, nat: {}, col: {}
+    trips: {}, souv: {}, daily: {}, fr: {}, pages: {}, st: {}, req: {}, streak: {}, nat: {}, col: {}, love: 0, moments: {}
   };
 }
 
