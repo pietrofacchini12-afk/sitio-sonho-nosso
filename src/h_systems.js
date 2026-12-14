@@ -7,10 +7,12 @@ function plotAct(i) {
   const p = W.plots['p' + i];
   if (i >= plotsUnlocked()) { toast('Esse canteiro libera no nível ' + plotLevel(i) + '.'); return; }
   if (p && p.c) {
-    const C = CROPS[p.c], left = C.t - (now() - p.t) / 1000;
+    const C = CROPS[p.c], left = C.t * cropSpeed() - (now() - p.t) / 1000;
     if (left > 0) { toast(IT[p.c].n + ': pronto em ' + fmtT(left)); return; }
     const crop = p.c, n = 1 + (hash(i, Math.floor(p.t / 1000)) < .25 ? 1 : 0) + (W.after ? 1 : 0);
-    patch({ plots: { ['p' + i]: { c: '', t: 0 } } }); invAdd(crop, n); addXp(C.xp); sfx('harvest');
+    const gold = hash(i, Math.floor(p.t / 1000), 9) < .08; const nn = n + (gold ? 2 : 0);
+    patch({ plots: { ['p' + i]: { c: '', t: 0 } } }); invAdd(crop, nn); addXp(C.xp + (gold ? 10 : 0)); sfx(gold ? 'win' : 'harvest');
+    if (gold) { floatText('★ Colheita de ouro! +' + nn + ' ' + IT[crop].n, '#ffd54f'); burst(tc(5 + i % 9), tc(14 + Math.floor(i / 9)) - 10, 'conf', 22); stat('gold'); } else
     floatText('+' + n + ' ' + IT[crop].n, '#b5f5a0'); burst(tc(5 + i % 9), tc(14 + Math.floor(i / 9)), 'spark', 6);
     for (let k = 0; k < n; k++) ev('harvest', { it: crop });
     return;
@@ -28,11 +30,11 @@ function plant(i, k, quiet) { seedAdd(k, -1); patch({ plots: { ['p' + i]: { c: k
 
 // ---------- animais ----------
 const ANIM = { chick: { t: 240, it: 'ovo', n: 3, ev: 'eggs', label: 'ovos' }, cow: { t: 420, it: 'leite', n: 2, ev: 'milk', label: 'leite' } };
-function animalReady(k) { return W && now() - (W.animals[k].t || 0) >= ANIM[k].t * 1000; }
+function animalReady(k) { return W && now() - (W.animals[k].t || 0) >= ANIM[k].t * animSpeed() * 1000; }
 function collectAnimal(k) {
   if (k === 'chick' && W.done.t_2 && !W.done.t_3) { ev('pet', {}); if (W.done.t_3) placeDogs(); else toast('O Paçoca está aqui, tremendo! Chame ' + CH[CH[ME].other].name + ' pra encontrarem ele juntos.'); return; }
   const A = ANIM[k];
-  if (!animalReady(k)) { toast('Volte em ' + fmtT(A.t - (now() - W.animals[k].t) / 1000) + ' pra pegar ' + A.label + '.'); return; }
+  if (!animalReady(k)) { toast('Volte em ' + fmtT(A.t * animSpeed() - (now() - W.animals[k].t) / 1000) + ' pra pegar ' + A.label + '.'); return; }
   const n = A.n + (level() >= 6 ? 1 : 0) + (W.after ? 2 : 0);
   patch({ animals: { [k]: { t: now() } } }); invAdd(A.it, n); addXp(3); sfx('harvest'); floatText('+' + n + ' ' + IT[A.it].n, '#fff'); ev(A.ev, {});
 }
@@ -95,7 +97,7 @@ function shopList(id) {
   const seed = k => ({ k, n: 'Semente de ' + IT[k].n, price: CROPS[k].seed, lvl: CROPS[k].lvl, buy: () => seedAdd(k, 1), ic: k, bulk: 1 });
   const item = (k, lvl = 1) => ({ k, n: IT[k].n, price: IT[k].b, lvl, buy: () => invAdd(k, 1), ic: k, bulk: 1 });
   switch (id) {
-    case 'mercado': return [...Object.keys(CROPS).filter(k => k !== 'rosa' && k !== 'girassol').map(seed), item('carne'), item('pao'), item('alga'), item('chocolate'), ...(c.m === 11 ? [item('peru')] : []), item('petisco')];
+    case 'mercado': return [...Object.keys(CROPS).filter(k => k !== 'rosa' && k !== 'girassol').map(seed), item('carne'), item('pao'), item('alga'), item('chocolate'), ...(c.m === 11 ? [item('peru')] : []), item('petisco'), item('muda_laranja', 2), item('muda_manga', 4), item('muda_jabuticaba', 6)];
     case 'flores': return [seed('girassol'), seed('rosa'), item('buque')];
     case 'lanche': return [item('paocq'), item('melt'), item('pipoca' in IT && IT.pipoca.b ? 'pipoca' : 'melt')].filter((v, i, a) => a.findIndex(x => x.k === v.k) === i);
     case 'sushi': return [item('sushi')];
@@ -292,6 +294,6 @@ function tickWorld() {
   if (c.m === 0 && c.di === 1 && ME === 'ana' && !W.flags['bday_a_' + c.year]) { patch({ flags: { ['bday_a_' + c.year]: 1 } }); say([['narr', 'Hoje é 8 de janeiro: aniversário da Ana Julia! Será que o Pietro preparou alguma coisa?']]); }
   if (c.m === 5 && c.di === 2 && ME === 'pietro' && !W.flags['bday_p_' + c.year]) { patch({ flags: { ['bday_p_' + c.year]: 1 } }); say([['narr', 'Hoje é 9 de junho: aniversário do Pietro! Cheiro de churrasco no ar...']]); }
   // festa dos aniversários: dispara quando os dois estão na sala
-  checkChkMissions(); checkAchievements(); tutTick(); if (!TUT && tutDone()) checkStreak();
+  checkChkMissions(); checkAchievements(); tutTick(); savePos(); if (!TUT && tutDone()) checkStreak();
   if (curMap && curMap.id === 'house' && player.y > 9 * TS && player.x < 14 * TS && partnerNear(8)) ev('party', {});
 }

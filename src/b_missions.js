@@ -25,6 +25,11 @@ const MISSIONS = [
   { id: 'c2_game', ch: 2, who: 'coop', near: 1, t: 'Revanche no videogame', d: 'Joguem videogame juntos na TV da sala.', on: 'tv', n: 1, lvl: 3, xp: 70, $: 30 },
   { id: 'c2_viagem', ch: 2, who: 'any', t: 'Pé na estrada', d: 'Faça a primeira viagem pela estação do sítio.', on: 'trip', n: 1, lvl: 2, xp: 60, $: 0 },
   { id: 'c2_trabalho', ch: 2, who: 'any', t: 'Home office', d: 'Trabalhe uma vez no escritório de casa (programar ou advogar).', on: 'job', n: 1, lvl: 2, xp: 30, $: 0 },
+  { id: 'c2_lenha', ch: 2, who: 'any', t: 'Lenha pro fogão', d: 'Corte 3 árvores pelo sítio (elas viram toquinho e crescem de novo).', on: 'chop', n: 3, lvl: 2, xp: 40, $: 30 },
+  { id: 'c2_mato', ch: 2, who: 'any', t: 'Sítio caprichado', d: 'Corte 6 matinhos que nascem pelo sítio todo dia.', on: 'weed', n: 6, lvl: 2, xp: 30, $: 30 },
+  { id: 'c2_bancada', ch: 2, who: 'any', t: 'Mãos de marceneiro', d: 'Construa alguma coisa na bancada, do lado da casa (com madeira e fibra).', on: 'craft', n: 1, lvl: 2, xp: 60, $: 40, pre: 'c2_lenha' },
+  { id: 'c2_pomar', ch: 2, who: 'coop', near: 1, t: 'Nosso pomar', d: 'Comprem uma muda no Mercado da Cida e plantem juntos no pomar.', on: 'tree', n: 1, lvl: 3, xp: 90, $: 40,
+    end: [['ana', 'Neco, daqui a uns anos essa árvore vai fazer sombra pra gente.'], ['pietro', 'E a gente vai estar bem aqui, Piquituxa. Comendo fruta do nosso pé.']] },
   { id: 'c2_dog', ch: 2, who: 'any', t: 'Mais um au-au', d: 'Adote mais um cachorro no Pet Shop Patinhas.', on: 'adopt', n: 1, lvl: 3, xp: 60, $: 0 },
   // Capítulo 3 — "Pi?!"
   { id: 's_pi1', ch: 3, who: 'pietro', t: 'A moça nova da praça', d: 'Tem uma moça nova na praça da vila. Vá dar boas-vindas.', on: 'talk', it: 'vale', n: 1, lvl: 5, xp: 40, $: 0,
@@ -126,7 +131,9 @@ const DAILY = {
     { t: 'Horta em dia', d: 'Colha 8 itens da horta.', on: 'harvest', n: 8 },
     { t: 'Leiteira', d: 'Ordenhe a vaca Mimosa.', on: 'milk', n: 1 },
     { t: 'Feira', d: 'Venda 12 itens.', on: 'sell', n: 12 },
-    { t: 'Au-au', d: 'Faça carinho nos cachorros 3 vezes.', on: 'pet', n: 3 }
+    { t: 'Au-au', d: 'Faça carinho nos cachorros 3 vezes.', on: 'pet', n: 3 },
+    { t: 'Capina', d: 'Corte 5 matinhos pelo sítio.', on: 'weed', n: 5 },
+    { t: 'Lenha', d: 'Corte 2 árvores (elas crescem de novo).', on: 'chop', n: 2 }
   ],
   coop: [
     { t: 'Missa de domingo', d: 'Vão juntos à igreja.', on: 'church', n: 1, near: 1 },

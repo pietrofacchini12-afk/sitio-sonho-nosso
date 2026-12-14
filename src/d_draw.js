@@ -121,6 +121,9 @@ function drawIcon(g, key, cx, cy, sz) {
   g.save(); g.translate(cx, cy); g.scale(s, s);
   g.lineWidth = 1.4; g.strokeStyle = 'rgba(0,0,0,.35)';
   switch (I.ic) {
+    case 'spr': g.restore(); g.save(); g.translate(cx, cy); { const sc = sz / 26; g.scale(sc, sc); spr(g, I.s, 0, 10, .5, 1, 1); } break;
+    case 'wood': g.fillStyle = '#7a4a24'; g.save(); g.rotate(-.35); g.fillRect(-9, -4, 18, 8); g.fillStyle = c; g.fillRect(-9, -4, 18, 3); g.fillStyle = '#e9c79a'; g.beginPath(); g.ellipse(9, 0, 3, 4, 0, 0, 7); g.fill(); g.strokeStyle = '#a0703f'; g.beginPath(); g.ellipse(9, 0, 1.5, 2, 0, 0, 7); g.stroke(); g.restore(); break;
+    case 'sapling': g.fillStyle = '#8a5a2b'; g.fillRect(-6, 4, 12, 6); g.fillStyle = '#6b4a2a'; g.fillRect(-1, -3, 2, 8); g.fillStyle = c; for (const [a, b2, r] of [[-4, -4, 4], [4, -5, 4], [0, -9, 4.5]]) { circ(g, a, b2, r); g.fill(); } break;
     case 'leaf': g.fillStyle = c; for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(Math.cos(i * 1.25) * 3, Math.sin(i * 1.25) * 2.5, 6, 4, i, 0, Math.PI * 2); g.fill(); } break;
     case 'fruit': g.fillStyle = c; circ(g, 0, 1, 8); g.fill(); g.stroke(); g.fillStyle = '#3e8e41'; g.beginPath(); g.ellipse(2, -7, 3, 1.5, -.5, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.4)'; circ(g, -3, -2, 2.2); g.fill(); break;
     case 'berry': g.fillStyle = c; g.beginPath(); g.moveTo(-7, -3); g.quadraticCurveTo(0, -8, 7, -3); g.quadraticCurveTo(4, 7, 0, 9); g.quadraticCurveTo(-4, 7, -7, -3); g.fill(); g.fillStyle = '#ffe066'; for (let i = 0; i < 6; i++) { circ(g, -3 + (i % 3) * 3, -1 + Math.floor(i / 3) * 4, .7); g.fill(); } g.fillStyle = '#3e8e41'; g.fillRect(-4, -7, 8, 2); break;

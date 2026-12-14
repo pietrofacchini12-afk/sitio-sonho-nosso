@@ -18,7 +18,7 @@ function spr(g, name, x, y, ax = .5, ay = 1, s = 1, flip = false) {
 }
 function sprW(name) { const r = OBJ_IDX[name]; return r ? r[2] : 0; }
 function sprH(name) { const r = OBJ_IDX[name]; return r ? r[3] : 0; }
-function winterArt() { try { const m = gameClock().m; return m === 11 || m === 0 || (typeof snowing === 'function' && snowing()); } catch (e) { return false; } }
+function winterArt() { try { if (curMap && curMap.abroad) return !!curMap.snow; const m = gameClock().m; return m === 11 || m === 0 || (typeof snowing === 'function' && snowing()); } catch (e) { return false; } }
 function softShadow(g, x, y, rx, ry, a = .22) { g.fillStyle = 'rgba(20,30,20,' + a + ')'; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); }
 
 // ---------- cores ----------
@@ -335,7 +335,7 @@ function renderInterior(g, m) {
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
     const t = m.get(x, y), px = x * TS, py = y * TS;
     if (t === T.WOOD) g.drawImage(fl, 64, (y % 3) * 32, 32, 32, px, py, 32, 32);
-    else if (t === T.TILE) g.drawImage(tl, (x + y) % 2 ? 0 : 32, 0, 32, 32, px, py, 32, 32);
+    else if (t === T.TILE) { for (let q = 0; q < 4; q++) g.drawImage(tl, ((x * 2 + (q & 1)) + (y * 2 + (q >> 1))) % 2 ? 0 : 32, 0, 32, 32, px + (q & 1) * 16, py + (q >> 1) * 16, 16, 16); }
     else if (t === T.CARPET) { g.drawImage(fl, 96, (y % 3) * 32, 32, 32, px, py, 32, 32); }
     else if (t === T.WALL) {
       const below = m.get(x, y + 1);

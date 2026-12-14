@@ -25,7 +25,7 @@ function newWorld() {
     done: {}, prog: {}, flags: {}, deco: {}, stove: {},
     dogs: { d0: { name: 'Paçoca', breed: 'salsicha' } },
     jobs: { pietro: { t: 0 }, ana: { t: 0 } }, hob: { pietro: {}, ana: {} },
-    trips: {}, souv: {}, daily: {}, fr: {}, pages: {}, st: {}, req: {}, streak: {}
+    trips: {}, souv: {}, daily: {}, fr: {}, pages: {}, st: {}, req: {}, streak: {}, nat: {}, col: {}
   };
 }
 
@@ -41,7 +41,7 @@ function addXp(n) {
   const after = level(); if (after > before) { sfx('level'); toast('Nível ' + after + ' do casal! Coisas novas liberadas.'); celebrate(); levelUpInfo(after); }
 }
 function invN(k, who = ME) { return (W.inv[who] && W.inv[who][k]) || 0; }
-function invAdd(k, n = 1) { patch({ inv: { [ME]: { [k]: Math.max(0, invN(k) + n) } } }); }
+function invAdd(k, n = 1) { patch({ inv: { [ME]: { [k]: Math.max(0, invN(k) + n) } } }); if (n > 0 && IT[k] && !(W.col && W.col[k])) { patch({ col: { [k]: 1 } }); try { colNew(k); } catch (e) { } } }
 function seedN(k) { return (W.seeds[ME] && W.seeds[ME][k]) || 0; }
 function seedAdd(k, n) { patch({ seeds: { [ME]: { [k]: Math.max(0, seedN(k) + n) } } }); }
 
@@ -59,7 +59,7 @@ function gameClock() {
 function dateStr() { const c = gameClock(); const h = Math.floor(c.hour), mi = Math.floor((c.hour - h) * 60 / 10) * 10; return `${c.wd}, ${c.dn} de ${MONTHS[c.m]} de ${c.year} · ${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`; }
 function specialDay() { const c = gameClock(); if (c.m === 0 && c.di === 1) return 'Aniversário da Ana Julia!'; if (c.m === 5 && c.di === 2) return 'Aniversário do Pietro!'; if (c.m === 11 && c.di === 5) return 'Natal!'; if (c.m === 11 && c.di === 6) return 'Véspera de Ano Novo'; return ''; }
 function isNight() { const h = gameClock().hour; return h >= 19 || h < 5.5; }
-function snowing() { const c = gameClock(); return c.m === 11 || (c.m === 0 && c.di < 3); }
+function snowing() { if (typeof curMap !== 'undefined' && curMap && curMap.abroad) return !!curMap.snow; const c = gameClock(); return c.m === 11 || (c.m === 0 && c.di < 3); }
 function raining() { const c = gameClock(); if (W && W.done.t_1 && !W.done.t_3) return true; return !snowing() && hash(c.dayN, 7, 3) < 0.18 && c.hour > 13 && c.hour < 18; }
 
 // ---------- gravação (coalescida) ----------
@@ -72,11 +72,11 @@ function patch(p) {
   refreshHud();
 }
 async function flush() {
-  if (!pending) return; if (!DB) { pending = null; lsSet('world', W); return; }
+  if (!pending) return; if (!DB) { pending = null; lsSet('world', W); showSaved(true); return; }
   if (writing) { wTimer = setTimeout(flush, 300); return; }
   const p = pending; pending = null; writing = true;
-  try { await DB.doc('game/world').update(p); }
-  catch (e) { if (e && e.code === 'unavailable') { pending = pending ? deepMerge(p, pending) : p; setTimeout(flush, 1500 + Math.random() * 1000); } else console.warn('save', e); }
+  try { await DB.doc('game/world').update(p); showSaved(true); lsSet('world_bak', W); }
+  catch (e) { showSaved(false); if (e && e.code === 'unavailable') { pending = pending ? deepMerge(p, pending) : p; setTimeout(flush, 1500 + Math.random() * 1000); } else { console.warn('save', e); pending = pending ? deepMerge(p, pending) : p; setTimeout(flush, 4000); } }
   writing = false;
 }
 let lookTimer = 0;

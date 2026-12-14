@@ -275,6 +275,10 @@ const ACH = [
   { id: 'x1', t: 'Natal perfeito', d: 'Ceia de Natal e Missa do Galo no mesmo ano.', ok: () => W.done.n_ceia && W.done.n_missa, $: 400 },
   { id: 'x2', t: 'Deco completa', d: 'Comprem toda a decoração da Casa & Decor.', ok: () => DECOR.every(d => W.deco[d.id]), $: 2000 },
   { id: 'x3', t: 'O despertar', d: 'Terminem a história principal.', ok: () => !!W.after, $: 500 },
+  { id: 'n1', t: 'Lenhadores', d: 'Cortem 30 árvores.', ok: () => (W.st.chop || 0) >= 30, $: 300 },
+  { id: 'n2', t: 'Pomar cheio', d: 'Plantem as 6 covas do pomar.', ok: () => Object.values((W.nat || {}).po || {}).filter(p => p && p.k).length >= 6, $: 600 },
+  { id: 'n3', t: 'Marceneiros', d: 'Construam tudo na bancada.', ok: () => CRAFT.every(c => crafted(c.id)), $: 1200 },
+  { id: 'n4', t: 'Sítio sem mato', d: 'Cortem 100 matinhos.', ok: () => (W.st.weed || 0) >= 100, $: 400 },
   { id: 'x4', t: 'Sonhadores da Aurora', d: 'Vejam a aurora sobre o lago.', ok: () => !!W.flags.aurora, $: 3000 }
 ];
 function openAchievements() {

@@ -99,12 +99,18 @@ function drawCity(g, C, w, h, t) {
 }
 function openTravel() {
   const L = level();
-  let h = `<p style="margin-top:0">Sem carro: daqui sai o trem-bala dos sonhos. Saldo do casal: <b style="color:var(--acc)">R$ ${money()}</b>. Atividades marcadas com <span class="tag c">a dois</span> pedem os dois online.</p><div class="grid">`;
-  CITIES.forEach((C, i) => { const lock = C.lvl > L && !W.after; h += `<div class="it"><canvas data-city="${i}" width="320" height="180" style="width:100%;height:auto;border-radius:10px"></canvas><b>${esc(C.n)}</b><small>${lock ? 'Libera no nível ' + C.lvl : 'Passagem R$ ' + C.cost + (W.trips[C.id] ? ' · visitada ' + W.trips[C.id] + 'x' : '')}</small>${lock ? '' : `<button class="pri" data-go="${i}">Viajar</button>`}</div>`; });
-  h += '</div>';
+  let h = `<p style="margin-top:0">O trem dos sonhos leva vocês pra qualquer lugar. Saldo do casal: <b style="color:var(--acc)">R$ ${money()}</b>.</p>
+  <h3 style="margin:8px 0 6px">✈ Pelo mundo <small style="opacity:.75;font-weight:400">(lugares pra andar, com missões, comida típica e lembrança escondida)</small></h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">`;
+  DEST.forEach((D, i) => { const lock = D.lvl > L && !W.after; const done = [1, 2, 3, 4].filter(j => W.done['tr_' + D.id + '_' + j]).length; h += `<div class="it"><canvas data-dest="${i}" width="320" height="180" style="width:100%;height:auto;border-radius:10px"></canvas><b>${esc(D.n)}</b><small>${esc(D.pais)}<br>${lock ? '🔒 Libera no nível ' + D.lvl : 'Passagem R$ ' + D.cost + (W.trips[D.id] ? ' · ' + done + '/4 missões' + (stampOk(D) ? ' · carimbado ✓' : '') : ' · novo!')}</small>${lock ? '' : `<button class="pri" data-gd="${i}">Viajar</button>`}</div>`; });
+  h += `</div><h3 style="margin:14px 0 6px">🚆 Passeios rápidos <small style="opacity:.75;font-weight:400">(um dia de passeio, sem sair do menu)</small></h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">`;
+  CITIES.forEach((C, i) => { if (C.id === 'toquio' || C.id === 'monaco') return; const lock = C.lvl > L && !W.after; h += `<div class="it"><canvas data-city="${i}" width="320" height="180" style="width:100%;height:auto;border-radius:10px"></canvas><b>${esc(C.n)}</b><small>${lock ? '🔒 Libera no nível ' + C.lvl : 'Passagem R$ ' + C.cost + (W.trips[C.id] ? ' · visitada ' + W.trips[C.id] + 'x' : '')}</small>${lock ? '' : `<button data-go="${i}">Passear</button>`}</div>`; });
+  h += '</div><div class="row" style="margin-top:10px"><button id="tvPass">🛂 Ver passaporte</button></div>';
   const b = openModal('Estação de viagens', h);
   b.querySelectorAll('canvas[data-city]').forEach(c => drawCity(c.getContext('2d'), CITIES[+c.dataset.city], 320, 180, gtime));
+  b.querySelectorAll('canvas[data-dest]').forEach(c => { try { drawDestCard(c.getContext('2d'), DEST[+c.dataset.dest], 320, 180, gtime); } catch (e) { } });
   b.querySelectorAll('[data-go]').forEach(x => x.onclick = () => { const C = CITIES[+x.dataset.go]; if (!spend(C.cost)) return; sfx('coin'); patch({ trips: { [C.id]: (W.trips[C.id] || 0) + 1 } }); addXp(25); ev('trip', { it: C.id }); visitCity(C); });
+  b.querySelectorAll('[data-gd]').forEach(x => x.onclick = () => { const D = DEST[+x.dataset.gd]; if (!spend(D.cost)) return; sfx('coin'); travelAbroad(D); });
+  $('tvPass').onclick = () => openPassport();
 }
 function visitCity(C) {
   const b = openModal(C.n, `<div class="travel"><canvas id="cityCv"></canvas></div><p>${pick(['Que lugar incrível!', 'O sonho levou vocês até aqui num piscar de olhos.', 'Até o ar aqui tem outro cheiro.'])} O que vamos fazer?</p><div class="grid">${C.acts.map((a, i) => `<div class="it"><b>${esc(a[0])}</b><small>R$ ${a[1]} · +${a[2]} XP ${a[3] ? '<span class="tag c">a dois</span>' : ''}</small><button data-a="${i}">${W.flags['trip_' + C.id + '_' + i + '_' + gameClock().dayN] ? 'Já fizeram hoje' : 'Fazer'}</button></div>`).join('')}</div><div class="row" style="margin-top:10px"><button class="pri" id="souv">Comprar lembrança: ${esc(C.souv)} (R$ 60)</button><button id="back">Voltar pro sítio</button></div>`);
@@ -124,7 +130,7 @@ function visitCity(C) {
 // ---------- menu ----------
 function openMenu() {
   const b = openModal('Menu', `<p style="margin-top:0">Você está jogando como <b>${esc(CH[ME].name)}</b>.</p>
-  <div class="row"><button id="mSwap">Trocar de personagem</button><button id="mWed">Rever o casamento</button>${W.after ? '<button id="mEnd">Rever o despertar</button>' : ''}<button id="mCred">Créditos</button></div><div class="row" style="margin-top:6px"><button id="mJour">📖 Diário do Sonho</button><button id="mFr">♥ Amizades</button><button id="mAch">🏆 Conquistas</button><button id="mStreak">🎁 Presente diário</button><button id="mTut">Tutorial</button><button id="mHowOn">Como jogar juntos</button></div>
+  <div class="row"><button id="mSwap">Trocar de personagem</button><button id="mWed">Rever o casamento</button>${W.after ? '<button id="mEnd">Rever o despertar</button>' : ''}<button id="mCred">Créditos</button></div><div class="row" style="margin-top:6px"><button id="mJour">📖 Diário do Sonho</button><button id="mFr">♥ Amizades</button><button id="mAch">🏆 Conquistas</button><button id="mStreak">🎁 Presente diário</button><button id="mPass">🛂 Passaporte</button><button id="mCol">📚 Coleção</button><button id="mTut">Tutorial</button><button id="mHowOn">Como jogar juntos</button></div>
   <h3>Como jogar</h3>
   <p>Setas ou WASD andam (Shift corre). Espaço ou E usa. M abre missões, I a mochila. No celular: joystick e botão Usar.</p>
   <p>Pra ir longe: converse com os moradores todo dia e dê presentes (cada um tem 4 histórias de coração). Procure as páginas brilhantes do <b>Diário do Sonho</b> pelo mapa, entregue os pedidos do <b>Quadro de pedidos</b> da praça, pegue o <b>presente diário</b> e resgate as <b>conquistas</b>. À noite, o farol do lago traz peixes raros.</p>
@@ -137,6 +143,6 @@ function openMenu() {
   if ($('mEnd')) $('mEnd').onclick = () => { closeModal(); playCutscene('ending', true); };
   $('mCred').onclick = () => { closeModal(); playCutscene('credits'); };
   $('mTut').onclick = () => { closeModal(); startTutorial(true); };
-  $('mJour').onclick = () => openJournal(); $('mFr').onclick = () => openFriends(); $('mAch').onclick = () => openAchievements(); $('mStreak').onclick = () => openStreak();
+  $('mJour').onclick = () => openJournal(); $('mFr').onclick = () => openFriends(); $('mAch').onclick = () => openAchievements(); $('mStreak').onclick = () => openStreak(); $('mPass').onclick = () => openPassport(); $('mCol').onclick = () => openAlbum();
   $('mHowOn').onclick = () => openModal('Como jogar juntos', `<p><b>1.</b> Quem tem o jogo clica em <b>Compartilhar</b> (canto da página) e convida o outro com permissão de <b>Editor</b>.</p><p><b>2.</b> Cada um abre o link no seu aparelho e escolhe o seu personagem.</p><p><b>3.</b> O ponto verde no canto mostra quando o outro está online. Aperte <b>T</b> (ou "Conversar") pra mandar mensagem, <b>1 a 8</b> pra emotes, e use <b>Chamar</b> / <b>Ir até</b> pra se encontrarem.</p><p>Plantas, dinheiro, missões, presentes e bilhetes ficam salvos pros dois, mesmo quando um está offline.</p>`);
 }

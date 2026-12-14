@@ -73,7 +73,7 @@ const SHOP_SPR = { mercado: 'shop_b0', boutique: 'shop_c1', salao: 'shop_b1', de
 function drawShop(g, x0, y0, w, h, wall, roof, name, t, awning, id) {
   const n = SHOP_SPR[id] && OBJ_IDX[SHOP_SPR[id]] ? SHOP_SPR[id] : 'shop_b0';
   const cx = x0 + w / 2, base = y0 + h;
-  softShadow(g, cx, base - 4, sprW(n) / 2 + 4, 10, .2);
+  softShadow(g, cx, base - 3, sprW(n) / 2 - 4, 6, .14);
   spr(g, n, cx, base, .5, 1);
   plaque(g, cx, base - sprH(n) * .52, name, 9);
   if (gameClock().m === 11) xmasLights(g, cx - sprW(n) / 2 + 6, cx + sprW(n) / 2 - 6, base - sprH(n) * .62, t, 3);
@@ -207,7 +207,7 @@ function buildFarm() {
   // caminhos
   m.rect(4, 10, 44, 11, T.PATH); m.rect(21, 9, 23, 33, T.PATH); m.rect(8, 12, 10, 13, T.PATH);
   // lago
-  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const d = ((x - 34) / 7.2) ** 2 + ((y - 23.5) / 4.8) ** 2; if (d < 1) m.set(x, y, T.WATER); else if (d < 1.32 && m.get(x, y) === T.GRASS) m.set(x, y, T.SAND); }
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const d = ((x - 34) / 7.2) ** 2 + ((y - 23.5) / 4.8) ** 2; if (d < 1) m.set(x, y, T.WATER); else if (d < 1.22 && x <= 28 && m.get(x, y) === T.GRASS) m.set(x, y, T.SAND); }
   for (let x = 26; x <= 30; x++) m.set(x, 23, T.DOCK); m.rect(24, 22, 25, 24, T.SAND);
   // horta
   m.rect(5, 14, 13, 19, T.SOIL);
@@ -218,7 +218,7 @@ function buildFarm() {
   for (const [x, y] of trees) if (hash(x, y) < .62 || y === 0 || x === 0) { const k = hash(y, x) < .35 ? 1 : 0; addObj(m, { x: tc(x) + (hash(x, y, 2) - .5) * 10, y: tc(y) + 10, box: [18, 10], draw: (g, t) => drawTree(g, tc(x), tc(y) + 10, t, k, x + y), tree: 1 }); }
   m.block(0, 0, m.w - 1, 0); m.block(0, 0, 0, m.h - 1); m.block(m.w - 1, 0, m.w - 1, 8); m.block(m.w - 1, 13, m.w - 1, m.h - 1); m.block(0, m.h - 1, 19, m.h - 1); m.block(25, m.h - 1, m.w - 1, m.h - 1);
   // ipês e árvores espalhadas
-  for (const [x, y, k] of [[14, 4, 2], [29, 13, 3], [3, 25, 0], [8, 28, 0], [15, 30, 1], [40, 30, 0], [43, 18, 1], [12, 8, 0], [42, 4, 0], [18, 24, 3], [5, 6, 2]]) addObj(m, { x: tc(x), y: tc(y) + 10, box: [18, 10], draw: (g, t) => drawTree(g, tc(x), tc(y) + 10, t, k, x * 7 + y) });
+  for (const [x, y, k] of [[14, 4, 2], [29, 13, 3], [18, 24, 3], [5, 6, 2]]) addObj(m, { x: tc(x), y: tc(y) + 10, box: [18, 10], draw: (g, t) => drawTree(g, tc(x), tc(y) + 10, t, k, x * 7 + y) });
   for (const [x, y, c, f] of [[16, 8, '#4caf50', '#ff6b6b'], [28, 8, '#4caf50', '#ffcc33'], [19, 26, '#5cb85c'], [3, 20, '#4caf50', '#ff9ecf'], [41, 13, '#5cb85c', '#fff']]) addObj(m, { x: tc(x), y: tc(y) + 8, box: [16, 8], draw: (g, t) => drawBush(g, tc(x), tc(y) + 8, t, c, f) });
   // casa
   addObj(m, { x: 22 * TS + 16 - FARMHOUSE_DOOR + 104, y: 9 * TS + 12, box: [200, 130], boxY: -18, draw: (g, t) => drawFarmHouse(g, 17 * TS, 2 * TS, t), smoke: [22 * TS + 16 - FARMHOUSE_DOOR + 186, 9 * TS + 12 - 196] });
@@ -233,7 +233,7 @@ function buildFarm() {
   // cerca da horta + canteiros
   for (let x = 4; x <= 14; x++) { if (x !== 9) { addObj(m, { x: tc(x), y: 13 * TS + 22, box: [32, 6], draw: g => drawFence(g, tc(x), 13 * TS + 22, 1) }); } addObj(m, { x: tc(x), y: 20 * TS + 10, box: [32, 6], draw: g => drawFence(g, tc(x), 20 * TS + 10, 1) }); }
   for (let y = 14; y <= 19; y++) for (const x of [4, 14]) addObj(m, { x: tc(x), y: tc(y) + 10, box: [6, 30], draw: g => drawFence(g, tc(x), tc(y) + 10, 0) });
-  for (let i = 0; i < 54; i++) { const px = 5 + i % 9, py = 14 + Math.floor(i / 9); addObj(m, { x: tc(px), y: tc(py) + 10, plot: i, label: 'Canteiro', act: () => plotAct(i), draw: (g, t) => drawPlot(g, i, tc(px), tc(py), t), r: 20 }); }
+  for (let i = 0; i < 54; i++) { const px = 5 + i % 9, py = 14 + Math.floor(i / 9); addObj(m, { x: tc(px), y: tc(py) + 10, plot: i, floor: 1, label: 'Canteiro', act: () => plotAct(i), draw: (g, t) => drawPlot(g, i, tc(px), tc(py), t), r: 20 }); addObj(m, { x: tc(px), y: tc(py) + 11, noBox: 1, cond: () => { const p = W.plots['p' + i]; return !!(p && p.c); }, draw: (g, t) => drawPlotCrop(g, i, tc(px), tc(py), t) }); }
   // galinheiro e curral
   for (let x = 30; x <= 41; x++) { addObj(m, { x: tc(x), y: 2 * TS + 24, box: [32, 6], draw: g => drawFence(g, tc(x), 2 * TS + 24, 1) }); if (x !== 35 && x !== 36) addObj(m, { x: tc(x), y: 9 * TS + 24, box: [32, 6], draw: g => drawFence(g, tc(x), 9 * TS + 24, 1) }); }
   for (let y = 3; y <= 9; y++) for (const x of [30, 41]) addObj(m, { x: tc(x), y: tc(y) + 10, box: [6, 30], draw: g => drawFence(g, tc(x), tc(y) + 10, 0) });
@@ -295,6 +295,7 @@ function buildTown() {
     addObj(m, { x: x0 + w / 2, y: y0 + h - 2, box: [w - 8, h * .5], boxY: -h * .25 + 2, draw: (g, t) => drawShop(g, x0, y0, w, h, s.wall, s.roof, s.n, t, s.aw, s.id) });
     addObj(m, { x: x0 + w / 2, y: y0 + h + 10, label: s.n, act: () => openShop(s.id), r: 26, noDraw: 1 });
     m.lights.push([x0 + w / 2, y0 + h - 30]);
+    { const sn = SHOP_SPR[s.id] && OBJ_IDX[SHOP_SPR[s.id]] ? SHOP_SPR[s.id] : 'shop_b0'; let k = 0; for (const sd of [-1, 1]) { const fx = x0 + w / 2 + sd * (sprW(sn) / 2 + 6), fy = y0 + h - 4, fc = ['#ff6b6b', '#ffcc33', '#ff9ecf', '#fff', '#8b5cf6'][(s.x + k++) % 5]; addObj(m, { x: fx, y: fy, box: [16, 8], draw: (g, t) => drawBush(g, fx, fy, t, '#4caf50', fc) }); } }
   }
   // fonte
   addObj(m, { x: tc(25), y: tc(19) + 16, box: [84, 30], boxY: -10, label: 'Fonte da praça', act: () => fountainAct(), r: 54, draw: (g, t) => drawPlazaFountain(g, tc(25), tc(19) + 24, t) });
@@ -306,7 +307,7 @@ function buildTown() {
   for (const [x, y] of [[20, 15], [30, 15], [20, 23], [30, 23], [5, 13], [45, 13], [15, 24], [35, 24], [24, 6], [27, 30]]) { addObj(m, { x: tc(x), y: tc(y) + 8, box: [6, 4], draw: (g, t) => drawLamp(g, tc(x), tc(y) + 8, t) }); m.lights.push([tc(x), tc(y) - 34]); }
   for (const [x, y] of [[19, 19], [31, 19]]) addObj(m, { x: tc(x), y: tc(y), box: [36, 8], draw: g => drawBench(g, tc(x), tc(y)) });
   for (const [x, y, c, f] of [[22, 15, '#4caf50', '#ff6b6b'], [28, 15, '#4caf50', '#ffcc33'], [22, 23, '#4caf50', '#ff9ecf'], [28, 23, '#4caf50', '#8b5cf6'], [14, 12, '#4caf50'], [36, 12, '#4caf50', '#fff'], [44, 8, '#5cb85c'], [2, 10, '#4caf50', '#ffcc33']]) addObj(m, { x: tc(x), y: tc(y) + 6, box: [16, 8], draw: (g, t) => drawBush(g, tc(x), tc(y) + 6, t, c, f) });
-  for (const [x, y, k] of [[46, 7, 2], [36, 19, 3], [16, 19, 0], [2, 33, 0], [47, 33, 1], [21, 32, 2], [29, 32, 0]]) addObj(m, { x: tc(x), y: tc(y) + 10, box: [18, 10], draw: (g, t) => drawTree(g, tc(x), tc(y) + 10, t, k, x * 3 + y) });
+  for (const [x, y, k] of [[46, 7, 2], [36, 19, 3], [16, 19, 0], [2, 33, 0], [47, 33, 1], [21, 32, 2], [29, 32, 0], [20, 4, 0], [29, 4, 3], [12, 3, 2], [39, 22, 0], [38, 4, 0]]) addObj(m, { x: tc(x), y: tc(y) + 10, box: [18, 10], draw: (g, t) => drawTree(g, tc(x), tc(y) + 10, t, k, x * 3 + y) });
   m.exits.push({ x: 23, y: 0, w: 5, to: 'farm', tx: 22, ty: 31, dir: 3 });
   m.spawn = { x: tc(25), y: tc(2) };
   return m;
@@ -361,6 +362,26 @@ function buildHouse() {
   F({ x: tc(22) + 16, y: tc(9) + 6, box: [94, 14], draw: g => drawCounter(g, tc(22) + 16, tc(9) + 6) });
   F({ x: tc(21) + 16, y: tc(14) + 10, box: [90, 30], boxY: -6, label: 'Mesa de jantar', act: () => tableAct(), r: 44, draw: g => drawTable(g, tc(21) + 16, tc(14) + 10) });
   F({ x: tc(26), y: tc(16) + 6, box: [14, 8], cond: () => W.deco.plantas, draw: (g, t) => drawPotPlant(g, tc(26), tc(16) + 6, t) });
+  // ---- decoração extra (casa mais aconchegante) ----
+  const SP = (n, x, y, sc = .7, o = {}) => F(Object.assign({ x, y, box: o.box || [sprW(n) * sc * .8, 10], draw: g => spr(g, n, x, y + 2, .5, 1, sc) }, o));
+  const RUG = (n, x, y, sc) => F({ x, y, floor: 1, noBox: 1, draw: g => spr(g, n, x, y, .5, .5, sc) });
+  RUG('rug2', tc(5), tc(5) + 22, .62); RUG('rug', tc(21) + 16, tc(4), .7); RUG('rug', tc(8), tc(10) + 24, .62); RUG('rug2', tc(21) + 16, tc(14) + 2, .78); RUG('rug', tc(13), tc(5) + 10, .32);
+  SP('dresser', tc(4), tc(7) + 8, .7, { label: 'Penteadeira (maquiagem)', act: () => hobby('make', ME === 'ana' ? 'Ana Julia fez uma make caprichada. Arrasou!' : 'Pietro tentou passar rímel. Melhor não.', 4), r: 28 });
+  SP('lampFloor', tc(1) + 4, tc(4) + 8, .75, { box: [12, 8] });
+  SP('plantPot', tc(11), tc(4) + 4, .5, { box: [12, 8] });
+  SP('bookcase', tc(26) - 2, tc(4) + 10, .62, { box: [20, 10] });
+  SP('lampFloor', tc(17), tc(2) + 4, .75, { box: [12, 8] });
+  SP('stool', tc(20) + 4, tc(5) + 2, .7, { box: [12, 6] });
+  SP('tableLow', tc(8), tc(11) + 4, .9, { box: [36, 8] });
+  F({ x: tc(8), y: tc(11) - 2, noBox: 1, draw: g => spr(g, 'vaseFl', tc(8) - 6, tc(11) + 1, .5, 1, .6) });
+  SP('endtable', tc(4) + 6, tc(12) + 12, .8, { box: [14, 8] });
+  F({ x: tc(4) + 6, y: tc(12) + 13, noBox: 1, draw: g => spr(g, 'lampTable', tc(4) + 6, tc(12) - 4, .5, 1, .6) });
+  SP('plantPot', tc(1) + 6, tc(13) + 4, .55, { box: [12, 8] });
+  F({ x: tc(10) + 10, y: tc(16) + 10, box: [30, 10], label: 'Caminha do Paçoca', act: () => { hobby('caminha', 'Vocês arrumam a caminha do Paçoca. Ele já deita e dá três voltinhas.', 3); }, r: 28, draw: (g, t) => { const x = tc(10) + 10, y = tc(16) + 8; softShadow(g, x, y + 2, 18, 5, .2); g.fillStyle = '#b5523b'; g.beginPath(); g.ellipse(x, y, 17, 8, 0, 0, 7); g.fill(); g.fillStyle = '#f2d7b6'; g.beginPath(); g.ellipse(x, y - 1, 12, 5, 0, 0, 7); g.fill(); g.fillStyle = '#7a3b2a'; g.fillRect(x - 9, y + 4, 4, 2); g.font = '700 6px Fredoka'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText('PAÇOCA', x, y + 7); } });
+  SP('plantPot', tc(15) + 4, tc(16) + 8, .55, { box: [12, 8] });
+  SP('barrel', tc(25) + 6, tc(16) + 8, .6, { box: [14, 8] });
+  SP('plantPot', tc(26), tc(11) + 4, .55, { box: [12, 8] });
+  F({ x: tc(22) + 16, y: 9 * TS - 6, noBox: 1, draw: g => spr(g, 'shelf', tc(22) + 16, 9 * TS + 2, .5, 1, .6) });
   m.exits.push({ x: 6, y: 18, to: 'farm', tx: 22, ty: 10, dir: 0 });
   m.lights.push([tc(5), tc(4)], [tc(13), tc(4)], [tc(21), tc(4)], [tc(7), tc(13)], [tc(20), tc(13)]);
   m.spawn = { x: tc(6), y: tc(17) };
@@ -391,7 +412,7 @@ function drawPlot(g, i, x, y, t) {
   const wet = p && p.c && p.w, ox = wet ? 160 : 0, oy = winterArt() && !wet ? 128 : 0;
   g.imageSmoothingEnabled = false;
   g.drawImage(ART.im.tilled_soil, sx + ox, sy + oy, 32, 32, Math.round(x - 16), Math.round(y - 16), 32, 32);
-  if (p && p.c) { const C = CROPS[p.c]; const prog = Math.min(1, (now() - p.t) / (C.t * 1000)); drawCrop(g, x, y + 8, p.c, prog, t); }
 }
+function drawPlotCrop(g, i, x, y, t) { const p = W.plots['p' + i]; if (!p || !p.c || i >= plotsUnlocked()) return; const C = CROPS[p.c]; const prog = Math.min(1, (now() - p.t) / (C.t * cropSpeed() * 1000)); drawCrop(g, x, y + 8, p.c, prog, t); }
 function plotsUnlocked() { if (!W) return 12; if (W.after) return 54; return Math.min(54, 12 + (level() - 1) * 4); }
 function plotLevel(i) { return Math.ceil((i - 12 + 1) / 4) + 1; }

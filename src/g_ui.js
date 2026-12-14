@@ -67,6 +67,7 @@ function missionVisible(m) {
   if (m.lvl && level() < m.lvl) return false;
   if (m.pre && !W.done[m.pre]) return false;
   if (m.pres && !m.pres.every(p => W.done[p])) return false;
+  if (m.cond && !m.cond()) return false;
   if (m.month !== undefined && gameClock().m !== m.month) return false;
   return true;
 }

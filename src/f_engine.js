@@ -10,7 +10,7 @@ function resize() {
   DPR = Math.min(2, window.devicePixelRatio || 1); VW = innerWidth; VH = innerHeight;
   cv.width = VW * DPR; cv.height = VH * DPR;
   ZOOM = clamp(Math.min(VW / (21 * TS), VH / (13 * TS)), 1, 2.2);
-  ZOOM = Math.max(1, Math.floor(ZOOM * DPR * 2) / 2) / DPR; // escala inteira/meia para pixel art nítida
+  ZOOM = Math.max(1, Math.round(ZOOM * DPR)) / DPR; // escala inteira na tela: pixel art sem distorção
 }
 addEventListener('resize', resize);
 
@@ -42,6 +42,7 @@ function buildStatic(m) {
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
       const t = m.get(x, y), px = x * TS, py = y * TS;
       if (t === T.STONE) { g.drawImage(ART.im.herring, 0, 32, 32, 32, px, py, 32, 32); }
+      else if (t === T.SAND && m.abroad) { g.fillStyle = 'rgba(246,224,168,.75)'; g.fillRect(px, py, TS, TS); g.fillStyle = 'rgba(200,170,110,.35)'; for (let i = 0; i < 4; i++) g.fillRect(px + hash(x, y, i) * 30, py + hash(y, x, i) * 30, 2, 1); }
       else if (t === T.COURT) { g.fillStyle = (x + y) % 2 ? '#3f8f52' : '#46985a'; g.fillRect(px, py, TS, TS); }
       else if (t === T.DOCK) { g.drawImage(ART.im.wood_floor, 32, (x % 3) * 32, 32, 32, px, py, 32, 32); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(px, py + 30, 32, 2); g.fillStyle = '#4a2f1d'; g.fillRect(px + 2, py + 28, 4, 4); g.fillRect(px + 26, py + 28, 4, 4); }
     }
@@ -76,6 +77,7 @@ function movePlayer(dt) {
   let dx = 0, dy = 0;
   if (keys.ArrowLeft || keys.a) dx -= 1; if (keys.ArrowRight || keys.d) dx += 1; if (keys.ArrowUp || keys.w) dy -= 1; if (keys.ArrowDown || keys.s) dy += 1;
   if (joy.on) { dx = joy.x; dy = joy.y; }
+  if (dx || dy) { player.path = null; player.goal = null; } else if (player.path) { const f = followPath(dt); if (f) { dx = f[0]; dy = f[1]; } }
   const l = Math.hypot(dx, dy); player.moving = l > .15;
   if (player.moving) {
     dx /= Math.max(1, l); dy /= Math.max(1, l);
@@ -92,7 +94,7 @@ function movePlayer(dt) {
 }
 function goMap(id, tx, ty, dir) {
   fade(() => {
-    curMap = MAPS[id]; player.x = tc(tx); player.y = tc(ty) + 6; player.dir = dir ?? 0;
+    curMap = MAPS[id]; player.path = null; player.goal = null; player.x = tc(tx); player.y = tc(ty) + 6; player.dir = dir ?? 0;
     snapCam(); sendPresence(true);
     toast(curMap.name, 1400);
     placeDogs(); placeNPCs();
@@ -270,7 +272,7 @@ function drawWorld(t) {
   drawFrames(g);
   // ordena por y
   const list = [];
-  for (const o of curMap.objs) { if (o.noDraw || (o.cond && !o.cond())) continue; const d = o.dyn ? o.dyn() : o; if (d.x < vx0 - 200 || d.x > vx1 + 200 || d.y < vy0 - 50 || d.y > vy1 + 150) continue; list.push({ y: o.floor ? -1e9 : d.y, f: () => o.draw(g, t) }); }
+  for (const o of curMap.objs) { if (o.noDraw || (o.cond && !o.cond())) continue; const d = o.dyn ? o.dyn() : o; if (!o.always && (d.x < vx0 - 200 || d.x > vx1 + 200 || d.y < vy0 - 50 || d.y > vy1 + 150)) continue; list.push({ y: o.floor ? -1e9 : d.y, f: () => o.draw(g, t) }); }
   if (curMap.id === 'farm') { for (const c of curMap.chickens) list.push({ y: c.y, f: () => drawChicken(g, c.x, c.y, t, c.f) }); }
   for (const d of dogs) list.push({ y: d.y, f: () => { drawDog(g, d.x, d.y, d.breed, d.dir, t, d.moving, false); } });
   for (const n of npcs) list.push({ y: n.y, f: () => { drawChar(g, n.x, n.y, Object.assign({}, DEFLOOK.pietro, NPCS[n.id].look), n.dir, t + n.x, n.moving, NPCS[n.id].s); nameTag(g, n.x, n.y - 58 * NPCS[n.id].s, NPCS[n.id].n, '#fff'); } });
@@ -281,7 +283,7 @@ function drawWorld(t) {
   for (const f of floaters) { g.globalAlpha = Math.min(1, f.life); g.font = '700 12px Fredoka'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(f.s, f.x, f.y); g.fillStyle = f.c; g.fillText(f.s, f.x, f.y); g.globalAlpha = 1; }
   // seta de interação
   if (focusObj) { const d = focusObj.dyn ? focusObj.dyn() : focusObj; const fy = (focusObj.promptY ? focusObj.promptY : d.y - 44) + Math.sin(t * 5) * 3; g.fillStyle = '#ffcc33'; g.beginPath(); g.moveTo(d.x - 6, fy - 8); g.lineTo(d.x + 6, fy - 8); g.lineTo(d.x, fy); g.fill(); }
-  drawBubbles(g, t);
+  drawTapMark(g, 1 / 60); drawBubbles(g, t);
   for (const p of particles) if (p.k === 'snow' || p.k === 'rain') drawParticle(g, p);
   g.setTransform(1, 0, 0, 1, 0, 0);
   drawLighting(g);
@@ -331,7 +333,7 @@ function frame(now_) {
 }
 
 // ---------- entrada ----------
-const isTouch = matchMedia('(pointer:coarse)').matches;
+let isTouch = matchMedia('(pointer:coarse)').matches;
 addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = true; if (e.key === 'Shift') keys.Shift = true;
@@ -345,7 +347,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = false; if (e.key === 'Shift') keys.Shift = false; });
 addEventListener('blur', () => { keys = {}; });
 function setupTouch() {
-  if (!isTouch) return; $('joy').style.display = 'block'; $('act').style.display = 'block';
+  if (isTouch) { $('joy').style.display = 'block'; $('act').style.display = 'block'; }
   const J = $('joy'), K = J.querySelector('i'); let id = null;
   const upd = (e) => { const r = J.getBoundingClientRect(); const t = [...e.changedTouches].find(x => x.identifier === id) || e.changedTouches[0]; let dx = (t.clientX - r.left - r.width / 2) / (r.width / 2), dy = (t.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joy.x = dx; joy.y = dy; joy.on = true; K.style.transform = `translate(${dx * 40}px,${dy * 40}px)`; };
   J.addEventListener('touchstart', e => { e.preventDefault(); id = e.changedTouches[0].identifier; upd(e); }, { passive: false });
@@ -354,4 +356,3 @@ function setupTouch() {
   J.addEventListener('touchend', end, { passive: false }); J.addEventListener('touchcancel', end, { passive: false });
   $('act').addEventListener('touchstart', e => { e.preventDefault(); if (miniOn) miniPress(); else if (csOn) csNext(); else doAction(); }, { passive: false });
 }
-cv.addEventListener('pointerdown', e => { if (isTouch || paused || !player) return; doAction(); });
