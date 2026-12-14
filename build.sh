@@ -3,4 +3,4 @@ cd "$(dirname "$0")"
 { cat src/head.html; echo '<script>'; echo '{';
   printf 'const OBJ_IDX = '; cat assets/obj.json; echo ';';
   printf 'const CHAR_IDX = '; cat assets/chars.json; echo ';';
-  for f in src/a_data.js src/b_missions.js src/c_state.js src/c2_gfx.js src/d_draw.js src/e_maps.js src/f_engine.js src/g_ui.js src/h_systems.js src/i_mini.js src/j_custom.js src/k_cutscene.js src/n_online.js src/m_main.js; do cat "$f"; echo; done; echo '}'; echo '</script>'; echo '</body></html>'; } > index.html
+  for f in src/a_data.js src/b_missions.js src/c_state.js src/c2_gfx.js src/d_draw.js src/e_maps.js src/f_engine.js src/g_ui.js src/h_systems.js src/i_mini.js src/j_custom.js src/k_cutscene.js src/n_online.js src/o_lore.js src/m_main.js; do cat "$f"; echo; done; echo '}'; echo '</script>'; echo '</body></html>'; } > index.html

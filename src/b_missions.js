@@ -76,9 +76,31 @@ const MISSIONS = [
   { id: 'a_novo', ch: 10, after: 1, who: 'any', t: 'O sítio, 5 anos depois', d: 'Conheça o gazebo novo no lago.', on: 'dock', n: 1, lvl: 1, xp: 80, $: 100 },
   { id: 'a_votos', ch: 10, after: 1, who: 'coop', near: 1, t: 'Renovação dos votos', d: 'Vão juntos à igreja renovar os votos.', on: 'church', n: 1, lvl: 1, xp: 300, $: 200, cut: 'vows' },
   { id: 'a_mundo', ch: 10, after: 1, who: 'any', t: 'Volta ao mundo', d: 'Viaje para 4 cidades diferentes.', on: 'trip', uniq: 1, n: 4, lvl: 1, xp: 300, $: 300 },
-  { id: 'a_pintora', ch: 10, after: 1, who: 'any', t: 'Exposição do casal', d: 'Pinte mais 3 quadros e exponha na Galeria.', on: 'expo', n: 3, lvl: 1, xp: 200, $: 150 }
+  { id: 'a_pintora', ch: 10, after: 1, who: 'any', t: 'Exposição do casal', d: 'Pinte mais 3 quadros e exponha na Galeria.', on: 'expo', n: 3, lvl: 1, xp: 200, $: 150 },
+  // Capítulo 11 — A Vila Aurora (lore da vila)
+  { id: 'v_1', ch: 11, who: 'any', t: 'As rosas da Dona Neide', d: 'A Neide da floricultura sempre fala de um tal de Bento. Vá conversar com ela na vila.', on: 'talk', it: 'neide', n: 1, lvl: 3, xp: 50, $: 30,
+    end: [['neide', 'Você achou um papel brilhando por aí? Não? Então ainda vai achar.'], ['neide', 'Meu Bento dizia que essa vila foi sonhada. Que cada pedaço dela caiu de um caderno: o Diário do Sonho.'], ['neide', 'As páginas se espalharam pelo sítio, pela vila e até pela casa de vocês. Junta elas, meu bem. Elas contam de onde a gente veio.'], ['narr', 'Novo: páginas brilhantes do Diário do Sonho aparecem pelo mapa. Veja em Menu → Diário do Sonho.']] },
+  { id: 'v_2', ch: 11, who: 'any', t: 'Páginas perdidas', d: 'Encontrem 3 páginas do Diário do Sonho (papéis brilhando pelo mapa).', chk: () => pagesN() >= 3, lvl: 3, xp: 70, $: 60, pre: 'v_1' },
+  { id: 'v_3', ch: 11, who: 'any', t: 'Mãos que ajudam', d: 'Entreguem 3 pedidos no Quadro de pedidos da praça.', on: 'request', n: 3, lvl: 3, xp: 80, $: 80, pre: 'v_1' },
+  { id: 'v_4', ch: 11, who: 'any', t: 'Rostos amigos', d: 'Cheguem a 2 corações com 2 moradores (conversem todo dia e deem presentes).', chk: () => FRIENDS.filter(f => hearts(f) >= 2).length >= 2, lvl: 3, xp: 80, $: 60, pre: 'v_1' },
+  { id: 'v_5', ch: 11, who: 'coop', near: 1, t: 'A história da vila', d: 'Vão juntos conversar com o padre: ele sabe como a Vila Aurora começou.', on: 'talk', it: 'padre', n: 1, lvl: 3, xp: 200, $: 120, pres: ['v_2', 'v_3', 'v_4'],
+    end: [['padre', 'Sentem aqui. Essa história eu só conto pra quem já ajudou a vila.'], ['padre', 'Muito tempo atrás, um casal dormia longe um do outro, em ligação. Cada um sonhava com o mesmo lugar: um sítio, uma igreja, uma praça.'], ['padre', 'Eles se chamavam de Sonhadores. Quando acordaram, o lugar ficou. Esperando o próximo casal que sonhasse junto.'], ['ana', 'O próximo casal... somos nós?'], ['padre', 'Olhem pro lago hoje à noite. O farol velho, que ninguém acende há anos... acho que ele acabou de acordar.'], ['narr', 'Novo: o Farol do lago acende à noite. Peixes novos aparecem perto dele.']] },
+  // Capítulo 12 — O Farol do lago
+  { id: 'fa_1', ch: 12, who: 'any', t: 'Luz no lago', d: 'À noite, vá até o píer ver o farol aceso.', on: 'farol', n: 1, lvl: 6, xp: 60, $: 40, pre: 'v_5',
+    end: [['narr', 'O facho do farol passou devagar pela água. Por um segundo, o reflexo mostrou um quarto com a luz do celular acesa.'], [null, 'Você viu isso?!']] },
+  { id: 'fa_2', ch: 12, who: 'pietro', t: 'A carpa dourada', d: 'Pesque uma Carpa dourada. Ela só aparece à noite, com o farol aceso.', on: 'fish', it: 'carpa', n: 1, lvl: 6, xp: 120, $: 80, pre: 'fa_1',
+    end: [['pietro', 'Piquituxa, olha o tamanho! E ela brilha!'], ['narr', 'A Hana dizia: quando a carpa dourada aparece, alguém muito longe está pensando em você.']] },
+  { id: 'fa_3', ch: 12, who: 'ana', t: 'O farol na tela', d: 'Pinte um quadro no cavalete (de preferência o farol, mas vale qualquer um).', on: 'paint', n: 1, lvl: 6, xp: 100, $: 60, pre: 'fa_1' },
+  { id: 'fa_4', ch: 12, who: 'any', t: 'Meio diário', d: 'Encontrem 10 páginas do Diário do Sonho.', chk: () => pagesN() >= 10, lvl: 6, xp: 150, $: 120, pre: 'fa_1' },
+  { id: 'fa_5', ch: 12, who: 'coop', near: 1, t: 'O guardião', d: 'À noite, fiquem juntos no píer olhando o farol.', on: 'farol', n: 1, lvl: 6, xp: 300, $: 200, pres: ['fa_2', 'fa_3', 'fa_4'],
+    end: [['gato', 'Boa noite, Sonhadores. Sim, eu chamo vocês assim agora.'], ['gato', 'Eu sou o guardião desse sonho. Fui o gato de um casal antigo. Quando eles acordaram, eu fiquei, cuidando do farol.'], ['gato', 'O farol acende quando alguém do sonho se lembra do outro. Ele está aceso todas as noites desde que vocês chegaram.'], ['pietro', 'E o que acontece se a gente completar o Diário?'], ['gato', 'Aí o céu inteiro acende. Mas isso só depois que vocês acordarem. Um sonho completo precisa de gente acordada pra guardar.']] },
+  // Capítulo 13 — Os Sonhadores (depois do despertar)
+  { id: 'so_1', ch: 13, after: 1, who: 'any', t: 'Família escolhida', d: 'Cheguem a 6 corações com 3 moradores.', chk: () => FRIENDS.filter(f => hearts(f) >= 6).length >= 3, lvl: 1, xp: 250, $: 250 },
+  { id: 'so_2', ch: 13, after: 1, who: 'any', t: 'Quase todo o Diário', d: 'Encontrem 20 páginas do Diário do Sonho.', chk: () => pagesN() >= 20, lvl: 1, xp: 300, $: 300 },
+  { id: 'so_3', ch: 13, after: 1, who: 'any', t: 'Coração da vila', d: 'Entreguem 25 pedidos no Quadro de pedidos (no total).', chk: () => ((W.st && W.st.req) || 0) >= 25, lvl: 1, xp: 300, $: 300 },
+  { id: 'so_4', ch: 13, after: 1, who: 'coop', near: 1, t: 'A aurora', d: 'À noite, os dois juntos no píer. A vila inteira vai estar lá.', on: 'farol', n: 1, lvl: 1, xp: 800, $: 1000, pres: ['so_1', 'so_2', 'so_3'], cut: 'aurora', fx: () => { patch({ flags: { aurora: 1 } }); givePage(24, true); } }
 ];
-const CHAPTERS = { 1: 'Recém-casados', 2: 'Vida na vila', 3: 'Pi?!', 4: 'O Natal da Piquituxa', 5: 'Aniversário da Piquituxa', 6: 'Aniversário do Neco', 7: 'A tempestade', 8: 'Coisas estranhas', 9: 'O despertar', 10: 'Isso é o agora', 0: 'Missões do dia' };
+const CHAPTERS = { 1: 'Recém-casados', 2: 'Vida na vila', 3: 'Pi?!', 4: 'O Natal da Piquituxa', 5: 'Aniversário da Piquituxa', 6: 'Aniversário do Neco', 7: 'A tempestade', 8: 'Coisas estranhas', 9: 'O despertar', 10: 'Isso é o agora', 11: 'A Vila Aurora', 12: 'O Farol do lago', 13: 'Os Sonhadores', 0: 'Missões do dia' };
 
 // missões do dia (infinitas): sorteadas pelo número do dia
 const DAILY = {

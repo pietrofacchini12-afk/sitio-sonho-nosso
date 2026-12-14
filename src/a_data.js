@@ -34,6 +34,11 @@ const IT = {
   peixe: { n: 'Tilápia', ic: 'fish', c: '#7fb3d9', p: 25 },
   dourado: { n: 'Dourado', ic: 'fish', c: '#f2b02c', p: 90 },
   peixelua: { n: 'Peixe-Lua', ic: 'fish', c: '#c9e9ff', p: 500 },
+  lambari: { n: 'Lambari', ic: 'fish', c: '#b9d3e0', p: 14 },
+  pacu: { n: 'Pacu', ic: 'fish', c: '#6b7f8f', p: 45 },
+  traira: { n: 'Traíra', ic: 'fish', c: '#5b6b3a', p: 70 },
+  bagre: { n: 'Bagre', ic: 'fish', c: '#8a7a6a', p: 55 },
+  carpa: { n: 'Carpa dourada', ic: 'fish', c: '#ffb020', p: 260 },
   carne: { n: 'Carne', ic: 'meat', c: '#c0392b', p: 25, b: 35 },
   pao: { n: 'Pão', ic: 'bread', c: '#d79a4a', p: 6, b: 8 },
   alga: { n: 'Alga nori', ic: 'leaf', c: '#1f4d3a', p: 5, b: 7 },
@@ -48,6 +53,13 @@ const IT = {
   churrasco: { n: 'Churrasco', ic: 'meat', c: '#8a3b1d', p: 140, food: 1 },
   torta: { n: 'Torta de morango', ic: 'cake', c: '#ff7aa2', p: 160, food: 1 },
   bolo: { n: 'Bolo de aniversário', ic: 'cake', c: '#ffd1e8', p: 220, food: 1 },
+  moqueca: { n: 'Moqueca', ic: 'plate', c: '#e8752c', p: 190, food: 1 },
+  peixeassado: { n: 'Peixe assado', ic: 'plate', c: '#c98d5f', p: 130, food: 1 },
+  brigadeiro: { n: 'Brigadeiro', ic: 'box', c: '#4a2a1a', p: 60, food: 1, gift: 1 },
+  pamonha: { n: 'Pamonha', ic: 'corn', c: '#e9d27a', p: 85, food: 1 },
+  onigiri: { n: 'Onigiri', ic: 'sushi', c: '#f5f5f0', p: 75, food: 1 },
+  fuba: { n: 'Bolo de fubá', ic: 'cake', c: '#f2c94c', p: 95, food: 1 },
+  tortaab: { n: 'Torta de abóbora', ic: 'cake', c: '#f08a24', p: 210, food: 1 },
   pipoca: { n: 'Pipoca', ic: 'box', c: '#fff1a8', p: 35, food: 1 },
   panetone: { n: 'Panetone', ic: 'cake', c: '#e0a95a', p: 180, food: 1 },
   ceia: { n: 'Ceia de Natal', ic: 'plate', c: '#b5651d', p: 400, food: 1 },
@@ -95,7 +107,15 @@ const RECIPES = {
   torta: { need: { morango: 3, ovo: 1, leite: 1 }, t: 180, xp: 16 },
   bolo: { need: { ovo: 2, leite: 1, morango: 2, trigo: 1 }, t: 240, xp: 22 },
   panetone: { need: { trigo: 2, ovo: 1, uva: 1 }, t: 200, xp: 20, month: 11 },
-  ceia: { need: { peru: 1, arroz: 2, abobora: 1 }, t: 300, xp: 35, month: 11 }
+  ceia: { need: { peru: 1, arroz: 2, abobora: 1 }, t: 300, xp: 35, month: 11 },
+  brigadeiro: { need: { chocolate: 1, leite: 1 }, t: 45, xp: 5 },
+  pamonha: { need: { milho: 2, leite: 1 }, t: 90, xp: 8 },
+  peixeassado: { need: { pacu: 1, milho: 1 }, t: 100, xp: 10 },
+  moqueca: { need: { traira: 1, tomate: 2, arroz: 1 }, t: 160, xp: 16 },
+  fuba: { need: { milho: 2, ovo: 1, leite: 1 }, t: 120, xp: 12, unlock: 'fuba' },
+  melt: { need: { pao: 1, queijo: 1 }, t: 50, xp: 7, unlock: 'melt' },
+  onigiri: { need: { arroz: 1, alga: 1 }, t: 60, xp: 8, unlock: 'onigiri' },
+  tortaab: { need: { abobora: 1, ovo: 1, leite: 1 }, t: 200, xp: 18, unlock: 'tortaab' }
 };
 
 // ---------- cidades para viajar ----------
@@ -164,16 +184,19 @@ const SHOES = [{ id: 'tenis', n: 'Tênis', c: 0 }, { id: 'bota', n: 'Bota', c: 8
 const PATS = [{ id: 'lisa', n: 'Lisa' }, { id: 'listras', n: 'Listras' }, { id: 'xadrez', n: 'Xadrez' }, { id: 'bolinhas', n: 'Bolinhas' }, { id: 'estrelas', n: 'Estrelas' }, { id: 'flores', n: 'Florzinhas' }];
 const HATS = [{ id: '', n: 'Nenhum' }, { id: 'bone', n: 'Boné', c: 40 }, { id: 'gorro', n: 'Gorro de Natal', c: 30 }, { id: 'chapeu', n: 'Chapéu de palha', c: 50 }, { id: 'laco', n: 'Laço', c: 30 }, { id: 'tiara', n: 'Tiara', c: 45 }, { id: 'coroa', n: 'Coroa de flores', c: 60 }];
 const GLASSES = [{ id: '', n: 'Sem óculos' }, { id: 'redondo', n: 'Redondo' }, { id: 'quadrado', n: 'Quadrado' }, { id: 'gatinho', n: 'Gatinho' }, { id: 'sol', n: 'De sol' }];
-const HAIRCOL = ['#f3d27a', '#e8c15a', '#c9973f', '#8a5a2b', '#5a3a22', '#2b1d16', '#111111', '#b33a2a', '#ff6fa8', '#8b5cf6', '#3b82f6', '#22c1a1', '#e5e5e5', '#ff9a3c'];
-const CLOTHCOL = ['#ffffff', '#111827', '#e10600', '#ff6b6b', '#ff9ecf', '#ffcc33', '#7bd65a', '#22c1a1', '#3b82f6', '#1e3a8a', '#8b5cf6', '#a16207', '#6b7280', '#0f766e', '#f97316', '#d4a5ff'];
+const HAIRCOL = ['#f3d27a', '#9a7448', '#e8c15a', '#c9973f', '#8a5a2b', '#5a3a22', '#2b1d16', '#111111', '#b33a2a', '#ff6fa8', '#8b5cf6', '#3b82f6', '#22c1a1', '#e5e5e5', '#ff9a3c'];
+const CLOTHCOL = ['#ffffff', '#111827', '#7a1f2b', '#c8a27a', '#e10600', '#ff6b6b', '#ff9ecf', '#ffcc33', '#7bd65a', '#22c1a1', '#3b82f6', '#1e3a8a', '#8b5cf6', '#a16207', '#6b7280', '#0f766e', '#f97316', '#d4a5ff'];
 const SKINS = ['#ffe0c7', '#f6cfa8', '#e9b48a', '#c98d5f', '#a26a42', '#6e4428'];
 const LIPS = ['', '#d6455d', '#b0234a', '#ff7aa2', '#c2185b', '#8d3b3b', '#ff9e7a'];
 
 const DEFLOOK = {
-  pietro: { body: 'm', beard: 'sombra', skin: '#f6cfa8', hair: 'franjao', hairC: '#f3d27a', hairC2: '', len: 0.3, top: 'camiseta', topC: '#3b82f6', pat: 'lisa', patC: '#ffffff', bot: 'calca', botC: '#1e3a8a', shoe: 'tenis', shoeC: '#ffffff', hat: '', hatC: '#e10600', gl: '', glC: '#222222', lips: '', blush: 0, earr: 0 },
-  ana: { body: 'f', skin: '#f6cfa8', hair: 'cacheadolongo', hairC: '#3a2418', hairC2: '', len: 0.6, top: 'cropped', topC: '#ff9ecf', pat: 'lisa', patC: '#ffffff', bot: 'saia', botC: '#8b5cf6', shoe: 'tenis', shoeC: '#ffffff', hat: '', hatC: '#ff5c8a', gl: 'redondo', glC: '#2b1d16', lips: '#d6455d', blush: 1, earr: 1 }
+  pietro: { body: 'm', beard: 'sombra', skin: '#f6d2b4', hair: 'redemoinho', hairC: '#9a7448', hairC2: '', len: 0.3, top: 'camiseta', topC: '#16181d', pat: 'lisa', patC: '#ffffff', bot: 'calca', botC: '#1e3a8a', shoe: 'tenis', shoeC: '#ffffff', hat: '', hatC: '#e10600', gl: '', glC: '#222222', lips: '', blush: 0, earr: 0, lv: 2 },
+  ana: { body: 'f', skin: '#e9b48a', hair: 'cacheadolongo', hairC: '#3a2418', hairC2: '', len: 0.6, top: 'camiseta', topC: '#7a1f2b', pat: 'lisa', patC: '#ffffff', bot: 'calca', botC: '#1e3a8a', shoe: 'tenis', shoeC: '#ffffff', hat: '', hatC: '#ff5c8a', gl: '', glC: '#2b1d16', lips: '#d6455d', blush: 1, earr: 1, lv: 2 }
 };
 const HEIGHT = { pietro: 1.18, ana: 0.9 };
+// visual baseado nas fotos do casal: aplica uma vez sobre visuais salvos antigos
+const LOOK_V = 2, PHOTO_LOOK = { pietro: { skin: '#f6d2b4', hair: 'redemoinho', hairC: '#9a7448', topC: '#16181d' }, ana: { skin: '#e9b48a', hair: 'cacheadolongo', hairC: '#3a2418', hairC2: '', top: 'camiseta', topC: '#7a1f2b', gl: '' } };
+function migrateLook(c, l) { if (!l || l.lv === LOOK_V) return l; return Object.assign(l, PHOTO_LOOK[c], { lv: LOOK_V }); }
 
 // ---------- calendário ----------
 // 1 segundo real = 1 minuto no jogo (24 min reais = 1 dia). Cada mês tem 7 dias.

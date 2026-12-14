@@ -25,7 +25,7 @@ function newWorld() {
     done: {}, prog: {}, flags: {}, deco: {}, stove: {},
     dogs: { d0: { name: 'Paçoca', breed: 'caramelo' } },
     jobs: { pietro: { t: 0 }, ana: { t: 0 } }, hob: { pietro: {}, ana: {} },
-    trips: {}, souv: {}, daily: {}
+    trips: {}, souv: {}, daily: {}, fr: {}, pages: {}, st: {}, req: {}, streak: {}
   };
 }
 
@@ -38,7 +38,7 @@ function spend(n) { if (money() < n) { toast('Dinheiro insuficiente. Faltam R$ '
 function addXp(n) {
   if (!n) return; const before = level();
   patch({ eco: { [ME]: { xp: (W.eco[ME].xp || 0) + n } } }); floatText('+' + n + ' XP', '#9be7ff');
-  const after = level(); if (after > before) { sfx('level'); toast('Nível ' + after + ' do casal! Coisas novas liberadas.'); celebrate(); }
+  const after = level(); if (after > before) { sfx('level'); toast('Nível ' + after + ' do casal! Coisas novas liberadas.'); celebrate(); levelUpInfo(after); }
 }
 function invN(k, who = ME) { return (W.inv[who] && W.inv[who][k]) || 0; }
 function invAdd(k, n = 1) { patch({ inv: { [ME]: { [k]: Math.max(0, invN(k) + n) } } }); }
@@ -92,9 +92,9 @@ async function connect() {
   let resolved = false;
   const fallback = () => {
     if (resolved) return; resolved = true;
-    W = lsGet('world', null) || newWorld();
+    W = lsGet('world', null) || newWorld(); normalizeWorld();
     PAINTINGS = lsGet('paintings', []); GIFTS = lsGet('gifts', []);
-    for (const c of ['pietro', 'ana']) { LOOKS[c] = Object.assign(clone(DEFLOOK[c]), lsGet('look_' + c, {})); OWNED[c] = lsGet('owned_' + c, {}); }
+    for (const c of ['pietro', 'ana']) { LOOKS[c] = Object.assign(clone(DEFLOOK[c]), migrateLook(c, lsGet('look_' + c, {}))); OWNED[c] = lsGet('owned_' + c, {}); }
     $('partner').textContent = 'Modo sozinho (salvo neste navegador)';
     worldReady();
   };
@@ -124,7 +124,7 @@ async function connect() {
     }, err => { console.warn('db', err); if (!resolved) { clearTimeout(timer); fallback(); } });
     for (const c of ['pietro', 'ana']) {
       db.doc('chars/' + c).onSnapshot(s => {
-        if (s.exists) { const d = s.data(); if (c !== ME || !LOOKS._loaded) { LOOKS[c] = Object.assign(clone(DEFLOOK[c]), d.look || {}); OWNED[c] = clone(d.owned || {}); } }
+        if (s.exists) { const d = s.data(); if (c !== ME || !LOOKS._loaded) { LOOKS[c] = Object.assign(clone(DEFLOOK[c]), migrateLook(c, d.look || {})); OWNED[c] = clone(d.owned || {}); } }
         if (c === ME) LOOKS._loaded = 1;
       }, () => { });
     }

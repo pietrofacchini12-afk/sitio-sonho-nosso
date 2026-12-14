@@ -168,6 +168,7 @@ function openCook() {
   const free = [0, 1].find(k => !(W.stove['s' + k] && W.stove['s' + k].r));
   for (const [r, R] of Object.entries(RECIPES)) {
     if (R.month !== undefined && c.m !== R.month && !W.after) continue;
+    if (R.unlock && !W.flags['rec_' + R.unlock]) continue;
     const can = Object.entries(R.need).every(([k, n]) => invN(k) >= n);
     h += `<div class="it"><div class="top"><canvas data-ic="${r}"></canvas><div><b>${esc(IT[r].n)}</b><br><small>${fmtT(R.t)}</small></div></div><small>${Object.entries(R.need).map(([k, n]) => `${esc(IT[k].n)} ${invN(k)}/${n}`).join(' · ')}</small><button class="pri" data-ck="${r}" ${can && free !== undefined ? '' : 'disabled'}>Cozinhar</button></div>`;
   }
@@ -205,6 +206,7 @@ function talkNPC(id, n) {
   if (W.after) extra.push('Cinco anos, hein, ' + name + '? O sítio tá cada vez mais bonito.');
   const L = pick(extra.length && Math.random() < .6 ? extra : lines);
   const k = 'talk_' + id + '_' + gameClock().dayN; if (!W.hob[ME][k]) { patch({ hob: { [ME]: { [k]: 1 } } }); addXp(2); }
+  if (FRIENDS.includes(id)) { npcMenu(id, n, L); return; }
   say([[id, L]], () => { if (n) n.talking = false; });
 }
 
@@ -228,7 +230,7 @@ function doorAct() { ev('door', {}); if (!W.done.e_porta) say([['narr', 'A maça
 function clueAct(i) { const t = ['Pegadas de patinha na lama, indo pro lado do galinheiro...', 'Um tufo de pelo caramelo preso na cerca.', 'Uma coleira com plaquinha "Paçoca". Ele passou por aqui!'][i]; say([['narr', t]], () => ev('clue', { it: i })); }
 function snowmanAct() { const k = 'snow' + gameClock().year; if (W.flags[k]) { toast('Que boneco lindo. Até de chapéu de palha!'); return; } patch({ flags: { [k]: 1 } }); addXp(8); burst(player.x, player.y - 30, 'spark', 10); ev('snowman', {}); }
 function swingAct() { hobby('balanco', 'Balançando debaixo do ipê...', 4); if (partnerNear(3)) { burst(player.x, player.y - 40, 'heart', 10); toast('Balançando juntinhos!'); } }
-function dockAct() { ev('dock', {}); if (partnerNear(3)) { burst(player.x, player.y - 40, 'heart', 8); } else hobby('pier', 'Que vista bonita do píer.', 3); }
+function dockAct() { ev('dock', {}); if (isNight()) ev('farol', {}); if (partnerNear(3)) { burst(player.x, player.y - 40, 'heart', 8); } else hobby('pier', 'Que vista bonita do píer.', 3); }
 function fountainAct() { if (!spend(1)) return; burst(player.x, player.y - 30, 'spark', 8); say([[ME, ME === 'ana' ? 'Desejo... que o Neco me faça surpresa no meu aniversário. Ops, falei alto.' : 'Desejo... que a Piquituxa ganhe todas as causas. E que eu ganhe no videogame.']]); hobby('fonte', '', 2); }
 function tableAct() { if (partnerNear(3)) { const food = Object.keys(W.inv[ME]).find(k => IT[k] && IT[k].food && invN(k) > 0); if (food) { invAdd(food, -1); addXp(15); burst(player.x, player.y - 40, 'heart', 10); say([[ME, 'Jantarzinho a dois: ' + IT[food].n + '!'], [CH[ME].other, 'Ficou uma delícia!']]); ev('cook', { it: 'jantar' }); return; } } toast('Sentem juntos com alguma comida na mochila pra um jantar a dois.'); }
 function partnerAct() {
@@ -289,5 +291,6 @@ function tickWorld() {
   if (c.m === 0 && c.di === 1 && ME === 'ana' && !W.flags['bday_a_' + c.year]) { patch({ flags: { ['bday_a_' + c.year]: 1 } }); say([['narr', 'Hoje é 8 de janeiro: aniversário da Piquituxa! Será que o Neco preparou alguma coisa?']]); }
   if (c.m === 5 && c.di === 2 && ME === 'pietro' && !W.flags['bday_p_' + c.year]) { patch({ flags: { ['bday_p_' + c.year]: 1 } }); say([['narr', 'Hoje é 9 de junho: aniversário do Neco! Cheiro de churrasco no ar...']]); }
   // festa dos aniversários: dispara quando os dois estão na sala
+  checkChkMissions(); checkAchievements(); checkStreak();
   if (curMap && curMap.id === 'house' && player.y > 9 * TS && player.x < 14 * TS && partnerNear(8)) ev('party', {});
 }

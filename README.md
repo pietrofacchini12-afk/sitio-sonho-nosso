@@ -18,6 +18,10 @@ Controles: setas ou WASD para andar (Shift corre), Espaço ou E para usar, M mis
 - Viagens: Rio, Gramado, Barretos, Tóquio, Lisboa, Paris, Mônaco e Nova York.
 - Missões solo, do Neco, da Piquituxa e só dos dois juntos. Missões do dia infinitas.
 - História em capítulos: recém-casados, o ciúme do "Pi", Natal, aniversários, a tempestade, coisas estranhas e o despertar.
+- Lore da Vila Aurora: 24 páginas do Diário do Sonho escondidas pelo mapa, capítulos 11 a 13 (A Vila Aurora, O Farol do lago, Os Sonhadores) e a cutscene da aurora.
+- Amizades com 9 moradores: conversa diária, presentes preferidos e 36 histórias de coração (com receitas e recompensas).
+- Quadro de pedidos diário na praça, 30 conquistas, presente diário com sequência de dias e meta sempre visível na tela.
+- Pesca com 8 espécies (dia, noite e perto do farol) e 8 receitas novas (moqueca, pamonha, brigadeiro, onigiri, bolo de fubá…).
 - Cutscenes cinematográficas em pixel art (câmera, luz, fogos, partículas): casamento, festas de aniversário, o despertar, "Isso é o agora" e o salto de 5 anos.
 - Online de verdade: chat (T), emotes (1 a 8), abraço e beijo ao vivo, "Chamar" e "Ir até", indicador de quem está online, bilhetes salvos.
 - Arte em pixel art da comunidade LPC (créditos em CREDITS.md e na tela de créditos do jogo).

@@ -7,7 +7,7 @@ function refreshHud() {
   const sp = specialDay(); $('hDate').textContent = dateStr() + (sp ? ' · ' + sp : '');
   $('hName').textContent = CH[ME].name + ' (' + CH[ME].nick + ')' + (curMap ? ' · ' + curMap.name : '');
   const o = CH[ME].other;
-  partnerHudHtml();
+  partnerHudHtml(); refreshGoal();
 }
 // ---------- diálogo ----------
 let dlgQ = [], dlgCb = null;
@@ -63,9 +63,10 @@ function dailyFor(dayN) {
 function missionVisible(m) {
   if (W.done[m.id]) return false;
   if (m.after && !W.after) return false;
-  if (!m.after && m.ch >= 7 && W.after) return false;
+  if (!m.after && m.ch >= 7 && m.ch <= 9 && W.after) return false;
   if (m.lvl && level() < m.lvl) return false;
   if (m.pre && !W.done[m.pre]) return false;
+  if (m.pres && !m.pres.every(p => W.done[p])) return false;
   if (m.month !== undefined && gameClock().m !== m.month) return false;
   return true;
 }
@@ -74,6 +75,7 @@ function missionMine(m) { return m.who === 'any' || m.who === 'coop' || m.who ==
 // dispara um evento de jogo
 function ev(on, data = {}) {
   if (!W) return;
+  try { statHook(on, data); } catch (e) { }
   const h = gameClock().hour;
   for (const m of activeMissions()) {
     if (m.on !== on || !missionMine(m)) continue;
@@ -93,8 +95,9 @@ function completeMission(m) {
   sfx('win'); celebrate();
   toast('Missão concluída: ' + m.t + (m.$ ? ' · +R$ ' + m.$ : '') + ' · +' + m.xp + ' XP', 4000);
   if (m.$) earn(m.$); addXp(m.xp);
+  if (m.fx) try { m.fx(); } catch (e) { console.warn(e); }
   const after = () => { if (m.cut) playCutscene(m.cut); };
-  if (m.end) setTimeout(() => say(m.end, after), 500); else after();
+  if (m.end) setTimeout(() => say(m.end.map(([s, x, o]) => [s || ME, x, o]), after), 500); else after();
 }
 
 function openMissions() {

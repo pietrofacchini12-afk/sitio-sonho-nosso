@@ -27,7 +27,7 @@ function worldReady() {
 }
 function begin() {
   $('start').style.display = 'none'; paused = false;
-  if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); }
+  if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); }
   if (!player) player = makePlayer();
   curMap = MAPS.farm; player.x = MAPS.farm.spawn.x + (ME === 'ana' ? -24 : 24); player.y = MAPS.farm.spawn.y; player.dir = 0;
   snapCam(); placeDogs(); placeNPCs(); refreshHud(); sendPresence(true);

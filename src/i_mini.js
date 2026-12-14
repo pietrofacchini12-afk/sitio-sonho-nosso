@@ -19,9 +19,8 @@ function startFishing() {
       if (S.pos > S.zone && S.pos < S.zone + S.zw) { S.hits++; sfx('tap'); S.msg = 'Boa! ' + S.hits + '/3'; S.zone = rnd(.1, .75); S.speed += .35; S.zw *= .9; }
       else { S.miss++; sfx('bad'); S.msg = 'Escapou um pouco... ' + (3 - S.miss) + ' chances'; }
       if (S.hits >= 3) {
-        let fish = 'peixe'; const r = Math.random();
-        if (night && W.done.e_gato && (!W.done.e_peixe || r < .08)) fish = 'peixelua'; else if (r < .22) fish = 'dourado';
-        invAdd(fish, 1); addXp(fish === 'peixe' ? 6 : 20); sfx('fish'); S.msg = 'Pegou: ' + IT[fish].n + '!'; S.fish = fish; S.done = true; ev('fish', { it: fish });
+        const fish = rollFish(night, S.miss === 0);
+        invAdd(fish, 1); addXp(Math.max(5, Math.round(IT[fish].p / 5))); sfx('fish'); S.msg = 'Pegou: ' + IT[fish].n + '!'; S.fish = fish; S.done = true; ev('fish', { it: fish });
       } else if (S.miss >= 3) { S.msg = 'O peixe fugiu! Tente de novo.'; S.done = true; }
     },
     draw(g) {

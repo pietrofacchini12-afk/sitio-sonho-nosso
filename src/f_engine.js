@@ -217,6 +217,7 @@ function drawLighting(g) {
   if (PARTNER && PARTNER.m === curMap.id) L(PARTNER.rx, PARTNER.ry - 20, 70, .6);
   for (const p of particles) if (p.k === 'ffly') L(p.x, p.y, 14, .5);
   g.drawImage(lightCv, 0, 0);
+  if (W.flags.aurora && curMap.id === 'farm' && a > .2) drawAuroraSky(g, cv.width, cv.height, gtime, Math.min(1, (a - .2) * 2));
   // brilho quente nas lâmpadas
   g.globalCompositeOperation = 'lighter';
   for (const [x, y] of curMap.lights) { const sx = ox + x * S, sy = oy + y * S, R = 46 * S; if (sx < -R || sy < -R || sx > cv.width + R || sy > cv.height + R) continue; const gr = g.createRadialGradient(sx, sy, 0, sx, sy, R); gr.addColorStop(0, `rgba(255,200,110,${a * .35})`); gr.addColorStop(1, 'rgba(255,200,110,0)'); g.fillStyle = gr; g.beginPath(); g.arc(sx, sy, R, 0, 7); g.fill(); }
