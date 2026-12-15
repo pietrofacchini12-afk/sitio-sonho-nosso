@@ -334,6 +334,7 @@ function renderInterior(g, m) {
   const fl = ART.im.wood_floor, tl = ART.im.tile_floor, wl = ART.im.walls;
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
     const t = m.get(x, y), px = x * TS, py = y * TS;
+    const ov = t !== T.WALL && t !== T.VOID && m.floorAt ? m.floorAt(x, y) : null; if (ov) { drawFloorOpt(g, ov, x, y, px, py); continue; }
     if (t === T.WOOD) g.drawImage(fl, 64, (y % 3) * 32, 32, 32, px, py, 32, 32);
     else if (t === T.TILE) { for (let q = 0; q < 4; q++) g.drawImage(tl, ((x * 2 + (q & 1)) + (y * 2 + (q >> 1))) % 2 ? 0 : 32, 0, 32, 32, px + (q & 1) * 16, py + (q >> 1) * 16, 16, 16); }
     else if (t === T.CARPET) { g.drawImage(fl, 96, (y % 3) * 32, 32, 32, px, py, 32, 32); }

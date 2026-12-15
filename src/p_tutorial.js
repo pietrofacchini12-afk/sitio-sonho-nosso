@@ -10,7 +10,7 @@ const TUT_INTRO = [
 ];
 const TUT_STEPS = [
   { t: 'Ande até a horta', d: 'Siga a setinha amarela até os canteiros de terra. No celular, arraste o círculo de baixo. No computador, dá pra clicar no lugar.', m: 'farm', at: () => [tc(7), tc(15)], done: () => curMap.id === 'farm' && Math.hypot(player.x - tc(7), player.y - tc(15)) < 90 },
-  { t: 'Plante uma semente', d: 'Toque num canteiro de terra (ou fique em cima e aperte Espaço / Usar). Escolha a semente de alface.', m: 'farm', at: () => [tc(7), tc(15)], on: 'plant' },
+  { t: 'Plante uma semente', d: 'Fique em cima de um canteiro de terra e aperte o botão Usar (no computador, Espaço). Escolha a semente de alface.', m: 'farm', at: () => [tc(7), tc(15)], on: 'plant' },
   { t: 'Faça carinho no Paçoca', d: 'Plantou! A alface fica pronta em 1 minutinho. Enquanto isso, chegue perto do Paçoca, o salsichinha, e aperte Espaço (ou Usar).', m: 'farm', at: () => { const d = (typeof dogs !== 'undefined' && dogs[0]) || null; return d ? [d.x, d.y] : null; }, on: 'pet' },
   { t: 'Abra a Mochila', d: 'Toque no botão Mochila, embaixo à direita (no computador também dá com a tecla I). Lá ficam suas coisas. Depois é só fechar.', on: 'inv', btn: 'bInv' },
   { t: 'Abra as Missões', d: 'Toque no botão Missões (ou tecla M). Lá aparece tudo que dá pra fazer. Depois feche.', on: 'mis', btn: 'bMis' },

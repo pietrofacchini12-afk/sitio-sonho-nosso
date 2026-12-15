@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Sítio Sonho Nosso</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Sítio">
 <meta name="claude:search" content="Jogo 2D de fazenda online para dois jogadores, com plantio em tempo real, culinária, pescaria, pintura, cachorros, lojas, viagens para cidades e missões de casal. Visual em pixel art, com dia e noite, neve, cutscenes cinematográficas, chat e emotes ao vivo. Lembra jogos de fazenda e vida no campo, com progresso compartilhado e salvo para os dois.">
@@ -117,10 +117,48 @@ body.decoing #btns,body.decoing #joy,body.decoing #act,body.decoing #prompt,body
 #dkExit{margin-left:auto;min-height:42px}
 body.decoing #hudR{display:none}
 @media(max-height:500px){#deco{padding:5px 8px calc(5px + env(safe-area-inset-bottom));gap:4px}.dkI{width:auto;max-width:170px;flex-direction:row;padding:3px 8px 3px 3px;gap:5px;text-align:left}.dkI img{width:36px;height:36px}.dkI span{font-size:11.5px;min-height:0;text-align:left}.dkI small{font-size:11px;margin-left:auto;white-space:nowrap}.dkTabs button{min-height:30px;font-size:12.5px;padding:3px 10px}.dkT{padding:4px 9px!important;max-width:28vw;min-width:0;flex:0 1 auto}.dkA{gap:5px}.dkT span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.dkT b{font-size:13px}.dkT span{font-size:11px}.dkA button{min-height:36px;padding:5px 8px;font-size:12.5px}#dkExit{min-height:36px;padding:5px 12px}#decoTop{top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));flex-wrap:nowrap}.dkA{flex-wrap:nowrap}}
+/* ===== celular deitado: layout sem nada por cima de nada ===== */
+#rot{position:fixed;inset:0;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:linear-gradient(#ffb36b,#ff7a8a);color:#fff;font-size:20px;font-weight:700}
+#rot i{font-style:normal;font-size:84px;animation:rotPh 2s ease-in-out infinite}
+#rot small{font-weight:400;font-size:15px;opacity:.92;max-width:320px}
+@keyframes rotPh{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+body.touch #netBar{display:contents}
+body.touch #netBar button,body.touch #btns button{min-height:44px;padding:8px 11px;font-size:14px;white-space:nowrap}
+body.touch #btns{flex-wrap:nowrap;max-width:none;right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));gap:6px}
+body.touch #joy{left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:120px;height:120px}
+body.touch #joy i{left:35px;top:35px}
+body.touch #act{right:max(14px,env(safe-area-inset-right));bottom:64px;width:72px;height:72px}
+body.touch #emoBox{left:auto;right:max(10px,env(safe-area-inset-right));bottom:62px}
+body.touch #feed{left:max(150px,calc(env(safe-area-inset-left) + 150px));bottom:64px!important;max-width:min(320px,40vw)}
+body.touch #chatIn{bottom:62px}
+body.touch #hud{padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
+body.touch #prompt{bottom:auto;top:50%;margin-top:40px;font-size:14px;padding:5px 11px;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
+body.touch #saved{top:auto!important;bottom:62px!important;right:auto!important;left:50%!important;transform:translateX(-50%)}
+@media (max-height:500px){
+ #hudL{max-width:30vw!important;padding:5px 9px!important}#hudL b{font-size:13.5px!important}#hDate{font-size:11px;line-height:1.2}#partner{font-size:11px}#goal{font-size:11.5px!important}
+ #hudR .card{padding:5px 9px!important;font-size:11.5px}#money{font-size:16px}.bar{width:96px}
+ #toasts{top:auto;bottom:118px}.toast{font-size:13px;padding:5px 10px;max-width:56vw}
+ #tut{top:8px!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;width:min(400px,35vw)!important;font-size:12.5px!important;padding:8px 11px 6px!important;line-height:1.3!important}#tut b{font-size:14.5px!important}#tut small{font-size:11px!important}
+}
+.dkRoom{flex:0 0 auto;min-height:40px;padding:6px 12px;font-size:13.5px;border-radius:10px;align-self:center}
+.dkRoom.on{background:var(--acc);color:#3a2600;font-weight:700}
+.dkLbl{flex:0 0 auto;align-self:center;font-size:13px;font-weight:700;padding:0 4px 0 10px;white-space:nowrap;color:var(--acc)}
+.dkSw{flex:0 0 auto;width:40px;height:40px;min-height:40px;padding:0;border-radius:9px;border:3px solid #0a1d2c;background-size:cover;image-rendering:pixelated;align-self:center;box-shadow:none}
+.dkSw.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.dkCard{flex:0 0 auto;max-width:250px;display:flex;flex-direction:column;gap:2px;background:var(--panel2);border-radius:12px;padding:8px 10px;font-size:13px}
+.dkCard small{opacity:.85;font-size:12px;line-height:1.25}
+.dkCard.ok{background:#1f5a3a}
+.dkStars{color:#ffd84d;letter-spacing:1px}
+@media(max-height:500px){.dkSw{width:34px;height:34px;min-height:34px}.dkRoom{min-height:34px;font-size:12px;padding:4px 9px}.dkCard{max-width:210px;padding:5px 8px;font-size:12px}.dkCard small{font-size:11px}}
+.dkMoney{font-style:normal;font-weight:700;color:var(--acc);font-size:13px}
+body.decoing #saved{display:none!important}
+body.decoing #toasts{top:auto!important;bottom:170px!important}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
+<div id="rot"><i>📱</i>Vire o celular de lado (deitado) pra jogar<small>O Sítio Sonho Nosso foi feito pra jogar com o celular deitado, com o analógico de um lado e os botões do outro.</small></div>
 <div id="hud">
  <div id="hudL" class="card"><b id="hName">Sítio Sonho Nosso</b><span id="hDate">—</span><span id="partner">Conectando…</span></div>
  <div id="hudR"><div class="card" style="text-align:right"><div id="money">R$ 0</div><div>Nível <b id="lvl">1</b> do casal</div><div class="bar"><i id="xpb"></i></div></div></div>
@@ -1029,6 +1067,7 @@ function renderInterior(g, m) {
   const fl = ART.im.wood_floor, tl = ART.im.tile_floor, wl = ART.im.walls;
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
     const t = m.get(x, y), px = x * TS, py = y * TS;
+    const ov = t !== T.WALL && t !== T.VOID && m.floorAt ? m.floorAt(x, y) : null; if (ov) { drawFloorOpt(g, ov, x, y, px, py); continue; }
     if (t === T.WOOD) g.drawImage(fl, 64, (y % 3) * 32, 32, 32, px, py, 32, 32);
     else if (t === T.TILE) { for (let q = 0; q < 4; q++) g.drawImage(tl, ((x * 2 + (q & 1)) + (y * 2 + (q >> 1))) % 2 ? 0 : 32, 0, 32, 32, px + (q & 1) * 16, py + (q >> 1) * 16, 16, 16); }
     else if (t === T.CARPET) { g.drawImage(fl, 96, (y % 3) * 32, 32, 32, px, py, 32, 32); }
@@ -1528,43 +1567,17 @@ function buildHouse() {
   m.wallCol = (x, y) => y <= 8 ? (x < 10 ? [1, 0] : x < 16 ? [8, 0] : [11, 0]) : (x < 14 ? [0, 1] : [12, 0]);
   m.wallpaper = (x, y) => y <= 8 ? (x < 10 ? '#f9c6d0' : x < 16 ? '#cfe8f3' : '#fde68a') : (x < 14 ? '#d9f0c8' : '#ffe4c4');
   const F = (o) => addObj(m, o);
+  // móveis principais (cama, sofá, fogão…) agora são móveis do modo Decorar: ver FURN_CORE em u_deco.js
   // QUARTO
-  F({ x: tc(5), y: 4 * TS + 28, box: [90, 70], boxY: -30, label: 'Cama', act: () => bedAct(), r: 46, draw: (g, t) => drawBed(g, tc(5), 1 * TS + 6, t) });
-  F({ x: tc(2), y: tc(2) + 10, box: [24, 14], draw: g => drawNightstand(g, tc(2), tc(2) + 10) });
-  F({ x: tc(8), y: tc(2) + 10, box: [24, 14], draw: g => drawNightstand(g, tc(8), tc(2) + 10) });
-  F({ x: tc(8), y: tc(6) + 8, box: [44, 14], label: 'Guarda-roupa', act: () => openCustom('closet'), r: 34, draw: g => drawWardrobe(g, tc(8), tc(6) + 8) });
-  F({ x: tc(2), y: tc(6) + 6, box: [14, 8], cond: () => W.deco.plantas, draw: (g, t) => drawPotPlant(g, tc(2), tc(6) + 6, t) });
   // BANHEIRO
-  F({ x: tc(13), y: tc(2) + 12, box: [80, 28], label: 'Banheira', act: () => hobby('banho', 'Banho de espuma relaxante', 6), r: 36, draw: g => drawTub(g, tc(13), tc(2) + 12) });
-  F({ x: tc(15), y: tc(5) + 8, box: [20, 10], label: 'Espelho', act: () => openCustom('mirror'), r: 28, draw: g => drawSink(g, tc(15), tc(5) + 8) });
-  F({ x: tc(11), y: tc(6) + 6, box: [18, 12], draw: g => drawToilet(g, tc(11), tc(6) + 6) });
   // ATELIÊ
-  F({ x: tc(19), y: tc(4) + 6, box: [24, 10], label: 'Cavalete: pintar um quadro', act: () => openPaint(), r: 30, draw: (g, t) => drawEasel(g, tc(19), tc(4) + 6, t) });
-  F({ x: tc(24), y: tc(2) + 8, box: [56, 14], label: 'Computador (programar)', act: () => jobAct('pietro'), r: 32, draw: (g, t) => drawDesk(g, tc(24), tc(2) + 8, t, 'pc') });
-  F({ x: tc(24), y: tc(6) + 4, box: [56, 14], label: 'Mesa de advocacia', act: () => jobAct('ana'), r: 32, draw: (g, t) => drawDesk(g, tc(24), tc(6) + 4, t, 'law') });
   F({ x: tc(17) + 4, y: tc(7) + 2, box: [16, 8], draw: g => { for (let i = 0; i < 3; i++) { g.fillStyle = ['#fff', '#ffe4ec', '#e0f2fe'][i]; g.fillRect(tc(17) - 6 + i * 3, tc(7) - 24 + i * 2, 18, 24); g.strokeStyle = '#7a5134'; g.strokeRect(tc(17) - 6 + i * 3, tc(7) - 24 + i * 2, 18, 24); } } });
   F({ x: tc(21), y: 1 * TS - 2, cond: () => W.done.e_relogio && !W.done.e_porta, label: 'Porta misteriosa', act: () => doorAct(), r: 36, noBox: 1, draw: (g, t) => { const x = tc(21), y = 1 * TS; g.fillStyle = '#2a1b4a'; rr(g, x - 14, y - 30, 28, 32, [12, 12, 0, 0]); g.fill(); const gr = g.createRadialGradient(x, y - 14, 2, x, y - 14, 30); gr.addColorStop(0, 'rgba(180,140,255,' + (.5 + Math.sin(t * 3) * .3) + ')'); gr.addColorStop(1, 'rgba(180,140,255,0)'); g.fillStyle = gr; circ(g, x, y - 14, 30); g.fill(); g.fillStyle = '#ffcc33'; circ(g, x + 7, y - 12, 2); g.fill(); } });
   // SALA
-  F({ x: tc(8), y: tc(9) + 4, box: [60, 10], label: 'TV e videogame', act: () => tvAct(), r: 40, draw: (g, t) => drawTV(g, tc(8), tc(9) + 4, t) });
-  F({ x: tc(8), y: tc(12) + 14, box: [84, 22], label: 'Sofá', act: () => hobby('sofa', 'Cochilar no sofá', 4), r: 40, draw: g => drawSofa(g, tc(8), tc(12) + 14) });
-  F({ x: tc(2), y: tc(10) + 4, box: [44, 16], label: 'Estante de livros', act: () => readAct(), r: 32, draw: g => drawBookshelf(g, tc(2), tc(10) + 4) });
-  F({ x: tc(11), y: 9 * TS - 6, label: 'Relógio da sala', act: () => clockAct(), r: 30, noBox: 1, draw: (g, t) => drawClock(g, tc(11), 9 * TS - 18, t) });
-  F({ x: tc(7), y: tc(15), noBox: 1, cond: () => W.deco.tapete || W.after, draw: g => { g.fillStyle = '#c2417a'; ell(g, tc(7), tc(15) - 6, 54, 22); g.fill(); g.strokeStyle = '#ffcc33'; g.lineWidth = 2; ell(g, tc(7), tc(15) - 6, 46, 17); g.stroke(); }, floor: 1 });
-  F({ x: tc(1) + 6, y: tc(16) + 8, box: [30, 14], cond: () => W.deco.aquario, label: 'Aquário', act: () => hobby('aquario', 'Ficar olhando os peixinhos', 3), draw: (g, t) => drawAquarium(g, tc(1) + 8, tc(16) + 8, t) });
-  F({ x: tc(12), y: tc(16) + 8, box: [36, 16], cond: () => W.deco.piano, label: 'Piano', act: () => hobby('piano', 'Tocar uma música no piano', 8), draw: g => drawPiano(g, tc(12), tc(16) + 8) });
-  F({ x: tc(12), y: tc(11) + 6, box: [24, 14], cond: () => W.deco.vitrola, label: 'Vitrola', act: () => hobby('vitrola', 'Dançar um sertanejo na sala', 6), draw: (g, t) => drawVitrola(g, tc(12), tc(11) + 6, t) });
-  F({ x: tc(4), y: tc(9) + 4, box: [36, 10], cond: () => W.deco.trofeus, label: 'Estante de troféus e lembranças', act: () => showSouvenirs(), draw: g => drawTrophies(g, tc(4), tc(9) + 4) });
-  F({ x: tc(2), y: tc(14) + 8, box: [24, 12], cond: () => W.deco.arvore, draw: (g, t) => drawXmasTree(g, tc(2), tc(14) + 8, t, 1) });
-  F({ x: tc(12), y: tc(14), box: [14, 8], cond: () => W.deco.plantas, draw: (g, t) => drawPotPlant(g, tc(12), tc(14), t) });
   F({ x: tc(7), y: tc(10), noBox: 1, cond: () => W.deco.baloes, draw: (g, t) => { for (let i = 0; i < 7; i++) { const bx = tc(1) + 10 + i * 50, by = 9 * TS - 18 + Math.sin(t * 2 + i) * 3; g.strokeStyle = '#999'; g.lineWidth = .8; g.beginPath(); g.moveTo(bx, by + 10); g.lineTo(bx + 2, by + 26); g.stroke(); g.fillStyle = ['#ff5c8a', '#ffcc33', '#3b82f6', '#8b5cf6', '#7bd65a'][i % 5]; ell(g, bx, by, 7, 9); g.fill(); } } });
   // quadros na parede da sala
   m.frames = [[2, 8], [3, 8], [7, 8], [9, 8], [10, 8], [18, 0], [24, 0]];
   // COZINHA
-  F({ x: tc(16), y: tc(9) + 6, box: [26, 14], label: 'Geladeira', act: () => openInventory(), r: 30, draw: g => drawFridge(g, tc(16), tc(9) + 6) });
-  F({ x: tc(18) + 16, y: tc(9) + 6, box: [60, 14], label: 'Fogão', act: () => openCook(), r: 36, draw: (g, t) => drawStove(g, tc(18) + 16, tc(9) + 6, t) });
-  F({ x: tc(22) + 16, y: tc(9) + 6, box: [94, 14], draw: g => drawCounter(g, tc(22) + 16, tc(9) + 6) });
-  F({ x: tc(21) + 16, y: tc(14) + 10, box: [90, 30], boxY: -6, label: 'Mesa de jantar', act: () => tableAct(), r: 44, draw: g => drawTable(g, tc(21) + 16, tc(14) + 10) });
-  F({ x: tc(26), y: tc(16) + 6, box: [14, 8], cond: () => W.deco.plantas, draw: (g, t) => drawPotPlant(g, tc(26), tc(16) + 6, t) });
   // móveis decorativos: ver u_deco.js (modo Decorar, estilo The Sims)
   m.exits.push({ x: 6, y: 18, to: 'farm', tx: 22, ty: 10, dir: 0 });
   m.lights.push([tc(5), tc(4)], [tc(13), tc(4)], [tc(21), tc(4)], [tc(7), tc(13)], [tc(20), tc(13)]);
@@ -1953,7 +1966,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = false; if (e.key === 'Shift') keys.Shift = false; });
 addEventListener('blur', () => { keys = {}; });
 function setupTouch() {
-  if (isTouch) { $('joy').style.display = 'block'; $('act').style.display = 'block'; }
+  if (isTouch) enableTouchUI();
   const J = $('joy'), K = J.querySelector('i'); let id = null;
   const upd = (e) => { const r = J.getBoundingClientRect(); const t = [...e.changedTouches].find(x => x.identifier === id) || e.changedTouches[0]; let dx = (t.clientX - r.left - r.width / 2) / (r.width / 2), dy = (t.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joy.x = dx; joy.y = dy; joy.on = true; K.style.transform = `translate(${dx * 40}px,${dy * 40}px)`; };
   J.addEventListener('touchstart', e => { e.preventDefault(); id = e.changedTouches[0].identifier; upd(e); }, { passive: false });
@@ -4595,7 +4608,7 @@ function drawLoveHeart(g, x, y, t) {
   heart(g, x, by - 6, 9, '#ff5c8a'); heart(g, x - 2, by - 8, 3, '#ffd1e0');
 }
 function addPeopleObjects() {
-  for (const M of MOMENTS) { const m = MAPS[M.map]; if (!m) continue; const [x, y] = M.at; addObj(m, { x: tc(x), y: tc(y) + 8, noCs: 1, label: '💞 ' + M.n, act: () => playMoment(M), r: 30, cond: () => momentReady(M), draw: (g, t) => drawLoveHeart(g, tc(x), tc(y) + 8, t) }); }
+  for (const M of MOMENTS) { const m = MAPS[M.map]; if (!m) continue; const [x, y] = M.at, anc = { cafe: 'c_bed', cinema: 'c_sofa', natal: 'c_xmas' }[M.id]; const P = () => { const [dx, dy] = anc ? furnShift(anc) : [0, 0]; return { x: tc(x) + dx, y: tc(y) + 8 + dy }; }; addObj(m, { x: tc(x), y: tc(y) + 8, noCs: 1, label: '💞 ' + M.n, act: () => playMoment(M), r: 30, cond: () => momentReady(M), dyn: P, draw: (g, t) => { const p = P(); drawLoveHeart(g, p.x, p.y, t); } }); }
   const T_ = MAPS.town; addObj(T_, { x: tc(47), y: tc(32) + 6, box: [70, 14], label: 'Fusca do Seu Jorge', act: () => talkNPC('jorge', npcs.find(n => n.id === 'jorge')), r: 40, draw: (g, t) => drawFusca(g, tc(47), tc(32) + 6, t, !!W.done.h_jg2) });
 }
 function openUs() {
@@ -4771,7 +4784,7 @@ function sitSafe(L) {
 // ===================== DECORAR A CASA (estilo The Sims) =====================
 // Catálogo de móveis, comprar, posicionar com encaixe na grade, mover, espelhar, guardar e vender.
 // Tudo salvo em W.furn = { id: { k, x, y, on (1 colocado, 0 guardado, -1 vendido), fl (espelhado) } }
-const FURN_CATS = [['sala', '🛋 Sala e mesas'], ['moveis', '🗄 Móveis e luz'], ['planta', '🪴 Plantas'], ['tapete', '🟪 Tapetes'], ['parede', '🖼 Parede'], ['esp', '✨ Especiais'], ['guard', '📦 Guardados']];
+const FURN_CATS = [['hha', '⭐ Nota'], ['pintar', '🎨 Paredes e chão'], ['sala', '🛋 Sala e mesas'], ['moveis', '🗄 Móveis e luz'], ['planta', '🪴 Plantas'], ['tapete', '🟪 Tapetes'], ['parede', '🖼 Parede'], ['esp', '✨ Especiais'], ['guard', '📦 Guardados']];
 const MAKE_TXT = () => ME === 'ana' ? 'Ana Julia fez uma make caprichada. Arrasou!' : 'Pietro tentou passar rímel. Melhor não.';
 const FURN = {
   // ---- sala e mesas
@@ -4836,6 +4849,42 @@ const FURN = {
   crate: { n: 'Caixote', s: 'crate', sc: .8, p: 30, cat: 'esp', box: [16, 8] },
   crateIso: { n: 'Caixote de lado', s: 'crateIso', sc: .8, p: 30, cat: 'esp', box: [20, 8] },
 };
+// ---- móveis principais da casa (dá pra mover e espelhar, mas não vender: as missões usam eles)
+const DECO_ON = k => () => !!(W && W.deco[k]);
+Object.assign(FURN, {
+  cBed: { n: 'Cama de casal', core: 1, vw: 80, vh: 124, box: [90, 70], boxY: -30, draw: (g, x, y, t) => drawBed(g, x, y - 118, t), act: () => bedAct(), lab: 'Cama', r: 46 },
+  cNight: { n: 'Criado-mudo com abajur', core: 1, vw: 26, vh: 46, box: [24, 14], draw: (g, x, y) => drawNightstand(g, x, y), light: 1 },
+  cCloset: { n: 'Guarda-roupa', core: 1, vw: 42, vh: 72, box: [44, 14], draw: (g, x, y) => drawWardrobe(g, x, y), act: () => openCustom('closet'), lab: 'Guarda-roupa', r: 34 },
+  cTub: { n: 'Banheira', core: 1, vw: 80, vh: 32, box: [80, 28], draw: (g, x, y) => drawTub(g, x, y), act: () => hobby('banho', 'Banho de espuma relaxante', 6), lab: 'Banheira', r: 36 },
+  cSink: { n: 'Pia com espelho', core: 1, vw: 46, vh: 54, box: [20, 10], draw: (g, x, y) => drawSink(g, x, y), act: () => openCustom('mirror'), lab: 'Espelho', r: 28 },
+  cToilet: { n: 'Vaso sanitário', core: 1, vw: 20, vh: 28, box: [18, 12], draw: (g, x, y) => drawToilet(g, x, y) },
+  cEasel: { n: 'Cavalete de pintura', core: 1, vw: 36, vh: 50, box: [24, 10], draw: (g, x, y, t) => drawEasel(g, x, y, t), act: () => openPaint(), lab: 'Cavalete: pintar um quadro', r: 30 },
+  cDeskPc: { n: 'Mesa do computador', core: 1, vw: 58, vh: 48, box: [56, 14], draw: (g, x, y, t) => drawDesk(g, x, y, t, 'pc'), act: () => jobAct('pietro'), lab: 'Computador (programar)', r: 32 },
+  cDeskLaw: { n: 'Mesa de advocacia', core: 1, vw: 58, vh: 48, box: [56, 14], draw: (g, x, y, t) => drawDesk(g, x, y, t, 'law'), act: () => jobAct('ana'), lab: 'Mesa de advocacia', r: 32 },
+  cTV: { n: 'TV e videogame', core: 1, vw: 72, vh: 58, box: [60, 10], draw: (g, x, y, t) => drawTV(g, x, y, t), act: () => tvAct(), lab: 'TV e videogame', r: 40 },
+  cSofa: { n: 'Sofá da sala', core: 1, vw: 94, vh: 34, box: [84, 22], draw: (g, x, y) => drawSofa(g, x, y), act: () => hobby('sofa', 'Cochilar no sofá', 4), lab: 'Sofá', r: 40 },
+  cShelf: { n: 'Estante de livros dupla', core: 1, vw: 44, vh: 62, box: [44, 16], draw: (g, x, y) => drawBookshelf(g, x, y), act: () => readAct(), lab: 'Estante de livros', r: 32 },
+  cClock: { n: 'Relógio da sala', core: 1, vw: 14, vh: 46, box: [12, 6], draw: (g, x, y, t) => drawClock(g, x, y - 30, t), act: () => clockAct(), lab: 'Relógio da sala', r: 30 },
+  cRug: { n: 'Tapete redondo', core: 1, floor: 1, vw: 108, vh: 44, cond: () => !!(W && (W.deco.tapete || W.after)), draw: (g, x, y) => { g.fillStyle = '#c2417a'; ell(g, x, y, 54, 22); g.fill(); g.strokeStyle = '#ffcc33'; g.lineWidth = 2; ell(g, x, y, 46, 17); g.stroke(); } },
+  cAqua: { n: 'Aquário', core: 1, vw: 32, vh: 32, box: [30, 14], cond: DECO_ON('aquario'), draw: (g, x, y, t) => drawAquarium(g, x, y, t), act: () => hobby('aquario', 'Ficar olhando os peixinhos', 3), lab: 'Aquário' },
+  cPiano: { n: 'Piano', core: 1, vw: 36, vh: 34, box: [36, 16], cond: DECO_ON('piano'), draw: (g, x, y) => drawPiano(g, x, y), act: () => hobby('piano', 'Tocar uma música no piano', 8), lab: 'Piano' },
+  cVitrola: { n: 'Vitrola', core: 1, vw: 28, vh: 36, box: [24, 14], cond: DECO_ON('vitrola'), draw: (g, x, y, t) => drawVitrola(g, x, y, t), act: () => hobby('vitrola', 'Dançar um sertanejo na sala', 6), lab: 'Vitrola' },
+  cTroph: { n: 'Estante de troféus', core: 1, vw: 38, vh: 42, box: [36, 10], cond: DECO_ON('trofeus'), draw: (g, x, y) => drawTrophies(g, x, y), act: () => showSouvenirs(), lab: 'Estante de troféus e lembranças' },
+  cXmas: { n: 'Árvore de Natal grande', core: 1, vw: 54, vh: 72, box: [24, 12], cond: DECO_ON('arvore'), draw: (g, x, y, t) => drawXmasTree(g, x, y, t, 1), light: 1 },
+  cPlant: { n: 'Vaso de planta', core: 1, vw: 18, vh: 42, box: [14, 8], cond: DECO_ON('plantas'), draw: (g, x, y, t) => drawPotPlant(g, x, y, t) },
+  cFridge: { n: 'Geladeira', core: 1, vw: 30, vh: 60, box: [26, 14], draw: (g, x, y) => drawFridge(g, x, y), act: () => openInventory(), lab: 'Geladeira', r: 30 },
+  cStove: { n: 'Fogão', core: 1, vw: 60, vh: 46, box: [60, 14], draw: (g, x, y, t) => drawStove(g, x, y, t), act: () => openCook(), lab: 'Fogão', r: 36 },
+  cCounter: { n: 'Bancada da cozinha', core: 1, vw: 96, vh: 40, box: [94, 14], draw: (g, x, y) => drawCounter(g, x, y) },
+  cTable: { n: 'Mesa de jantar', core: 1, vw: 112, vh: 56, box: [90, 30], boxY: -6, draw: (g, x, y) => drawTable(g, x, y), act: () => tableAct(), lab: 'Mesa de jantar', r: 44 },
+});
+const FURN_CORE = {
+  c_bed: ['cBed', tc(5), 4 * TS + 28], c_n1: ['cNight', tc(2), tc(2) + 10], c_n2: ['cNight', tc(8), tc(2) + 10], c_closet: ['cCloset', tc(8), tc(6) + 8], c_pl1: ['cPlant', tc(2), tc(6) + 6],
+  c_tub: ['cTub', tc(13), tc(2) + 12], c_sink: ['cSink', tc(15), tc(5) + 8], c_wc: ['cToilet', tc(11), tc(6) + 6],
+  c_easel: ['cEasel', tc(19), tc(4) + 6], c_pc: ['cDeskPc', tc(24), tc(2) + 8], c_law: ['cDeskLaw', tc(24), tc(6) + 4],
+  c_tv: ['cTV', tc(8), tc(9) + 4], c_sofa: ['cSofa', tc(8), tc(12) + 14], c_books: ['cShelf', tc(2), tc(10) + 4], c_clock: ['cClock', tc(11), 9 * TS + 12], c_rug: ['cRug', tc(7), tc(15) - 6],
+  c_aqua: ['cAqua', tc(1) + 8, tc(16) + 8], c_piano: ['cPiano', tc(12), tc(16) + 8], c_vit: ['cVitrola', tc(12), tc(11) + 6], c_tro: ['cTroph', tc(4), tc(9) + 4], c_xmas: ['cXmas', tc(2), tc(14) + 8], c_pl2: ['cPlant', tc(12), tc(14)],
+  c_fridge: ['cFridge', tc(16), tc(9) + 6], c_stove: ['cStove', tc(18) + 16, tc(9) + 6], c_counter: ['cCounter', tc(22) + 16, tc(9) + 6], c_table: ['cTable', tc(21) + 16, tc(14) + 10], c_pl3: ['cPlant', tc(26), tc(16) + 6],
+};
 for (const k in FURN) {
   const f = FURN[k]; f.k = k;
   if (f.s) { const r = OBJ_IDX[f.s]; const w = f.cr ? f.cr[2] : r[2], h = f.cr ? f.cr[3] : r[3]; f.vw = w * f.sc; f.vh = h * f.sc; }
@@ -4860,7 +4909,10 @@ const FURN_START = {
   d15: ['palm', tc(1) + 6, tc(13) + 4], d16: ['petbed', tc(10) + 10, tc(16) + 10], d17: ['palm', tc(15) + 4, tc(16) + 8], d18: ['barrel', tc(25) + 6, tc(16) + 8], d19: ['palm', tc(26), tc(11) + 4],
   d20: ['shelf', tc(22) + 16, 9 * TS - 2],
 };
+// quanto um móvel principal andou desde o lugar original (pra coração do momento ir junto)
+function furnShift(id) { const D = FURN_CORE[id], e = W && W.furn && W.furn[id]; if (!D || !e || e.on !== 1) return [0, 0]; return [e.x - D[1], e.y - D[2]]; }
 function furnInit() {
+  if (!W.flags.furnCore) { const f = {}; for (const id in FURN_CORE) { const [k, x, y] = FURN_CORE[id]; f[id] = { k, x, y, on: 1, fl: 0 }; } patch({ furn: f, flags: { furnCore: 1 } }); }
   if (W.flags.furn0) return;
   const f = {}; for (const id in FURN_START) { const [k, x, y] = FURN_START[id]; f[id] = { k, x, y, on: 1, fl: 0 }; }
   patch({ furn: f, flags: { furn0: 1 } });
@@ -4874,24 +4926,30 @@ function furnSurfAt(x, y, L, skip) {
   return null;
 }
 function furnSync(force) {
-  const m = MAPS.house; if (!m || !W) return;
+  const m = MAPS.house; if (!m || !W) return; homeHook(); homeSync();
   const sig = JSON.stringify(W.furn || {}) + '|' + (decoHold ? [...decoHold.hide].join(',') : '');
   if (!force && sig === furnSig) return; furnSig = sig;
   m.objs = m.objs.filter(o => !o.furn);
   if (!m.baseLights) m.baseLights = m.lights.slice();
   m.lights = m.baseLights.slice();
   const L = furnList();
+  // nas cenas do casal os móveis principais voltam pro lugar original (as cenas foram montadas assim)
+  const coreDef = []; for (const e of L) { const f = FURN[e.k], D = FURN_CORE[e.id]; if (f.core && D && (D[1] !== e.x || D[2] !== e.y) && f.box) coreDef.push(furnRect(f, D[1], D[2])); }
   for (const e of L) {
     if (decoHold && decoHold.hide.has(e.id)) continue;
-    const f = FURN[e.k], id = e.id, x = e.x, y = e.y, fl = e.fl;
+    const f = FURN[e.k], id = e.id, x = e.x, y = e.y, fl = e.fl, D = f.core && FURN_CORE[id] ? { x: FURN_CORE[id][1], y: FURN_CORE[id][2] } : null;
     const sf = f.top ? furnSurfAt(x, y, L) : null, lift = sf ? FURN[sf.k].surf : 0;
-    const o = { furn: id, fk: e.k, x, y: sf ? sf.y + .5 : y, lift, draw: (g, t) => drawFurnDef(g, f, x, y - lift, fl, t) };
+    const hideCs = !f.core && !f.wall && coreDef.some(r => rectHit(r, f.floor ? furnRect(f, x, y) : [x - f.vw / 2, y - 10, x + f.vw / 2, y]));
+    const o = { furn: id, fk: e.k, x, y: sf ? sf.y + .5 : y, lift };
+    o.draw = D ? (g, t) => { if (csOn) drawFurnDef(g, f, D.x, D.y, 0, t); else drawFurnDef(g, f, x, y, fl, t); } : (g, t) => drawFurnDef(g, f, x, y - lift, fl, t);
+    if (D) o.dyn = () => csOn ? D : o;
+    if (f.cond || hideCs) o.cond = () => (!f.cond || f.cond()) && !(hideCs && csOn);
     if (f.floor || f.wall) { o.floor = 1; o.noBox = 1; }
     else if (sf) o.noBox = 1;
     else { o.box = f.box; if (f.boxY) o.boxY = f.boxY; }
-    if (f.act) { o.act = f.act; o.label = f.lab || f.n; o.r = Math.max(26, Math.min(44, f.vw / 2 + 8)); }
+    if (f.act) { o.act = f.act; o.label = f.lab || f.n; o.r = f.r || Math.max(26, Math.min(44, f.vw / 2 + 8)); }
     addObj(m, o);
-    if (f.light) m.lights.push([x, y - lift - f.vh * .6]);
+    if (f.light && (!f.cond || f.cond())) m.lights.push([x, y - lift - f.vh * .6]);
   }
   // os de parede vão primeiro (atrás dos tapetes não importa: ficam na parede)
   m.objs.sort((a, b) => (b.floor && b.furn && FURN[b.fk].wall ? 1 : 0) - (a.floor && a.furn && FURN[a.fk].wall ? 1 : 0));
@@ -4923,7 +4981,7 @@ function furnCheck(f, x, y, ids) {
     for (let px = x0; px <= x1; px += 4) { const tx = Math.floor(px / TS); if (!isWallT(m, tx, ty) || isWallT(m, tx, ty + 1) || ty + 1 >= m.h) return 'Quadros e enfeites vão na parede do fundo de um cômodo'; }
     for (let tx = Math.floor(x0 / TS); tx <= Math.floor(x1 / TS); tx++) {
       if ((m.frames || []).some(([fx, fy]) => fx === tx && fy === ty)) return 'Aí já tem um quadro de vocês';
-      if ((tx === 11 && ty === 8) || (tx === 21 && ty === 0)) return 'Aí já tem outra coisa na parede';
+      if (tx === 21 && ty === 0) return 'Aí já tem outra coisa na parede';
     }
     for (const o of m.objs) {
       if (o.furn && ids.has(o.furn)) continue; if (o.cond && !o.cond()) continue;
@@ -5016,17 +5074,24 @@ function decoPlace() {
   const p = { [id]: { k: h.k, x: h.x, y: h.y, on: 1, fl: h.fl } };
   for (const c of h.kids) p[c.id] = { x: h.x + c.dx, y: h.y + 1, on: 1 };
   patch({ furn: p }); if (!h.id) { stat('furn'); if (typeof addXp === 'function') addXp(2); }
-  decoHold = null; decoSel = null; decoMin = false; furnSync(true); sfx('plant'); burstDeco(h.x, h.y); decoUI();
+  decoHold = null; decoSel = null; decoMin = false; furnSync(true); sfx('plant'); burstDeco(h.x, h.y); homeRewardCheck(); decoUI();
 }
 function burstDeco(x, y) { try { burst(x, y - 14, 'conf', 12); } catch (e) { } }
 function decoStore(id) {
   id = id || decoSel; if (!id || !W.furn[id]) return; const e = W.furn[id], f = FURN[e.k];
+  if (f.core) { toast('Esse é um móvel principal da casa: dá pra mudar de lugar, mas não guardar.'); return; }
   const p = { [id]: { on: 0 } }; let n = 0;
   if (f.surf) for (const k2 of furnList()) if (FURN[k2.k].top && furnSurfAt(k2.x, k2.y, [Object.assign({ id }, e)])) { p[k2.id] = { on: 0 }; n++; }
   patch({ furn: p }); decoSel = null; furnSync(true); sfx('tap'); toast(f.n + ' foi para os Guardados' + (n ? ' (com o que estava em cima)' : '') + '.'); decoUI();
 }
+function decoReset(id) {
+  const D = FURN_CORE[id], e = W.furn[id]; if (!D || !e) return; const f = FURN[e.k];
+  const why = furnCheck(f, D[1], D[2], new Set([id])); if (why) { toast('Não dá pra voltar pro lugar original: ' + why + '. Tire o que está lá primeiro.'); sfx('bad'); return; }
+  patch({ furn: { [id]: { x: D[1], y: D[2], fl: 0 } } }); decoSel = null; furnSync(true); sfx('plant'); decoUI();
+}
 function decoSell(id) {
   id = id || decoSel; if (!id || !W.furn[id]) return; const e = W.furn[id], f = FURN[e.k], v = Math.floor(f.p / 2);
+  if (f.core) return;
   if (e.on === 1 && f.surf) { const kids = furnList().filter(k2 => FURN[k2.k].top && furnSurfAt(k2.x, k2.y, [Object.assign({ id }, e)])); if (kids.length) patch({ furn: Object.fromEntries(kids.map(k2 => [k2.id, { on: 0 }])) }); }
   patch({ furn: { [id]: { on: -1 } } }); earn(v); decoSel = null; furnSync(true); toast('Vendido: ' + f.n + ' (+R$ ' + v + ')'); decoUI();
 }
@@ -5034,7 +5099,7 @@ function decoSell(id) {
 function decoHit(wx, wy) {
   let best = null, bz = -1e9;
   for (const o of MAPS.house.objs) {
-    if (!o.furn || o.furn === '__tmp') continue; const f = FURN[o.fk], y = o.furn && W.furn[o.furn] ? W.furn[o.furn].y : o.y, yy = y - (o.lift || 0);
+    if (!o.furn || o.furn === '__tmp' || (o.cond && !o.cond())) continue; const f = FURN[o.fk], y = o.furn && W.furn[o.furn] ? W.furn[o.furn].y : o.y, yy = y - (o.lift || 0);
     const r = f.floor ? [o.x - f.vw / 2, y - f.vh / 2, o.x + f.vw / 2, y + f.vh / 2] : [o.x - f.vw / 2 - 2, yy - f.vh - 2, o.x + f.vw / 2 + 2, yy + 3];
     if (wx < r[0] || wx > r[2] || wy < r[1] || wy > r[3]) continue;
     const z = f.floor ? -1e6 - f.vw * f.vh : f.wall ? -1e5 : o.y + (o.lift ? 1 : 0);
@@ -5122,24 +5187,32 @@ function decoUI() {
   const h = decoHold, sel = decoSel && W.furn[decoSel] ? W.furn[decoSel] : null;
   let hint;
   if (h) { const f = FURN[h.k]; hint = h.why ? '❌ ' + h.why : (isTouch ? '✅ Pode colocar! Arraste pra ajustar e aperte Colocar.' : '✅ Pode colocar! Clique pra colocar (R espelha, Esc cancela).'); if (f.wall && !h.why) hint = '✅ Na parede! ' + (isTouch ? 'Aperte Colocar.' : 'Clique pra colocar.'); }
-  else if (sel) hint = FURN[sel.k].n + ': mover, espelhar, guardar ou vender.';
+  else if (sel) hint = FURN[sel.k].core ? FURN[sel.k].n + ': móvel principal, dá pra mover e espelhar.' : FURN[sel.k].n + ': mover, espelhar, guardar ou vender.';
+  else if (decoCat === 'pintar') hint = 'Escolha o cômodo e toque numa cor de parede ou num chão. Muda na hora.';
+  else if (decoCat === 'hha') hint = 'Nota da casa: capriche nos cômodos e complete conjuntos pra ganhar estrelas e prêmios.';
   else hint = isTouch ? 'Toque num móvel pra mexer nele, ou escolha um novo aqui embaixo. Arraste o dedo pra olhar a casa.' : 'Clique num móvel pra mexer nele, ou escolha um novo aqui embaixo. Arrastar ou WASD mexe a câmera.';
   let acts = '';
   if (h) acts = `<button class="pri" id="dkOk" ${h.why ? 'disabled' : ''}>✔ ${h.id ? 'Colocar' : 'Comprar · R$ ' + FURN[h.k].p}</button><button id="dkFl">↔ Espelhar</button><button id="dkNo">✖ Cancelar</button>`;
+  else if (sel && FURN[sel.k].core) acts = `<button class="pri" id="dkMv">✋ Mover</button><button id="dkFl">↔ Espelhar</button>${FURN_CORE[decoSel] && (FURN_CORE[decoSel][1] !== sel.x || FURN_CORE[decoSel][2] !== sel.y) ? '<button id="dkRs">↩ Lugar original</button>' : ''}<button id="dkDs">✖</button>`;
   else if (sel) acts = `<button class="pri" id="dkMv">✋ Mover</button><button id="dkFl">↔ Espelhar</button><button id="dkSt">📦 Guardar</button><button id="dkSl">💰 Vender R$ ${Math.floor(FURN[sel.k].p / 2)}</button><button id="dkDs">✖</button>`;
-  top.innerHTML = `<div class="card dkT"><b>🛋 Decorar a casa · <span style="color:var(--acc)">R$ ${money().toLocaleString('pt-BR')}</span></b><span id="dkHint">${hint}</span></div><div class="dkA">${acts}</div><button id="dkExit" class="pri">✔ Pronto</button>`;
+  top.innerHTML = `<div class="card dkT"><b>🛋 Decorar a casa</b><em class="dkMoney">R$ ${money().toLocaleString('pt-BR')} · <span class="dkStars">${starsTxt(homeScore().stars)}</span></em><span id="dkHint">${hint}</span></div><div class="dkA">${acts}</div><button id="dkExit" class="pri">✔ Pronto</button>`;
   let items = '';
-  if (decoCat === 'guard') {
+  if (decoCat === 'pintar') items = paintPanelHTML();
+  else if (decoCat === 'hha') items = hhaPanelHTML();
+  else if (decoCat === 'guard') {
     items = stored.length ? stored.map(([id, e]) => `<button class="dkI" data-g="${id}"><img src="${decoThumb(e.k)}"><span>${FURN[e.k].n}</span><small>guardado</small></button>`).join('') : '<p class="dkE">Nada guardado. Quando você guarda um móvel, ele fica aqui pra usar de novo de graça.</p>';
   } else items = Object.values(FURN).filter(f => f.cat === decoCat).map(f => `<button class="dkI${money() < f.p ? ' poor' : ''}" data-k="${f.k}"><img src="${decoThumb(f.k)}"><span>${f.n}</span><small>R$ ${f.p}</small></button>`).join('');
   p.innerHTML = `<div class="dkTabs">${FURN_CATS.map(([k, n]) => `<button data-c="${k}" class="${k === decoCat ? 'on' : ''}">${n}${k === 'guard' && stored.length ? ' (' + stored.length + ')' : ''}</button>`).join('')}<button id="dkMin" title="Esconder catálogo">${decoMin ? '▴' : '▾'}</button></div><div class="dkRow" style="${decoMin ? 'display:none' : ''}">${items}</div>`;
   p.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { decoCat = b.dataset.c; decoMin = false; decoUI(); });
   p.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const f = FURN[b.dataset.k]; if (money() < f.p) { toast('Faltam R$ ' + (f.p - money()) + ' pra comprar ' + f.n + '.'); return; } decoPick(f.k, null, 'shop'); });
+  p.querySelectorAll('[data-room]').forEach(b => b.onclick = () => { paintRoom = +b.dataset.room; const r = MAPS.house.rooms[paintRoom]; decoCam.x = (r[1] + r[3] + 1) / 2 * TS; decoCam.y = (r[2] + r[4] + 1) / 2 * TS; decoUI(); });
+  p.querySelectorAll('[data-wp]').forEach(b => b.onclick = () => paintApply('wp', b.dataset.wp.split(',').map(Number)));
+  p.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => paintApply('fl', b.dataset.fl));
   p.querySelectorAll('[data-g]').forEach(b => b.onclick = () => decoPick(W.furn[b.dataset.g].k, b.dataset.g, 'stored'));
   $('dkMin').onclick = () => { decoMin = !decoMin; decoUI(); };
   $('dkExit').onclick = () => closeDeco();
   const B = (id, fn) => { const b = $(id); if (b) b.onclick = fn; };
-  B('dkOk', decoPlace); B('dkFl', decoFlip); B('dkNo', decoCancel); B('dkMv', () => decoPick(sel.k, decoSel, 'map')); B('dkSt', () => decoStore()); B('dkSl', () => decoSell()); B('dkDs', () => { decoSel = null; decoUI(); });
+  B('dkOk', decoPlace); B('dkFl', decoFlip); B('dkNo', decoCancel); B('dkMv', () => decoPick(sel.k, decoSel, 'map')); B('dkSt', () => decoStore()); B('dkSl', () => decoSell()); B('dkDs', () => { decoSel = null; decoUI(); }); B('dkRs', () => decoReset(decoSel));
 }
 // botão "Decorar" só aparece dentro de casa
 function decoBtnTick() {
@@ -5148,6 +5221,93 @@ function decoBtnTick() {
 }
 function decoSelect(id) { if (!decoOn || !W.furn[id]) return; decoCancel(); decoSel = id; decoUI(); }
 function __dk() { return { hold: decoHold, sel: decoSel, on: decoOn, scr: (wx, wy) => [(wx - cam.x) * ZOOM + VW / 2, (wy - cam.y) * ZOOM + VH / 2], tc }; }
+// ===================== PINTAR PAREDES E TROCAR O CHÃO (como no modo construção do The Sims) =====================
+// W.home = { wp: { iCômodo: [coluna, linha] da cartela de paredes }, fl: { iCômodo: chave do piso } }
+const FLOORS = {
+  wMel: { n: 'Madeira mel', w: [64, 0] }, wClara: { n: 'Madeira clara', w: [128, 0] }, wCaramelo: { n: 'Madeira caramelo', w: [96, 0] }, wEscura: { n: 'Madeira escura', w: [32, 0] }, wCafe: { n: 'Madeira café', w: [0, 0] },
+  wAreia: { n: 'Assoalho areia', w: [96, 96] }, wCinza: { n: 'Assoalho cinza', w: [64, 96] }, wLilas: { n: 'Assoalho lilás', w: [32, 96] }, wNoite: { n: 'Assoalho noite', w: [0, 96] },
+  tBranco: { n: 'Azulejo branco', t: [[0, 0], [1, 0]] }, tBege: { n: 'Azulejo bege', t: [[0, 1], [0, 0]] }, tCinza: { n: 'Azulejo cinza', t: [[1, 1], [1, 2]] }, tRosa: { n: 'Azulejo rosado', t: [[0, 2], [0, 1]] },
+  tAzul: { n: 'Azulejo azul-noite', t: [[2, 0], [2, 1]] }, tTerra: { n: 'Lajota terracota', t: [[3, 0], [3, 1]] }, tXadrez: { n: 'Xadrez clássico', t: [[0, 0], [2, 2]] },
+};
+const PAINT_WALL = 30, PAINT_FLOOR = 60;
+function roomAt(m, x, y) { if (!m.rooms) return -1; for (let i = 0; i < m.rooms.length; i++) { const [, x0, y0, x1, y1] = m.rooms[i]; if (x >= x0 && x <= x1 && y >= y0 && y <= y1) return i; } return -1; }
+function drawFloorOpt(g, F, x, y, px, py) {
+  if (F.w) { g.drawImage(ART.im.wood_floor, F.w[0], F.w[1] + (y % 3) * 32, 32, 32, px, py, 32, 32); return; }
+  for (let q = 0; q < 4; q++) { const c = F.t[((x * 2 + (q & 1)) + (y * 2 + (q >> 1))) % 2]; g.drawImage(ART.im.tile_floor, c[0] * 32, c[1] * 32, 32, 32, px + (q & 1) * 16, py + (q >> 1) * 16, 16, 16); }
+}
+function homeHook() {
+  const m = MAPS.house; if (!m || m.homeHooked) return; m.homeHooked = 1; const baseCol = m.wallCol;
+  m.wallCol = (x, y) => { const H = W && W.home; const ri = roomAt(m, x, y + 1); if (H && H.wp && ri >= 0 && H.wp[ri]) return H.wp[ri]; return baseCol(x, y); };
+  m.floorAt = (x, y) => { const H = W && W.home; if (!H || !H.fl) return null; const ri = roomAt(m, x, y); const k = ri >= 0 ? H.fl[ri] : null; return k && FLOORS[k] ? FLOORS[k] : null; };
+}
+let homeSig = '';
+function homeSync() { const s = JSON.stringify((W && W.home) || {}); if (s === homeSig) return; homeSig = s; delete staticCache.house; }
+let paintRoom = -1;
+function paintRoomGuess() { const m = MAPS.house; const r = roomAt(m, Math.floor(cam.x / TS), Math.floor(cam.y / TS)); return r >= 0 ? r : 3; }
+function paintApply(kind, val) {
+  const ri = paintRoom, cost = kind === 'wp' ? PAINT_WALL : PAINT_FLOOR; const cur = W.home && W.home[kind] && W.home[kind][ri];
+  if (JSON.stringify(cur) === JSON.stringify(val)) return;
+  if (!spend(cost)) return;
+  patch({ home: { [kind]: { [ri]: val } } }); homeSync(); sfx('plant'); homeRewardCheck();
+  if (!(W.flags.paint1)) patch({ flags: { paint1: 1 } });
+  decoUI();
+}
+const swatchCache = {};
+function wallSwatch(cx, cy) { const k = cx + ',' + cy; if (swatchCache[k]) return swatchCache[k]; const c = document.createElement('canvas'); c.width = 32; c.height = 32; const g = c.getContext('2d'); g.drawImage(ART.im.walls, cx * 96 + 32, cy * 128 + 30, 32, 32, 0, 0, 32, 32); return swatchCache[k] = c.toDataURL(); }
+function floorSwatch(k) { if (swatchCache[k]) return swatchCache[k]; const c = document.createElement('canvas'); c.width = 32; c.height = 32; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; drawFloorOpt(g, FLOORS[k], 0, 0, 0, 0); return swatchCache[k] = c.toDataURL(); }
+function paintPanelHTML() {
+  const m = MAPS.house; if (paintRoom < 0) paintRoom = paintRoomGuess();
+  const H = W.home || {}, wpCur = JSON.stringify((H.wp || {})[paintRoom] || null), flCur = (H.fl || {})[paintRoom];
+  let h = m.rooms.map(([n], i) => `<button class="dkRoom${i === paintRoom ? ' on' : ''}" data-room="${i}">${n}</button>`).join('');
+  h += `<span class="dkLbl">🖌 Parede · R$ ${PAINT_WALL}</span>`;
+  for (let cy = 0; cy < 4; cy++) for (let cx = 0; cx < 16; cx++) h += `<button class="dkSw${wpCur === JSON.stringify([cx, cy]) ? ' on' : ''}" data-wp="${cx},${cy}" style="background-image:url(${wallSwatch(cx, cy)})"></button>`;
+  h += `<span class="dkLbl">🟫 Chão · R$ ${PAINT_FLOOR}</span>`;
+  for (const k in FLOORS) h += `<button class="dkSw fl${flCur === k ? ' on' : ''}" data-fl="${k}" title="${FLOORS[k].n}" style="background-image:url(${floorSwatch(k)})"></button>`;
+  return h;
+}
+// ===================== NOTA DA CASA (inspirada na Academia do Lar Feliz) =====================
+// pontos por móvel, variedade, cômodos caprichados, conjuntos temáticos e cômodos pintados. Cada estrela nova dá prêmio.
+const HOME_SETS = [
+  { n: 'Natal em casa', d: 'árvore de Natal + presente + guirlanda ou festão', ok: H => (H.xmas || H.cXmas) && H.present && (H.wreath || H.garland) },
+  { n: 'Cantinho da leitura', d: 'estante + luminária de chão ou de arco + poltrona, sofá ou cadeira', ok: H => (H.bookcase || H.cShelf) && (H.lampArc || H.lampFloor) && (H.chair || H.sofaW || H.sofaG || H.sofaC || H.sofaV || H.cSofa) },
+  { n: 'Jardim de inverno', d: '6 plantas ou vasos pela casa', ok: (H, n) => n.plant >= 6 },
+  { n: 'Galeria de arte', d: '3 quadros ou enfeites de parede', ok: (H, n) => n.wall >= 3 },
+  { n: 'Noite de música', d: 'piano + vitrola', ok: H => (H.piano || H.cPiano) && (H.vitrola || H.cVitrola) },
+  { n: 'Canto do Paçoca', d: 'caminha do Paçoca + um tapetinho', ok: H => H.petbed && (H.rugPs || H.rugAs) },
+  { n: 'Noite aconchegante', d: 'lareira + tapete + sofá', ok: H => (H.fireplace || H.fireplace2) && (H.rugP || H.rugA || H.rugPg || H.rugAg || H.cRug) && (H.sofaW || H.sofaG || H.cSofa) },
+];
+const HOME_STARS = [250, 420, 600, 800, 1050];
+function homeScore() {
+  const m = MAPS.house, L = furnList().filter(e => { const f = FURN[e.k]; return !f.cond || f.cond(); });
+  const have = {}, n = { plant: 0, wall: 0 }, perRoom = {}; let items = 0;
+  for (const e of L) {
+    const f = FURN[e.k]; have[e.k] = (have[e.k] || 0) + 1;
+    items += f.core ? 2 : Math.max(2, Math.round(f.p / 25));
+    if (f.cat === 'planta' || e.k === 'cPlant') n.plant++; if (f.wall) n.wall++;
+    if (!f.core) { const ri = roomAt(m, Math.floor(e.x / TS), Math.floor((f.wall ? e.y + 8 : e.y - 4) / TS)); if (ri >= 0) perRoom[ri] = (perRoom[ri] || 0) + 1; }
+  }
+  const kinds = Object.keys(have).filter(k => !FURN[k].core).length, variety = kinds * 5;
+  const rooms = Object.values(perRoom).filter(c => c >= 4).length * 20;
+  const sets = HOME_SETS.filter(s => s.ok(have, n)), setPts = sets.length * 40;
+  const H = W.home || {}, painted = new Set([...Object.keys(H.wp || {}), ...Object.keys(H.fl || {})]).size * 12;
+  const total = items + variety + rooms + setPts + painted, stars = HOME_STARS.filter(v => total >= v).length;
+  return { total, stars, items, variety, rooms, setPts, painted, sets, kinds, next: HOME_STARS[stars] || null };
+}
+function starsTxt(s) { return '★'.repeat(s) + '☆'.repeat(5 - s); }
+function homeRewardCheck() {
+  const S = homeScore(), got = W.flags.hha || 0; if (S.stars <= got) return;
+  let cash = 0, xp = 0; for (let s = got + 1; s <= S.stars; s++) { cash += 150 * s; xp += 20 * s; }
+  patch({ flags: { hha: S.stars } }); earn(cash); if (typeof addXp === 'function') addXp(xp);
+  if (S.stars >= 5 && got < 5 && typeof addLove === 'function') addLove(3, 'casa');
+  celebrate(); sfx('win'); toast('🏠 Nota da casa: ' + starsTxt(S.stars) + '! Prêmio: R$ ' + cash + (S.stars >= 5 && got < 5 ? ' e +3 💞' : ''), 5000);
+}
+function hhaPanelHTML() {
+  const S = homeScore();
+  let h = `<div class="dkCard"><b style="font-size:20px;color:var(--acc)">${starsTxt(S.stars)}</b><span>${S.total} pontos${S.next ? ' · próxima estrela com ' + S.next : ' · nota máxima!'}</span><small>Cada estrela nova dá dinheiro e XP. Com 5 estrelas vocês ganham +3 💞.</small></div>`;
+  h += `<div class="dkCard"><b>Como a nota é feita</b><small>Móveis: ${S.items} · Variedade (${S.kinds} tipos): ${S.variety} · Cômodos caprichados (4+ coisas): ${S.rooms} · Conjuntos: ${S.setPts} · Cômodos pintados: ${S.painted}</small></div>`;
+  for (const s of HOME_SETS) { const ok = S.sets.includes(s); h += `<div class="dkCard${ok ? ' ok' : ''}"><b>${ok ? '✅' : '⬜'} ${s.n}</b><small>${s.d} · +40</small></div>`; }
+  return h;
+}
 
 // ===================== TUTORIAL GUIADO (bem passo a passo) =====================
 const TUT_INTRO = [
@@ -5161,7 +5321,7 @@ const TUT_INTRO = [
 ];
 const TUT_STEPS = [
   { t: 'Ande até a horta', d: 'Siga a setinha amarela até os canteiros de terra. No celular, arraste o círculo de baixo. No computador, dá pra clicar no lugar.', m: 'farm', at: () => [tc(7), tc(15)], done: () => curMap.id === 'farm' && Math.hypot(player.x - tc(7), player.y - tc(15)) < 90 },
-  { t: 'Plante uma semente', d: 'Toque num canteiro de terra (ou fique em cima e aperte Espaço / Usar). Escolha a semente de alface.', m: 'farm', at: () => [tc(7), tc(15)], on: 'plant' },
+  { t: 'Plante uma semente', d: 'Fique em cima de um canteiro de terra e aperte o botão Usar (no computador, Espaço). Escolha a semente de alface.', m: 'farm', at: () => [tc(7), tc(15)], on: 'plant' },
   { t: 'Faça carinho no Paçoca', d: 'Plantou! A alface fica pronta em 1 minutinho. Enquanto isso, chegue perto do Paçoca, o salsichinha, e aperte Espaço (ou Usar).', m: 'farm', at: () => { const d = (typeof dogs !== 'undefined' && dogs[0]) || null; return d ? [d.x, d.y] : null; }, on: 'pet' },
   { t: 'Abra a Mochila', d: 'Toque no botão Mochila, embaixo à direita (no computador também dá com a tecla I). Lá ficam suas coisas. Depois é só fechar.', on: 'inv', btn: 'bInv' },
   { t: 'Abra as Missões', d: 'Toque no botão Missões (ou tecla M). Lá aparece tudo que dá pra fazer. Depois feche.', on: 'mis', btn: 'bMis' },
@@ -5304,7 +5464,15 @@ function tapUse(cx, cy) {
 }
 // PC com tela touch: liga o joystick e o botão Usar no primeiro toque
 let touchUIOn = false;
-function enableTouchUI() { if (touchUIOn) return; touchUIOn = true; isTouch = true; $('joy').style.display = 'block'; $('act').style.display = 'block'; }
+function enableTouchUI() { if (touchUIOn) return; touchUIOn = true; isTouch = true; $('joy').style.display = 'block'; $('act').style.display = 'block'; touchLayout(); }
+// layout do celular deitado: Conversar/Emotes vão pra fileira de botões da direita (o analógico fica sozinho na esquerda)
+function touchLayout() {
+  document.body.classList.add('touch');
+  const nb = $('netBar'), bt = $('btns'); if (nb && bt && nb.parentNode !== bt) bt.insertBefore(nb, bt.firstChild);
+  const c = $('bChat'); if (c && c.firstChild && c.firstChild.nodeType === 3) c.firstChild.textContent = '💬';
+  const e = $('bEmo'); if (e) e.textContent = '😊';
+  try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => { }); } catch (_) { }
+}
 addEventListener('touchstart', () => enableTouchUI(), { passive: true, capture: true });
 // ===================== SALVAMENTO AUTOMÁTICO =====================
 let savedEl = null, savedT = 0;

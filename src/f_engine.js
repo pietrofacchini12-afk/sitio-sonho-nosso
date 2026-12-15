@@ -350,7 +350,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = false; if (e.key === 'Shift') keys.Shift = false; });
 addEventListener('blur', () => { keys = {}; });
 function setupTouch() {
-  if (isTouch) { $('joy').style.display = 'block'; $('act').style.display = 'block'; }
+  if (isTouch) enableTouchUI();
   const J = $('joy'), K = J.querySelector('i'); let id = null;
   const upd = (e) => { const r = J.getBoundingClientRect(); const t = [...e.changedTouches].find(x => x.identifier === id) || e.changedTouches[0]; let dx = (t.clientX - r.left - r.width / 2) / (r.width / 2), dy = (t.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joy.x = dx; joy.y = dy; joy.on = true; K.style.transform = `translate(${dx * 40}px,${dy * 40}px)`; };
   J.addEventListener('touchstart', e => { e.preventDefault(); id = e.changedTouches[0].identifier; upd(e); }, { passive: false });

@@ -66,7 +66,15 @@ function tapUse(cx, cy) {
 }
 // PC com tela touch: liga o joystick e o botão Usar no primeiro toque
 let touchUIOn = false;
-function enableTouchUI() { if (touchUIOn) return; touchUIOn = true; isTouch = true; $('joy').style.display = 'block'; $('act').style.display = 'block'; }
+function enableTouchUI() { if (touchUIOn) return; touchUIOn = true; isTouch = true; $('joy').style.display = 'block'; $('act').style.display = 'block'; touchLayout(); }
+// layout do celular deitado: Conversar/Emotes vão pra fileira de botões da direita (o analógico fica sozinho na esquerda)
+function touchLayout() {
+  document.body.classList.add('touch');
+  const nb = $('netBar'), bt = $('btns'); if (nb && bt && nb.parentNode !== bt) bt.insertBefore(nb, bt.firstChild);
+  const c = $('bChat'); if (c && c.firstChild && c.firstChild.nodeType === 3) c.firstChild.textContent = '💬';
+  const e = $('bEmo'); if (e) e.textContent = '😊';
+  try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => { }); } catch (_) { }
+}
 addEventListener('touchstart', () => enableTouchUI(), { passive: true, capture: true });
 // ===================== SALVAMENTO AUTOMÁTICO =====================
 let savedEl = null, savedT = 0;

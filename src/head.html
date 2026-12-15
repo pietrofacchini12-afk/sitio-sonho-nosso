@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Sítio Sonho Nosso</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Sítio">
 <meta name="claude:search" content="Jogo 2D de fazenda online para dois jogadores, com plantio em tempo real, culinária, pescaria, pintura, cachorros, lojas, viagens para cidades e missões de casal. Visual em pixel art, com dia e noite, neve, cutscenes cinematográficas, chat e emotes ao vivo. Lembra jogos de fazenda e vida no campo, com progresso compartilhado e salvo para os dois.">
@@ -117,10 +117,48 @@ body.decoing #btns,body.decoing #joy,body.decoing #act,body.decoing #prompt,body
 #dkExit{margin-left:auto;min-height:42px}
 body.decoing #hudR{display:none}
 @media(max-height:500px){#deco{padding:5px 8px calc(5px + env(safe-area-inset-bottom));gap:4px}.dkI{width:auto;max-width:170px;flex-direction:row;padding:3px 8px 3px 3px;gap:5px;text-align:left}.dkI img{width:36px;height:36px}.dkI span{font-size:11.5px;min-height:0;text-align:left}.dkI small{font-size:11px;margin-left:auto;white-space:nowrap}.dkTabs button{min-height:30px;font-size:12.5px;padding:3px 10px}.dkT{padding:4px 9px!important;max-width:28vw;min-width:0;flex:0 1 auto}.dkA{gap:5px}.dkT span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.dkT b{font-size:13px}.dkT span{font-size:11px}.dkA button{min-height:36px;padding:5px 8px;font-size:12.5px}#dkExit{min-height:36px;padding:5px 12px}#decoTop{top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));flex-wrap:nowrap}.dkA{flex-wrap:nowrap}}
+/* ===== celular deitado: layout sem nada por cima de nada ===== */
+#rot{position:fixed;inset:0;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:linear-gradient(#ffb36b,#ff7a8a);color:#fff;font-size:20px;font-weight:700}
+#rot i{font-style:normal;font-size:84px;animation:rotPh 2s ease-in-out infinite}
+#rot small{font-weight:400;font-size:15px;opacity:.92;max-width:320px}
+@keyframes rotPh{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+body.touch #netBar{display:contents}
+body.touch #netBar button,body.touch #btns button{min-height:44px;padding:8px 11px;font-size:14px;white-space:nowrap}
+body.touch #btns{flex-wrap:nowrap;max-width:none;right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));gap:6px}
+body.touch #joy{left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:120px;height:120px}
+body.touch #joy i{left:35px;top:35px}
+body.touch #act{right:max(14px,env(safe-area-inset-right));bottom:64px;width:72px;height:72px}
+body.touch #emoBox{left:auto;right:max(10px,env(safe-area-inset-right));bottom:62px}
+body.touch #feed{left:max(150px,calc(env(safe-area-inset-left) + 150px));bottom:64px!important;max-width:min(320px,40vw)}
+body.touch #chatIn{bottom:62px}
+body.touch #hud{padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
+body.touch #prompt{bottom:auto;top:50%;margin-top:40px;font-size:14px;padding:5px 11px;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
+body.touch #saved{top:auto!important;bottom:62px!important;right:auto!important;left:50%!important;transform:translateX(-50%)}
+@media (max-height:500px){
+ #hudL{max-width:30vw!important;padding:5px 9px!important}#hudL b{font-size:13.5px!important}#hDate{font-size:11px;line-height:1.2}#partner{font-size:11px}#goal{font-size:11.5px!important}
+ #hudR .card{padding:5px 9px!important;font-size:11.5px}#money{font-size:16px}.bar{width:96px}
+ #toasts{top:auto;bottom:118px}.toast{font-size:13px;padding:5px 10px;max-width:56vw}
+ #tut{top:8px!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;width:min(400px,35vw)!important;font-size:12.5px!important;padding:8px 11px 6px!important;line-height:1.3!important}#tut b{font-size:14.5px!important}#tut small{font-size:11px!important}
+}
+.dkRoom{flex:0 0 auto;min-height:40px;padding:6px 12px;font-size:13.5px;border-radius:10px;align-self:center}
+.dkRoom.on{background:var(--acc);color:#3a2600;font-weight:700}
+.dkLbl{flex:0 0 auto;align-self:center;font-size:13px;font-weight:700;padding:0 4px 0 10px;white-space:nowrap;color:var(--acc)}
+.dkSw{flex:0 0 auto;width:40px;height:40px;min-height:40px;padding:0;border-radius:9px;border:3px solid #0a1d2c;background-size:cover;image-rendering:pixelated;align-self:center;box-shadow:none}
+.dkSw.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.dkCard{flex:0 0 auto;max-width:250px;display:flex;flex-direction:column;gap:2px;background:var(--panel2);border-radius:12px;padding:8px 10px;font-size:13px}
+.dkCard small{opacity:.85;font-size:12px;line-height:1.25}
+.dkCard.ok{background:#1f5a3a}
+.dkStars{color:#ffd84d;letter-spacing:1px}
+@media(max-height:500px){.dkSw{width:34px;height:34px;min-height:34px}.dkRoom{min-height:34px;font-size:12px;padding:4px 9px}.dkCard{max-width:210px;padding:5px 8px;font-size:12px}.dkCard small{font-size:11px}}
+.dkMoney{font-style:normal;font-weight:700;color:var(--acc);font-size:13px}
+body.decoing #saved{display:none!important}
+body.decoing #toasts{top:auto!important;bottom:170px!important}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
+<div id="rot"><i>📱</i>Vire o celular de lado (deitado) pra jogar<small>O Sítio Sonho Nosso foi feito pra jogar com o celular deitado, com o analógico de um lado e os botões do outro.</small></div>
 <div id="hud">
  <div id="hudL" class="card"><b id="hName">Sítio Sonho Nosso</b><span id="hDate">—</span><span id="partner">Conectando…</span></div>
  <div id="hudR"><div class="card" style="text-align:right"><div id="money">R$ 0</div><div>Nível <b id="lvl">1</b> do casal</div><div class="bar"><i id="xpb"></i></div></div></div>

@@ -118,7 +118,7 @@ function drawLoveHeart(g, x, y, t) {
   heart(g, x, by - 6, 9, '#ff5c8a'); heart(g, x - 2, by - 8, 3, '#ffd1e0');
 }
 function addPeopleObjects() {
-  for (const M of MOMENTS) { const m = MAPS[M.map]; if (!m) continue; const [x, y] = M.at; addObj(m, { x: tc(x), y: tc(y) + 8, noCs: 1, label: '💞 ' + M.n, act: () => playMoment(M), r: 30, cond: () => momentReady(M), draw: (g, t) => drawLoveHeart(g, tc(x), tc(y) + 8, t) }); }
+  for (const M of MOMENTS) { const m = MAPS[M.map]; if (!m) continue; const [x, y] = M.at, anc = { cafe: 'c_bed', cinema: 'c_sofa', natal: 'c_xmas' }[M.id]; const P = () => { const [dx, dy] = anc ? furnShift(anc) : [0, 0]; return { x: tc(x) + dx, y: tc(y) + 8 + dy }; }; addObj(m, { x: tc(x), y: tc(y) + 8, noCs: 1, label: '💞 ' + M.n, act: () => playMoment(M), r: 30, cond: () => momentReady(M), dyn: P, draw: (g, t) => { const p = P(); drawLoveHeart(g, p.x, p.y, t); } }); }
   const T_ = MAPS.town; addObj(T_, { x: tc(47), y: tc(32) + 6, box: [70, 14], label: 'Fusca do Seu Jorge', act: () => talkNPC('jorge', npcs.find(n => n.id === 'jorge')), r: 40, draw: (g, t) => drawFusca(g, tc(47), tc(32) + 6, t, !!W.done.h_jg2) });
 }
 function openUs() {

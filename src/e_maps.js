@@ -325,43 +325,17 @@ function buildHouse() {
   m.wallCol = (x, y) => y <= 8 ? (x < 10 ? [1, 0] : x < 16 ? [8, 0] : [11, 0]) : (x < 14 ? [0, 1] : [12, 0]);
   m.wallpaper = (x, y) => y <= 8 ? (x < 10 ? '#f9c6d0' : x < 16 ? '#cfe8f3' : '#fde68a') : (x < 14 ? '#d9f0c8' : '#ffe4c4');
   const F = (o) => addObj(m, o);
+  // móveis principais (cama, sofá, fogão…) agora são móveis do modo Decorar: ver FURN_CORE em u_deco.js
   // QUARTO
-  F({ x: tc(5), y: 4 * TS + 28, box: [90, 70], boxY: -30, label: 'Cama', act: () => bedAct(), r: 46, draw: (g, t) => drawBed(g, tc(5), 1 * TS + 6, t) });
-  F({ x: tc(2), y: tc(2) + 10, box: [24, 14], draw: g => drawNightstand(g, tc(2), tc(2) + 10) });
-  F({ x: tc(8), y: tc(2) + 10, box: [24, 14], draw: g => drawNightstand(g, tc(8), tc(2) + 10) });
-  F({ x: tc(8), y: tc(6) + 8, box: [44, 14], label: 'Guarda-roupa', act: () => openCustom('closet'), r: 34, draw: g => drawWardrobe(g, tc(8), tc(6) + 8) });
-  F({ x: tc(2), y: tc(6) + 6, box: [14, 8], cond: () => W.deco.plantas, draw: (g, t) => drawPotPlant(g, tc(2), tc(6) + 6, t) });
   // BANHEIRO
-  F({ x: tc(13), y: tc(2) + 12, box: [80, 28], label: 'Banheira', act: () => hobby('banho', 'Banho de espuma relaxante', 6), r: 36, draw: g => drawTub(g, tc(13), tc(2) + 12) });
-  F({ x: tc(15), y: tc(5) + 8, box: [20, 10], label: 'Espelho', act: () => openCustom('mirror'), r: 28, draw: g => drawSink(g, tc(15), tc(5) + 8) });
-  F({ x: tc(11), y: tc(6) + 6, box: [18, 12], draw: g => drawToilet(g, tc(11), tc(6) + 6) });
   // ATELIÊ
-  F({ x: tc(19), y: tc(4) + 6, box: [24, 10], label: 'Cavalete: pintar um quadro', act: () => openPaint(), r: 30, draw: (g, t) => drawEasel(g, tc(19), tc(4) + 6, t) });
-  F({ x: tc(24), y: tc(2) + 8, box: [56, 14], label: 'Computador (programar)', act: () => jobAct('pietro'), r: 32, draw: (g, t) => drawDesk(g, tc(24), tc(2) + 8, t, 'pc') });
-  F({ x: tc(24), y: tc(6) + 4, box: [56, 14], label: 'Mesa de advocacia', act: () => jobAct('ana'), r: 32, draw: (g, t) => drawDesk(g, tc(24), tc(6) + 4, t, 'law') });
   F({ x: tc(17) + 4, y: tc(7) + 2, box: [16, 8], draw: g => { for (let i = 0; i < 3; i++) { g.fillStyle = ['#fff', '#ffe4ec', '#e0f2fe'][i]; g.fillRect(tc(17) - 6 + i * 3, tc(7) - 24 + i * 2, 18, 24); g.strokeStyle = '#7a5134'; g.strokeRect(tc(17) - 6 + i * 3, tc(7) - 24 + i * 2, 18, 24); } } });
   F({ x: tc(21), y: 1 * TS - 2, cond: () => W.done.e_relogio && !W.done.e_porta, label: 'Porta misteriosa', act: () => doorAct(), r: 36, noBox: 1, draw: (g, t) => { const x = tc(21), y = 1 * TS; g.fillStyle = '#2a1b4a'; rr(g, x - 14, y - 30, 28, 32, [12, 12, 0, 0]); g.fill(); const gr = g.createRadialGradient(x, y - 14, 2, x, y - 14, 30); gr.addColorStop(0, 'rgba(180,140,255,' + (.5 + Math.sin(t * 3) * .3) + ')'); gr.addColorStop(1, 'rgba(180,140,255,0)'); g.fillStyle = gr; circ(g, x, y - 14, 30); g.fill(); g.fillStyle = '#ffcc33'; circ(g, x + 7, y - 12, 2); g.fill(); } });
   // SALA
-  F({ x: tc(8), y: tc(9) + 4, box: [60, 10], label: 'TV e videogame', act: () => tvAct(), r: 40, draw: (g, t) => drawTV(g, tc(8), tc(9) + 4, t) });
-  F({ x: tc(8), y: tc(12) + 14, box: [84, 22], label: 'Sofá', act: () => hobby('sofa', 'Cochilar no sofá', 4), r: 40, draw: g => drawSofa(g, tc(8), tc(12) + 14) });
-  F({ x: tc(2), y: tc(10) + 4, box: [44, 16], label: 'Estante de livros', act: () => readAct(), r: 32, draw: g => drawBookshelf(g, tc(2), tc(10) + 4) });
-  F({ x: tc(11), y: 9 * TS - 6, label: 'Relógio da sala', act: () => clockAct(), r: 30, noBox: 1, draw: (g, t) => drawClock(g, tc(11), 9 * TS - 18, t) });
-  F({ x: tc(7), y: tc(15), noBox: 1, cond: () => W.deco.tapete || W.after, draw: g => { g.fillStyle = '#c2417a'; ell(g, tc(7), tc(15) - 6, 54, 22); g.fill(); g.strokeStyle = '#ffcc33'; g.lineWidth = 2; ell(g, tc(7), tc(15) - 6, 46, 17); g.stroke(); }, floor: 1 });
-  F({ x: tc(1) + 6, y: tc(16) + 8, box: [30, 14], cond: () => W.deco.aquario, label: 'Aquário', act: () => hobby('aquario', 'Ficar olhando os peixinhos', 3), draw: (g, t) => drawAquarium(g, tc(1) + 8, tc(16) + 8, t) });
-  F({ x: tc(12), y: tc(16) + 8, box: [36, 16], cond: () => W.deco.piano, label: 'Piano', act: () => hobby('piano', 'Tocar uma música no piano', 8), draw: g => drawPiano(g, tc(12), tc(16) + 8) });
-  F({ x: tc(12), y: tc(11) + 6, box: [24, 14], cond: () => W.deco.vitrola, label: 'Vitrola', act: () => hobby('vitrola', 'Dançar um sertanejo na sala', 6), draw: (g, t) => drawVitrola(g, tc(12), tc(11) + 6, t) });
-  F({ x: tc(4), y: tc(9) + 4, box: [36, 10], cond: () => W.deco.trofeus, label: 'Estante de troféus e lembranças', act: () => showSouvenirs(), draw: g => drawTrophies(g, tc(4), tc(9) + 4) });
-  F({ x: tc(2), y: tc(14) + 8, box: [24, 12], cond: () => W.deco.arvore, draw: (g, t) => drawXmasTree(g, tc(2), tc(14) + 8, t, 1) });
-  F({ x: tc(12), y: tc(14), box: [14, 8], cond: () => W.deco.plantas, draw: (g, t) => drawPotPlant(g, tc(12), tc(14), t) });
   F({ x: tc(7), y: tc(10), noBox: 1, cond: () => W.deco.baloes, draw: (g, t) => { for (let i = 0; i < 7; i++) { const bx = tc(1) + 10 + i * 50, by = 9 * TS - 18 + Math.sin(t * 2 + i) * 3; g.strokeStyle = '#999'; g.lineWidth = .8; g.beginPath(); g.moveTo(bx, by + 10); g.lineTo(bx + 2, by + 26); g.stroke(); g.fillStyle = ['#ff5c8a', '#ffcc33', '#3b82f6', '#8b5cf6', '#7bd65a'][i % 5]; ell(g, bx, by, 7, 9); g.fill(); } } });
   // quadros na parede da sala
   m.frames = [[2, 8], [3, 8], [7, 8], [9, 8], [10, 8], [18, 0], [24, 0]];
   // COZINHA
-  F({ x: tc(16), y: tc(9) + 6, box: [26, 14], label: 'Geladeira', act: () => openInventory(), r: 30, draw: g => drawFridge(g, tc(16), tc(9) + 6) });
-  F({ x: tc(18) + 16, y: tc(9) + 6, box: [60, 14], label: 'Fogão', act: () => openCook(), r: 36, draw: (g, t) => drawStove(g, tc(18) + 16, tc(9) + 6, t) });
-  F({ x: tc(22) + 16, y: tc(9) + 6, box: [94, 14], draw: g => drawCounter(g, tc(22) + 16, tc(9) + 6) });
-  F({ x: tc(21) + 16, y: tc(14) + 10, box: [90, 30], boxY: -6, label: 'Mesa de jantar', act: () => tableAct(), r: 44, draw: g => drawTable(g, tc(21) + 16, tc(14) + 10) });
-  F({ x: tc(26), y: tc(16) + 6, box: [14, 8], cond: () => W.deco.plantas, draw: (g, t) => drawPotPlant(g, tc(26), tc(16) + 6, t) });
   // móveis decorativos: ver u_deco.js (modo Decorar, estilo The Sims)
   m.exits.push({ x: 6, y: 18, to: 'farm', tx: 22, ty: 10, dir: 0 });
   m.lights.push([tc(5), tc(4)], [tc(13), tc(4)], [tc(21), tc(4)], [tc(7), tc(13)], [tc(20), tc(13)]);
