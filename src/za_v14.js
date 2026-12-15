@@ -133,13 +133,13 @@ function fishDraw(g, S, night, together, rod) {
     miniText(g, fishHold ? '⬆ segurando' : 'segure pra subir', X - 10, Y + H + 62, 14, '#fff');
   }
   miniText(g, S.msg, 320, 44, S.msg.length > 46 ? 18 : 24, S.ph === 'bite' ? '#ffdd33' : '#fff');
-  if (S.ph !== 'end' && S.ph !== 'reel') miniText(g, '🎣 Vara nv ' + rod + (together ? ' · 💞 pescando juntos: barra maior' : '') + ' · espécies ' + fishSpecies() + '/' + FISH_ALL.length, 320, 470, 14, '#e8f4ff');
+  if (S.ph !== 'end' && S.ph !== 'reel') miniText(g, '🎣 Vara nv ' + rod + (together ? ' · 💞 pescando juntos: barra maior' : '') + ' · espécies ' + fishSpecies() + '/' + fishAllN(), 320, 470, 14, '#e8f4ff');
   if (S.res) {
     const r = S.res; g.fillStyle = 'rgba(0,0,0,.55)'; rr(g, 140, 90, 360, 290, 20); g.fill();
     drawIcon(g, r.fish, 320, 170, 90);
     miniText(g, IT[r.fish].n + ' · ' + r.cm + ' cm', 320, 250, 26, '#fff');
     let y = 280; const ln = (s, c) => { miniText(g, s, 320, y, 18, c); y += 26; };
-    if (r.newSp) ln('✨ Espécie nova! (' + fishSpecies() + '/' + FISH_ALL.length + ')', '#ffdd33'); else if (r.isRec) ln('🏆 Novo recorde dessa espécie!', '#ffdd33');
+    if (r.newSp) ln('✨ Espécie nova! (' + fishSpecies() + '/' + fishAllN() + ')', '#ffdd33'); else if (r.isRec) ln('🏆 Novo recorde dessa espécie!', '#ffdd33');
     if (r.clean) ln('Sem deixar escapar nenhuma vez: XP em dobro', '#7bd65a');
     if (r.rodUp) ln('🎣 Sua vara subiu pro nível ' + rodLevel() + '!', '#ff9ecf');
     ln('+' + r.xp + ' XP', '#cfe');
@@ -316,7 +316,7 @@ function openProgress() {
   h += row('📖', 'História principal', storyPct() + '% concluída', storyPct());
   h += row('⭐', 'Fama do sítio: ' + ('⭐'.repeat(fs) || 'nenhuma estrela ainda'), `R$ ${soldN().toLocaleString('pt-BR')} vendidos no total` + (fNext ? ` · próxima estrela com R$ ${fNext.toLocaleString('pt-BR')}` : ' · fama máxima!'), fNext ? soldN() / fNext * 100 : 100);
   const recs = Object.entries(W.fishRec || {}).map(([k, r]) => `${esc(IT[k].n)} ${r.cm}cm (${esc(CH[r.by] ? CH[r.by].name : '')})`).join(' · ');
-  h += row('🎣', `Pesca: ${fishSpecies()}/${FISH_ALL.length} espécies · vara nível ${rodLevel()}`, `Você pescou ${fishCount()} · ${esc(CH[CH[ME].other].name)} pescou ${fishCount(CH[ME].other)}` + (recs ? '<br><small>Recordes: ' + recs + '</small>' : ''), fishSpecies() / FISH_ALL.length * 100);
+  h += row('🎣', `Pesca: ${fishSpecies()}/${fishAllN()} espécies · vara nível ${rodLevel()}`, `Você pescou ${fishCount()} · ${esc(CH[CH[ME].other].name)} pescou ${fishCount(CH[ME].other)}` + (recs ? '<br><small>Recordes: ' + recs + '</small>' : ''), fishSpecies() / fishAllN() * 100);
   try { h += row('🌿', 'Segredos achados por você', secretsN() + '/' + SECRETS.length, secretsN() / SECRETS.length * 100); } catch (e) { }
   try { const mm = MOMENTS.filter(M => gotMine('m:' + M.id) || (W.moments || {})[M.id]).length; h += row('💗', 'Momentos do casal', mm + '/' + MOMENTS.length, mm / MOMENTS.length * 100); } catch (e) { }
   const mem = LACO.slice(1, i + 1);

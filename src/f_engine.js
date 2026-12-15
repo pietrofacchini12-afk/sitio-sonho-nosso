@@ -328,7 +328,7 @@ function findFocus() {
   }
   for (const n of npcs) { const dd = Math.hypot(n.x - fx, n.y - 8 - fy); if (dd < 30 && dd < bd) { bd = dd; best = { npc: n, x: n.x, y: n.y, label: 'Conversar com ' + NPCS[n.id].n, act: () => talkNPC(n.id, n) }; } }
   if (PARTNER && PARTNER.m === curMap.id) { const dd = Math.hypot(PARTNER.rx - fx, PARTNER.ry - 8 - fy); if (dd < 34 && dd < bd) { best = { x: PARTNER.rx, y: PARTNER.ry, label: 'Interagir com ' + CH[PARTNER.c].name, act: () => partnerAct() }; } }
-  for (const d of dogs) { const dd = Math.hypot(d.x - fx, d.y - fy); if (dd < 26 && dd < bd) { bd = dd; best = { x: d.x, y: d.y, label: 'Carinho no ' + d.name, act: () => petDog(d) }; } }
+  for (const d of dogs) { const dd = Math.hypot(d.x - fx, d.y - fy); if (dd < 26 && (!best || dd < bd - 18)) { bd = dd; best = { x: d.x, y: d.y, label: 'Carinho no ' + d.name, act: () => petDog(d) }; } }
   return best;
 }
 function doAction() {
