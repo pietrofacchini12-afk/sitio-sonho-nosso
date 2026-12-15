@@ -164,11 +164,11 @@ Object.assign(CUTS, {
       ['valdir', 'Coco gelado pros pombinhos!'], ['zuleide', 'E tapioca, que ninguém é de ferro.'], ['ana', 'Neco, eu vou morar nesse quiosque.']] },
     { map: 'praia', at: [tc(27), tc(20)], z: 2.6, lines: [
       ['narr', 'Na areia, um guarda-sol rosa e uma canga com um coração no meio. Como se estivesse esperando os dois.'],
-      ['ana', 'Sabe o que eu mais queria quando a gente namorava de longe? Um dia de praia. Só um. Com você.'], ['pietro', 'Então a gente tem um agora. Todo dia, se você quiser.'],
+      ['ana', 'Sabe o que eu mais queria? Um dia de praia. Só um. Com você.'], ['pietro', 'Então a gente tem um agora. Todo dia, se você quiser.'],
       ['ana', 'Todo dia eu quero.'], ['narr', 'Dica: a canga do casal, o castelo de areia, as conchas, o dominó dos senhores e o píer de pesca no mar. E o pôr do sol, entre 17h e 19h.']] }]),
   praiaCanga: () => longScene([{ map: 'praia', at: [tc(27), tc(19)], sit: 1, big: 'Na canga', lines: [
-    ['ana', 'Neco, fecha o olho. Escuta.'], ['pietro', 'Escutando.'], ['ana', 'É o mesmo barulho do áudio que eu te mandava quando ia na praia sem você. Lembra?'],
-    ['pietro', 'Lembro. Eu ouvia o áudio de onda no ônibus e todo mundo achava que eu era maluco.'], ['ana', 'Eu mandava pra você sentir que tava junto.'], ['pietro', 'E eu sentia. Só que agora é melhor: tem você do lado, com areia no cabelo.'],
+    ['ana', 'Neco, fecha o olho. Escuta o mar.'], ['pietro', 'Escutando.'], ['ana', 'Esse é o meu barulho preferido do mundo.'],
+    ['pietro', 'Achei que era minha risada.'], ['ana', 'Empate técnico.'], ['pietro', 'Então tá perfeito: mar, você, e areia no seu cabelo.'],
     ['ana', 'Tem areia no meu cabelo?!'], ['pietro', 'Muita. Tá linda.']] }]),
   praiaSol: () => longScene([
     { map: 'praia', at: [tc(44) + 16, tc(24)], sit: 1, dir: 0, big: '🌅 Pôr do sol na praia', z: 2.2, lines: [

@@ -85,7 +85,7 @@ ARC({ id: 'du_padr', ch: 3, lvl: 5, pre: 's_pi5', t: 'Padrinhos de primeira viag
     { who: 'coop', near: 1, t: 'O pedido no píer', d: 'Os dois juntos no píer do lago entre 17h e 20h, pra ajudar no pedido.', on: 'dock', hours: [17, 20], n: 1,
       end: [['marcos', 'Valentina... quer namorar comigo?'], ['vale', 'SIM! Óbvio! Eu sabia desde terça!'], ['pietro', '(sussurrando) Funcionou.'], ['ana', '(sussurrando) Claro que funcionou. Fui eu que planejei.']] }
   ],
-  outro: [['vale', 'Vocês dois vão ser nossos padrinhos. Não é pedido, é aviso.'], ['marcos', 'É, é aviso. Mas com carinho.'], ['ana', 'Neco... lembra do nosso pedido?'], ['pietro', 'Lembro. Eu esqueci metade do discurso.'], ['ana', 'E eu disse sim antes de você terminar. Melhor pedido do mundo.']], outroBig: 'Padrinhos!' });
+  outro: [['vale', 'Vocês dois vão ser nossos padrinhos. Não é pedido, é aviso.'], ['marcos', 'É, é aviso. Mas com carinho.'], ['ana', 'Neco... padrinhos! Que honra.'], ['pietro', 'A gente vai ser os melhores padrinhos da Vila Aurora.'], ['ana', 'Os únicos que ajudaram no pedido.']], outroBig: 'Padrinhos!' });
 
 ARC({ id: 'du_casinha', ch: 7, lvl: 7, pre: 't_3', t: 'Uma casinha nova pro Paçoca', map: 'farm', at: [tc(15) + 8, tc(11) + 10],
   d: 'Depois da tempestade, o Paçoca merece uma casinha à prova de trovão. Projeto do engenheiro, decoração da advogada.',
@@ -119,7 +119,7 @@ ARC({ id: 'du_detet', ch: 8, lvl: 9, pre: 'e_gato', t: 'Detetives do sonho', map
 
 ARC({ id: 'du_festa', ch: 11, lvl: 10, pre: 'v_5', t: 'A festa da Vila Aurora', map: 'town', spot: /^Fonte da praça/, npcs: ['cida', 'ze', 'neide'],
   d: 'A vila quer fazer uma festa em homenagem aos Sonhadores antigos. E quem foi escolhido pra organizar? Os novos.',
-  intro: [['cida', 'Meus filhos, a vila decidiu: vai ter festa! A primeira desde o tempo do Bento.'], ['neide', 'E eu quero que vocês organizem. O Bento ia querer assim.'], ['ze', 'Eu cuido do lanche. Mas preciso de muita coisa do sítio.'], ['pietro', 'Organizar uma festa pra vila inteira... Piquituxa, você aceita?'], ['ana', 'Eu organizei nosso casamento em seis meses. Uma festa da vila eu faço dormindo.'], ['narr', 'O que, considerando tudo, era literalmente verdade.']],
+  intro: [['cida', 'Meus filhos, a vila decidiu: vai ter festa! A primeira desde o tempo do Bento.'], ['neide', 'E eu quero que vocês organizem. O Bento ia querer assim.'], ['ze', 'Eu cuido do lanche. Mas preciso de muita coisa do sítio.'], ['pietro', 'Organizar uma festa pra vila inteira... Piquituxa, você aceita?'], ['ana', 'Neco, eu organizo até a sua gaveta de meia. Uma festa da vila eu tiro de letra.'], ['narr', 'O que, considerando tudo, era literalmente verdade.']],
   steps: [
     { who: 'pietro', t: 'Barraca do Zé', d: 'Converse com o Seu Zé na lanchonete pra combinar o cardápio.', on: 'talk', it: 'ze', n: 1,
       end: [['ze', 'X-Sítio, pastel e caldo de cana. E preciso de 8 milhos pra pamonha.'], ['pietro', 'Fechado. E eu posso provar tudo antes?'], ['ze', 'Pode. É o imposto do organizador.']] },
@@ -142,9 +142,9 @@ ARC({ id: 'du_farol', ch: 12, lvl: 11, pre: 'fa_5', t: 'Uma noite no farol', map
       end: [['ana', '(Ele vai ler lá no farol. E se rir, eu jogo ele no lago.)']] },
     { who: 'any', t: 'A carpa aparece', d: 'Pesque 3 vezes à noite. Dizem que a carpa dourada aparece quando alguém está pensando em você.', on: 'fish', hours: [19, 24], n: 3 },
     { who: 'coop', near: 1, t: 'A luz que a gente acende', d: 'Os dois juntos no píer, à noite, olhando o farol.', on: 'farol', n: 1,
-      end: [['narr', 'O farol piscou uma vez. Depois duas. Depois ficou aceso, forte, refletindo no lago inteiro.'], ['ana', 'Neco... ele acendeu porque você pensou em mim?'], ['pietro', 'Acendeu porque eu não paro de pensar em você. Desde 2025. Faz as contas.'], ['ana', 'Isso foi muito brega.'], ['pietro', 'Mas acendeu.']] }
+      end: [['narr', 'O farol piscou uma vez. Depois duas. Depois ficou aceso, forte, refletindo no lago inteiro.'], ['ana', 'Neco... ele acendeu porque você pensou em mim?'], ['pietro', 'Acendeu porque eu não paro de pensar em você.'], ['ana', 'Isso foi muito brega.'], ['pietro', 'Mas acendeu.']] }
   ],
-  outro: [['ana', 'Eu li a carta que você escreveu de volta.'], ['pietro', 'Tinha 16 páginas?'], ['ana', 'Tinha três. Mas a terceira só dizia "e de novo". Achei perfeita.']], outroBig: 'Uma noite no farol' });
+  outro: [['ana', 'Eu li o bilhete que você escreveu de volta.'], ['pietro', 'Gostou?'], ['ana', 'Amei. Vai pra gaveta, do lado da carta de 16 páginas.']], outroBig: 'Uma noite no farol' });
 
 ARC({ id: 'du_jardim', ch: 13, lvl: 8, after: 1, t: 'O jardim do Bento', map: 'town', spot: /^Floricultura/, npcs: ['neide'],
   d: 'Cinco anos depois, a Dona Neide pede uma última ajuda: replantar o jardim que o Bento começou, rosa por rosa.',

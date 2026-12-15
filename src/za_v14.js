@@ -162,7 +162,7 @@ MISSIONS.push(
   { id: 'm30_2', ch: 30, who: 'pietro', t: 'Testemunha mirim', d: 'O Tico diz que também ouviu a música. Vá conversar com ele na vila.', on: 'talk', it: 'tico', n: 1, lvl: 6, xp: 70, $: 30, pre: 'm30_1',
     end: [['tico', 'Eu ouvi! Mas só toca quando vocês dois tão juntos. Quando é só um, o lago fica quietinho.'], ['pietro', 'Como assim só quando a gente tá junto?'], ['tico', 'Ué. Igual minha mãe e meu pai cantando na cozinha. Sozinho ninguém canta.']] },
   { id: 'm30_3', ch: 30, who: 'ana', t: 'Pesquisa da advogada', d: 'Leia um livro na estante de casa procurando que música é essa.', on: 'read', n: 1, lvl: 6, xp: 70, $: 30, pre: 'm30_1',
-    end: [['ana', '"Canção dos Sonhadores: só se ouve quando duas pessoas dormem pensando uma na outra." Tem uma partitura desenhada à mão...'], ['ana', 'Neco... essa é a música que a gente coloca pra dormir na ligação.']] },
+    end: [['ana', '"Canção dos Sonhadores: só se ouve quando duas pessoas dormem pensando uma na outra." Tem uma partitura desenhada à mão...'], ['ana', 'Neco... essa música parece a gente.']] },
   { id: 'm30_4', ch: 30, who: 'any', t: 'Debaixo d\'água', d: 'Pesque 2 vezes à noite. O som parece vir do fundo do lago.', on: 'fish', hours: [19, 24], n: 2, lvl: 6, xp: 80, $: 40, pres: ['m30_2', 'm30_3'],
     end: [['narr', 'Na segunda fisgada, o anzol voltou com uma chavinha dourada enroscada. Na chave, gravado: "N."']] },
   { id: 'm30_5', ch: 30, who: 'coop', near: 1, t: 'A caixinha da Dona Neide', d: 'Os dois juntos falem com a Dona Neide na floricultura: a chave com a letra N só pode ser dela.', on: 'talk', it: 'neide', n: 1, lvl: 6, xp: 220, $: 120, pre: 'm30_4', cut: 'c30_fim' },
@@ -177,12 +177,12 @@ MISSIONS.push(
   { id: 'm31_5', ch: 31, who: 'coop', near: 1, t: 'O X do mapa', d: 'À noite, os dois juntos no píer, onde o mapa marca o X.', on: 'farol', n: 1, lvl: 8, xp: 240, $: 150, pre: 'm31_4', cut: 'c31_fim' },
   // ----- Capítulo 8½ -----
   { id: 'm32_1', ch: 32, who: 'coop', near: 1, t: 'Dois quartos', d: 'Depois da porta, os dois juntos sentem que precisam conversar. Fiquem juntos no píer.', on: 'dock', n: 1, lvl: 10, xp: 140, $: 60, pre: 'e_porta', cond: () => !W.after, cut: 'c32_ini' },
-  { id: 'm32_2', ch: 32, who: 'pietro', t: 'O que eu disse na primeira ligação', d: 'Mande um presente com um bilhete pra Ana Julia (caixa de correio ou na mão).', on: 'gift', n: 1, lvl: 10, xp: 80, $: 40, pre: 'm32_1', cond: () => !W.after,
+  { id: 'm32_2', ch: 32, who: 'pietro', t: 'Um bilhete do Pietro', d: 'Mande um presente com um bilhete pra Ana Julia (caixa de correio ou na mão).', on: 'gift', n: 1, lvl: 10, xp: 80, $: 40, pre: 'm32_1', cond: () => !W.after,
     end: [['pietro', '(No bilhete: "Você ainda tá aí? ... Então tá. Eu também.")']] },
-  { id: 'm32_3', ch: 32, who: 'ana', t: 'O que eu respondi', d: 'Mande um presente com um bilhete pro Pietro.', on: 'gift', n: 1, lvl: 10, xp: 80, $: 40, pre: 'm32_1', cond: () => !W.after,
-    end: [['ana', '(No bilhete: "Tô. Não desliga. Pode dormir que eu fico ouvindo.")']] },
-  { id: 'm32_4', ch: 32, who: 'coop', near: 1, t: 'Filme ao mesmo tempo', d: 'Joguem/assistam juntos na TV da sala, como nas noites de ligação em que davam play no mesmo segundo.', on: 'tv', n: 1, lvl: 10, xp: 120, $: 60, pres: ['m32_2', 'm32_3'], cond: () => !W.after,
-    end: [['ana', 'Lembra? "Três, dois, um, play." E você sempre apertava antes.'], ['pietro', 'Eu apertava antes porque queria chegar primeiro na parte que você ia rir.']] },
+  { id: 'm32_3', ch: 32, who: 'ana', t: 'Um bilhete da Ana Julia', d: 'Mande um presente com um bilhete pro Pietro.', on: 'gift', n: 1, lvl: 10, xp: 80, $: 40, pre: 'm32_1', cond: () => !W.after,
+    end: [['ana', '(No bilhete: "Tô aqui. Sempre.")']] },
+  { id: 'm32_4', ch: 32, who: 'coop', near: 1, t: 'Filme ao mesmo tempo', d: 'Joguem/assistam juntos na TV da sala, pra aproveitar a noite juntinhos.', on: 'tv', n: 1, lvl: 10, xp: 120, $: 60, pres: ['m32_2', 'm32_3'], cond: () => !W.after,
+    end: [['ana', 'Filme, pipoca e você do lado. Melhor programa do mundo.'], ['pietro', 'E eu ainda pego a pipoca toda.']] },
   { id: 'm32_5', ch: 32, who: 'coop', near: 1, t: 'Não desliga', d: 'À noite, os dois juntos no píer. A última conversa antes do despertar.', on: 'farol', n: 1, lvl: 10, xp: 260, $: 160, pre: 'm32_4', cond: () => !W.after, cut: 'c32_fim' }
 );
 // a história principal só anda depois desses capítulos a dois
@@ -194,7 +194,7 @@ Object.assign(CUTS, {
       ['narr', 'Noite sem vento. O lago parado feito espelho.'], ['ana', 'Neco... tá ouvindo?'], ['pietro', 'Tô. Achei que era o celular de alguém.'],
       ['ana', 'Não é celular. Vem da água.'], ['narr', 'Uma melodia baixinha, de violão, subia do fundo do lago. Lenta. Conhecida.'],
       ['pietro', 'Piquituxa, eu conheço essa música.'], ['ana', 'Eu também. Mas não consigo lembrar de onde.'],
-      ['pietro', 'Parece... a hora que eu tô quase dormindo.'], ['ana', 'Isso. Parece a hora que eu tô quase dormindo e escuto você respirando.'],
+      ['pietro', 'Parece... a hora que eu tô quase dormindo.'], ['ana', 'Isso. Parece casa.'],
       ['narr', 'Quando o Pietro levantou pra ir buscar a lanterna, a música parou. Quando ele voltou e sentou do lado dela, a música voltou.'],
       ['pietro', '...ok. Isso não é normal.'], ['ana', 'Vamos descobrir. Você pergunta por aí, eu pesquiso. Como sempre.'], ['pietro', 'Advogada e engenheiro. Ninguém segura.']] }]),
   c30_fim: () => longScene([
@@ -204,12 +204,12 @@ Object.assign(CUTS, {
       ['narr', 'Ela foi lá dentro e voltou com uma caixinha de madeira, com uma bailarina descascada em cima.'],
       ['neide', 'O Bento fez pra mim. Ele dizia que essa música era a nossa, de quando a gente dormia longe um do outro.'],
       ['ana', 'Longe? Vocês moravam longe?'], ['neide', 'Ele em Minas, eu aqui. Carta toda semana. E um rádio ligado na mesma estação à noite, pra dormir ouvindo a mesma coisa.'],
-      ['pietro', '(baixinho) Igual a gente na ligação.'], ['neide', 'Abre. Vocês dois. Juntos.']] },
+      ['pietro', '(baixinho) Igual a gente, no ano da distância.'], ['neide', 'Abre. Vocês dois. Juntos.']] },
     { map: 'town', spot: /^Floricultura/, npcs: ['neide'], z: 2.8, lines: [
       ['narr', 'Os dois giraram a chave juntos. A bailarina rodou. E tocou a mesma música do lago.'],
       ['ana', 'Neco... é a nossa música. Note por nota.'], ['neide', 'Não, minha filha. É a música de quem ama de longe. Cada casal escuta a sua.'],
       ['neide', 'O Bento dizia: o sonho só fica de pé enquanto os dois sonham juntos. Se um solta, ele desmancha.'],
-      ['pietro', 'Então a gente não solta.'], ['ana', 'Nunca soltou. Nem com 600 quilômetros no meio.'],
+      ['pietro', 'Então a gente não solta.'], ['ana', 'Nunca soltou. Nem com um ano de distância no meio.'],
       ['neide', 'Fiquem com ela. Ela tocou pra mim por quarenta anos. Agora é a vez de vocês.'],
       ['narr', 'Naquela noite, a caixinha ficou na mesinha do quarto. E tocou sozinha, bem baixinho, quando os dois dormiram.']] }]),
   c31_ini: () => longScene([
@@ -234,28 +234,28 @@ Object.assign(CUTS, {
       ['narr', 'Em cima da cerca, dois olhos amarelos brilharam no escuro. E sumiram.']] }]),
   c32_ini: () => longScene([
     { map: 'farm', at: [tc(28), tc(23)], sit: 1, dir: 3, big: '💞 Capítulo 8½: Em ligação', lines: [
-      ['ana', 'Neco. Aqueles dois quartos atrás da porta...'], ['pietro', 'Eu sei. O meu tinha a camiseta do meu time jogada na cadeira.'],
-      ['ana', 'E o meu tinha o carregador que eu vivo perdendo. E nos dois o celular dizia: "Em ligação: 7h32min".'],
-      ['pietro', 'Então é isso. A gente tá dormindo. Cada um na sua cidade. Na ligação.'], ['ana', 'E esse sítio todo... é onde a gente se encontra.'],
-      ['pietro', 'Isso te deixa triste?'], ['ana', 'Não. Me deixa com vontade de lembrar de tudo. Tudo que a gente falou nessas ligações.'],
-      ['pietro', 'Então vamos lembrar. Um de cada vez. Eu começo.']] }]),
+      ['ana', 'Neco. Aqueles dois quartos atrás da porta...'], ['pietro', 'Eu sei. Um era o meu. O outro, o seu.'],
+      ['ana', 'E nos dois o celular dizia: "Em ligação".'],
+      ['pietro', 'Então é isso. A gente tá sonhando. Cada um na sua cidade.'], ['ana', 'E esse sítio todo... é onde a gente se encontra.'],
+      ['pietro', 'Isso te deixa triste?'], ['ana', 'Não. Me deixa com vontade de aproveitar cada pedacinho daqui com você.'],
+      ['pietro', 'Então vamos aproveitar. Juntinhos.']] }]),
   c32_fim: () => longScene([
     { map: 'farm', at: [tc(28), tc(23)], night: 1, sit: 1, dir: 3, big: 'Não desliga', lines: [
       ['narr', 'A última noite antes de tudo mudar. O farol aceso. A caixinha de música tocando no bolso da Ana.'],
-      ['ana', 'Sabe o que eu mais gostava da ligação? Quando nenhum dos dois falava nada e mesmo assim ninguém desligava.'],
-      ['pietro', 'Eu ficava ouvindo você dormir e pensando: um dia vai ser do lado.'], ['ana', 'Um ano assim, Neco. Um ano inteiro.'],
+      ['ana', 'Sabe o que o ano da distância ensinou? Que amor de verdade aguenta qualquer quilômetro.'],
+      ['pietro', 'E que um dia vira do lado.'], ['ana', 'Um ano assim, Neco. Um ano inteiro.'],
       ['pietro', 'O ano mais longo e mais curto da minha vida.'], ['ana', 'Promete uma coisa?'], ['pietro', 'Qualquer coisa.']] },
     { map: 'farm', at: [tc(28), tc(23)], night: 1, sit: 1, dir: 3, z: 3, lines: [
       ['ana', 'Quando a gente acordar, se esse sítio sumir... promete que a gente constrói um de verdade?'],
       ['pietro', 'Prometo. Com horta, píer, dois cachorros e uma casinha à prova de trovão pro Paçoca.'], ['ana', 'E uma estante cheia de livro.'], ['pietro', 'E uma TV pra eu perder no videogame pra você.'],
       ['narr', 'O gato apareceu na ponta do píer, sentado, quieto, olhando os dois.'], ['gato', 'Miau. Quando vocês estiverem prontos. Sem pressa.'],
-      ['ana', 'Neco... não desliga, tá?'], ['pietro', 'Nunca desliguei.'],
+      ['ana', 'Neco... não solta minha mão, tá?'], ['pietro', 'Nunca soltei.'],
       ['narr', 'Agora o caminho tá aberto: o despertar espera por vocês, no quarto, juntos.']] }]),
   // cutscenes novas nos finais a dois que não tinham
   c_s_pi5: () => longScene([{ map: 'farm', at: [tc(28), tc(23)], sit: 1, dir: 3, big: 'Pôr do sol no píer', lines: [
     ['narr', 'O céu ficou laranja, depois rosa, depois roxo.'], ['ana', 'Neco, desculpa pelo ciúme da Valentina.'], ['pietro', 'Não pede desculpa. Eu gosto.'],
     ['ana', 'Gosta?'], ['pietro', 'É sinal que você ainda acha que alguém poderia me querer. Isso é ótimo pra autoestima.'], ['ana', 'Bobo.'],
-    ['pietro', 'Mas fica tranquila. Eu tenho uma Piquituxa. A vaga tá preenchida desde 2025.'], ['ana', 'Contrato vitalício?'], ['pietro', 'Com cláusula de multa altíssima. Você que redigiu.'],
+    ['pietro', 'Mas fica tranquila. Eu tenho uma Piquituxa. A vaga tá preenchida pra sempre.'], ['ana', 'Contrato vitalício?'], ['pietro', 'Com cláusula de multa altíssima. Você que redigiu.'],
     ['narr', 'O sol sumiu atrás das árvores. Nenhum dos dois quis levantar.']] }]),
   c_t_3: () => longScene([{ map: 'farm', at: [tc(33), tc(8)], big: 'Ninguém solta a mão de ninguém', lines: [
     ['narr', 'Encolhido atrás das galinhas, molhado e tremendo: o Paçoca.'], ['ana', 'PAÇOCA! Ai, meu Deus, vem cá, vem!'], ['pietro', 'Calma, deixa ele vir. Ele tá assustado.'],
@@ -333,24 +333,20 @@ Object.assign(CUTS, {
     ['ana', 'Igual a gente no começo: meio torto, meio sem saber, mas nasceu.'], ['pietro', 'E hoje olha: a horta inteira.'],
     ['ana', 'Hoje a gente é parceiro de roça.'], ['pietro', 'Parceiro de roça, de vida e de briga pelo controle da TV.'], ['ana', 'Essa última eu ganho sempre.'],
     ['narr', 'O Paçoca deitou no meio da horta, em cima dos tomates. Ninguém teve coragem de tirar ele.']] }]),
-  laco_2: () => longScene([{ map: 'house', at: [tc(8), tc(13)], sit: 1, big: '🎞️ Memória: A primeira chamada de vídeo', lines: [
-    ['narr', 'No sofá, a Ana achou uma foto antiga no celular: um print de chamada de vídeo, os dois com cara de sono.'], ['ana', 'Olha isso! A nossa primeira chamada de vídeo!'],
-    ['pietro', 'Eu tava tão nervoso que arrumei o quarto inteiro e só aparecia o teto.'], ['ana', 'Eu falei com o teto do seu quarto por meia hora.'],
-    ['pietro', 'Era um teto muito bonito.'], ['ana', 'E depois você dormiu. No meio de uma frase.'], ['pietro', 'Eu tava ouvindo! Juro! Fechei o olho pra ouvir melhor.'],
-    ['ana', 'Você roncou, Neco.'], ['pietro', 'Ronquei com carinho.'], ['ana', 'E eu fiquei ouvindo até dormir também. Foi aí que eu soube.'],
-    ['pietro', 'Soube o quê?'], ['ana', 'Que eu ia aguentar a distância. Se até o seu ronco me fazia companhia...'], ['pietro', 'Dupla imbatível. Até dormindo.']] }]),
+  laco_2: () => longScene([{ map: 'house', at: [tc(8), tc(13)], sit: 1, big: '🎞️ Memória: A primeira noite no sítio', lines: [
+    ['narr', 'No sofá, no meio das caixas da mudança, os dois lembraram da primeira noite no sítio.'], ['ana', 'Lembra? A gente chegou do casamento e não tinha nem lâmpada na sala.'],
+    ['pietro', 'Eu jurei que instalava em cinco minutos.'], ['ana', 'Levou duas horas.'], ['pietro', 'Era uma lâmpada muito complexa.'],
+    ['ana', 'E a gente jantou miojo no chão, à luz de lanterna de celular.'], ['pietro', 'Melhor jantar da minha vida.'], ['ana', 'Foi mesmo.'],
+    ['narr', 'O Paçoca, que tinha dormido em cima da caixa escrita "FRÁGIL", abriu um olho e voltou a dormir.'], ['pietro', 'Olha a gente hoje: casa arrumada, sítio crescendo.'], ['ana', 'Dupla imbatível, Neco.']] }]),
   laco_3: () => longScene([{ map: 'house', at: [tc(5), tc(7)], big: '🎞️ Memória: A carta de 16 páginas', lines: [
-    ['narr', 'Dentro da gaveta da mesinha, um envelope gordo, gasto de tanto abrir.'], ['pietro', 'Você guardou a carta?'], ['ana', 'Guardar? Eu leio quando tô com saudade. Já li umas cinquenta vezes.'],
-    ['pietro', 'Dezesseis páginas, Piquituxa. Eu achei que você ia desistir na terceira.'], ['ana', 'Eu li tudo de uma vez. De madrugada. Chorando na página 9.'],
-    ['pietro', 'A página 9 é a da viagem?'], ['ana', 'É a que você escreveu: "se eu pudesse, eu ia a pé até aí".'], ['pietro', 'E ia mesmo. Já tinha olhado no mapa: dava 8 dias de caminhada.'],
-    ['ana', 'Você pesquisou isso?!'], ['pietro', 'Engenheiro. Eu pesquiso tudo.'], ['ana', 'Por que 16 páginas e não 17?'],
-    ['pietro', 'Porque a 17 eu queria falar pessoalmente.'], ['ana', '...e falou?'], ['pietro', 'Tô falando todo dia desde então. Cúmplices, lembra?']] }]),
+    ['narr', 'Na gaveta da mesinha do quarto, um envelope gordo: a carta de 16 páginas.'], ['pietro', 'Você trouxe a carta pro sítio?'], ['ana', 'Claro. Ela vai comigo pra todo lugar.'],
+    ['pietro', 'Dezesseis páginas, Piquituxa.'], ['ana', 'E eu li todas.'], ['pietro', 'Valeu cada linha?'], ['ana', 'Cada uma.'],
+    ['ana', 'Por que 16 e não 17?'], ['pietro', 'Porque o resto eu falo pessoalmente. Todo dia.'], ['narr', 'Ela guardou a carta de volta, com todo cuidado do mundo.'], ['ana', 'Cúmplices, Neco.'], ['pietro', 'Cúmplices.']] }]),
   laco_4: () => longScene([{ map: 'town', spot: /^Fonte da praça/, big: '🎞️ Memória: Cara de palhaço', lines: [
     ['narr', 'Na praça, um palhaço de festa fazia bichinhos de balão pra criançada.'], ['ana', 'Neco. Olha. É você.'], ['pietro', 'Lá vem.'],
-    ['ana', 'Desculpa, mas é. Você tem cara de palhaço. Eu sempre disse.'], ['pietro', 'Você disse isso no nosso SEGUNDO encontro.'], ['ana', 'E você riu tanto que ficou vermelho, que nem nariz de palhaço.'],
-    ['pietro', 'E foi aí que você se apaixonou?'], ['ana', 'Foi. Eu pensei: esse menino ri de si mesmo. Com ele a vida vai ser leve.'],
+    ['ana', 'Desculpa, mas é. Cara de palhaço. Eu sempre digo.'], ['pietro', 'E eu sempre rio.'], ['ana', 'É por isso que eu gosto. Você ri de si mesmo. Com você a vida é leve.'],
     ['pietro', 'Então ser palhaço deu certo.'], ['ana', 'Deu muito certo. O meu palhaço preferido.'], ['narr', 'O palhaço da praça fez um coração de balão vermelho e entregou pros dois sem falar nada.'],
-    ['pietro', 'Até ele percebeu.'], ['ana', 'Almas gêmeas, Neco. Uma advogada séria e um palhaço engenheiro.']] }]),
+    ['pietro', 'Até ele percebeu.'], ['ana', 'Almas gêmeas, Neco.']] }]),
   laco_5: () => longScene([{ map: 'farm', at: [tc(28), tc(23)], night: 1, sit: 1, dir: 3, big: '🎞️ Memória: Sonhadores', lines: [
     ['narr', 'O farol aceso. A caixinha de música tocando. O gato dormindo enrolado no último degrau do píer.'], ['ana', 'Você acha que a Dona Neide e o Bento sentavam aqui também?'],
     ['pietro', 'Com certeza. A pedra tem o B e o N riscados.'], ['ana', 'Quarenta anos depois e o lugar ainda lembra deles.'], ['pietro', 'Quarenta anos depois, alguém vai sentar aqui e achar um P e um A.'],
@@ -362,8 +358,7 @@ Object.assign(CUTS, {
       ['narr', 'Na igreja vazia, só os dois e o Padre Antônio arrumando as flores.'], ['padre', 'Vieram rezar ou vieram casar de novo? Porque toda vez que vocês entram aqui parece casamento.'],
       ['ana', 'Viemos agradecer, Padre.'], ['pietro', 'Por tudo. Pela distância, que ensinou a gente a esperar. E pelo agora, que ensinou a aproveitar.']] },
     { map: 'farm', at: [tc(22), tc(12)], z: 2.2, lines: [
-      ['narr', 'Na volta pra casa, de mãos dadas pela estrada de terra.'], ['ana', 'Neco, lembra do que eu mais tinha medo?'], ['pietro', 'Que a distância fosse maior que a gente.'],
-      ['ana', 'E não foi.'], ['pietro', 'Nunca chegou nem perto. Um ano de distância, e a vida inteira de perto.'], ['ana', 'Essa frase você ensaiou.'],
+      ['narr', 'Na volta pra casa, de mãos dadas pela estrada de terra.'], ['ana', 'Neco, um ano de distância... e olha a gente aqui.'], ['pietro', 'Um ano de distância, e a vida inteira de perto.'], ['ana', 'Essa frase você ensaiou.'],
       ['pietro', 'Ensaiei. Trinta vezes. No espelho. Com cara de palhaço.'], ['ana', 'Eu te amo, sabia?'], ['pietro', 'Sabia. Mas fala de novo.'], ['ana', 'Eu te amo. Pra sempre.'],
       ['narr', 'E o Sítio Sonho Nosso, inteiro, pareceu concordar.']] }])
 });

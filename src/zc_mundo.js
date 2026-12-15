@@ -38,7 +38,7 @@ const ARRIVE = {
   positano: [['narr', 'Casinhas coloridas penduradas no penhasco, descendo até o mar azul.'], ['ana', 'Neco... isso é real?'], ['pietro', 'É sonho. Mas a gente tá junto, então conta como real.'], ['ana', 'Praia E Itália. Você me conhece.']],
   gordes: [['narr', 'Uma vila de pedra no alto do morro e campos de lavanda até onde a vista alcança.'], ['ana', 'O cheiro, Neco! Cheiro de lavanda no ar inteiro!'], ['pietro', 'Vou te comprar um saquinho de lavanda pra cada gaveta da casa.'], ['ana', 'A gente tem muitas gavetas.'], ['pietro', 'Eu sei. Eu montei todas.']],
   grindelwald: [['narr', 'Montanhas de neve, chalés de madeira e um sino de vaca tocando lá longe.'], ['pietro', 'Piquituxa, tá frio.'], ['ana', 'Vem cá que eu te esquento.'], ['pietro', 'Tá muito frio. Vou precisar de muito abraço.'], ['ana', 'Espertinho.']],
-  oia: [['narr', 'Casinhas brancas e cúpulas azuis sobre o mar da Grécia. O vento cheira a sal.'], ['ana', 'É igual as fotos que eu salvava quando a gente namorava de longe.'], ['pietro', 'Você mandava todas pra mim com a legenda "um dia".'], ['ana', 'E hoje é o dia.']],
+  oia: [['narr', 'Casinhas brancas e cúpulas azuis sobre o mar da Grécia. O vento cheira a sal.'], ['ana', 'Parece cartão-postal, Neco.'], ['pietro', 'E a gente tá dentro dele.'], ['ana', 'Que dia lindo.']],
   kyoto: [['narr', 'Templos de madeira, lanternas vermelhas e pétalas de cerejeira voando devagar.'], ['ana', 'Neco, que silêncio bonito.'], ['pietro', 'Até o vento aqui é educado.'], ['ana', 'Vamos andar de mãos dadas e não falar nada um pouquinho?'], ['pietro', 'Vamos.']],
   montecarlo: [['narr', 'Iates, prédios elegantes e... aquilo é uma curva de Fórmula 1?'], ['pietro', 'PIQUITUXA. É A CURVA DO GRAND HOTEL.'], ['ana', 'Respira, Neco.'], ['pietro', 'Eu tô respirando! Tô respirando muito!'], ['ana', 'Eu sabia que ia valer a pena só pra ver você assim.']]
 };
@@ -166,7 +166,7 @@ Object.assign(CUTS, {
     { map: D.id, at: [tc(20), tc(13)], npcs: [n0.id], z: 2.4, lines: [[n0.id, n0.lines[0]], [n0.id, n0.lines[1] || 'Fiquem à vontade!'], ['ana', 'Neco, a gente tem que conhecer tudo.'], ['pietro', 'Tudo. A comida, a fonte, a feirinha, o músico da praça...'], ['narr', 'Dica: do lado leste tem fonte dos desejos, músico pra dançar, feirinha e banco do casal.']] }]); },
   tripDance: () => { const [D, txt] = DANCE_D; return longScene([{ map: D.id, at: [tc(45), tc(16)], big: '💃 ' + (STREET[D.id] || ['Dança'])[0], z: 2.6, lines: [
     ['narr', txt], ['ana', 'Neco, dança comigo.'], ['pietro', 'Aqui? Na frente de todo mundo?'], ['ana', 'Ninguém conhece a gente aqui.'], ['pietro', 'Bom argumento.'],
-    ['narr', 'Um passo pra cá, um passo pra lá. O Pietro pisou no pé dela duas vezes. Ela riu nas duas.'], ['ana', 'Lembra quando a gente dançava na chamada de vídeo? Cada um no seu quarto?'], ['pietro', 'Eu batia no guarda-roupa toda vez.'], ['ana', 'Agora tem espaço.'], ['pietro', 'Agora tem você.'], ['narr', 'Quando a música acabou, umas pessoas aplaudiram. A Ana Julia fez reverência. O Pietro ficou vermelho igual nariz de palhaço.']] }]); }
+    ['narr', 'Um passo pra cá, um passo pra lá. O Pietro pisou no pé dela duas vezes. Ela riu nas duas.'], ['ana', 'Com você eu danço até sem música.'], ['pietro', 'Ainda bem, porque eu não acho o ritmo.'], ['ana', 'O ritmo é a gente, Neco.'], ['pietro', 'Então tá no ritmo certo.'], ['narr', 'Quando a música acabou, umas pessoas aplaudiram. A Ana Julia fez reverência. O Pietro ficou vermelho igual nariz de palhaço.']] }]); }
 });
 
 function romaExtras(m) {

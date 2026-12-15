@@ -25,7 +25,7 @@ const LONG = {
       ['ana', 'Obrigada. Mas voltando: "Pi"?'], ['vale', 'Eu chamo todo mundo de apelido, juro! O padre eu chamo de Tonhão. O Seu Zé eu chamo de Zezinho.'], ['ana', 'O padre deixa você chamar ele de Tonhão?'], ['vale', 'Ele ainda não sabe.']] },
     { map: 'town', spot: /^Fonte da praça/, npcs: ['vale'], z: 2.8, lines: [
       ['ana', 'Hm. Vamos resolver como pessoas civilizadas. Na quadra.'], ['vale', 'Na quadra?'], ['ana', 'Uma partida de vôlei. Se eu ganhar, o apelido dele é só meu.'], ['vale', 'Fechado! Mas aviso: eu fui do time da escola, hein!'],
-      ['ana', 'E eu fui do time da faculdade. E do time do condomínio. E do time da praia.'], ['vale', '...eu tô começando a ficar com medo.'], ['narr', 'Lá do mercado, o Pietro olhava as duas sem entender por que a esposa estava alongando o braço.']] }],
+      ['ana', 'E eu tenho um bom motivo pra ganhar. Ele tem nome e mora comigo.'], ['vale', '...eu tô começando a ficar com medo.'], ['narr', 'Lá do mercado, o Pietro olhava as duas sem entender por que a esposa estava alongando o braço.']] }],
   s_pi3: [
     { map: 'town', spot: /^Quadra/, npcs: ['vale'], big: 'Depois do duelo', lines: [
       ['narr', 'Cinco a três. A última cortada da Ana Julia quase derrubou a rede.'], ['vale', 'Tá bom, tá bom! Você joga demais! Eu me rendo!'], ['ana', '(ofegante) Eu... avisei.'],
@@ -43,7 +43,7 @@ const LONG = {
       ['narr', 'O céu ficou laranja, depois rosa, depois roxo.'], ['pietro', 'Sabe que só existe uma Piquituxa no mundo, né?'], ['ana', 'Eu sei, Neco.'], ['ana', 'Desculpa pelo ciúme da Valentina. Eu fiz uma tempestade num copo d\'água.'],
       ['pietro', 'Não pede desculpa.'], ['ana', 'Eu fiquei com ciúmes porque eu te amo demais.'], ['pietro', 'E eu amo seu ciúme.'], ['ana', 'Ama?'], ['pietro', 'Amo. Quer dizer que você ainda acha que eu sou disputado. Faz bem pro ego.'], ['ana', 'Bobo.']] },
     { map: 'farm', at: PIER, sit: 1, dir: 3, z: 2.9, lines: [
-      ['pietro', 'Mas fica tranquila. A vaga tá preenchida desde 2025.'], ['ana', 'Contrato vitalício?'], ['pietro', 'Com cláusula de multa altíssima. Você que redigiu.'], ['ana', 'Eu redijo bem.'],
+      ['pietro', 'Mas fica tranquila. A vaga tá preenchida pra sempre.'], ['ana', 'Contrato vitalício?'], ['pietro', 'Com cláusula de multa altíssima. Você que redigiu.'], ['ana', 'Eu redijo bem.'],
       ['pietro', 'A gente ficou um ano inteiro longe, Piquituxa. Ninguém chegou nem perto de abalar a gente. Não vai ser um "Pi" que vai.'], ['ana', 'Um ano inteiro. E eu achando que ia morrer de saudade.'], ['pietro', 'E aqui estamos. No mesmo píer.'],
       ['narr', 'O sol se pôs devagar, como se o sonho quisesse que aquele momento durasse mais.']] }],
   n_boneco: [
@@ -56,8 +56,7 @@ const LONG = {
       ['narr', 'Meia-noite. Velas acesas, cheiro de panetone vindo da casa da Dona Cida, a vila inteira na igreja.'], ['padre', 'Feliz Natal, Pietro e Ana Julia! Que o menino Jesus abençoe vocês.'], ['cida', 'Ai, olha eles! O primeiro Natal casados! Eu trouxe rabanada!'],
       ['ana', 'Neco, é o melhor Natal da minha vida.'], ['pietro', 'Você diz isso todo ano.'], ['ana', 'E todo ano é verdade!']] },
     { map: 'town', at: CHURCH, z: 2.9, lines: [
-      ['ana', 'Sabe do que eu mais lembro do Natal que a gente passou longe?'], ['pietro', 'Da chamada de vídeo que travou bem na hora da meia-noite?'], ['ana', 'Isso! A gente se desejou feliz Natal com a cara congelada.'], ['pietro', 'Você ficou congelada de boca aberta por um minuto inteiro.'],
-      ['ana', 'E você esperou. Não desligou.'], ['pietro', 'Eu nunca desligo, Piquituxa.'], ['ana', 'Esse ano não precisa de ligação.'], ['pietro', 'Esse ano eu posso te dar um abraço de verdade. Feliz Natal.'], ['narr', 'Lá fora, começou a nevar de novo. Em pleno verão. Ninguém reclamou.']] }],
+      ['ana', 'Sabe o melhor desse Natal?'], ['pietro', 'A rabanada da Dona Cida?'], ['ana', 'Também. Mas o melhor é você do lado.'], ['pietro', 'Primeiro Natal na nossa casa, Piquituxa.'], ['ana', 'O primeiro de muitos.'], ['pietro', 'Feliz Natal.'], ['narr', 'Lá fora, começou a nevar de novo. Em pleno verão. Ninguém reclamou.']] }],
   b_ana1: [
     { map: 'town', spot: /^Fonte da praça/, npcs: ['cida', 'lucia', 'ze'], big: '🤫 Operação surpresa', lines: [
       ['pietro', 'Pessoal, reunião secreta. Ninguém pode contar pra Ana Julia.'], ['cida', 'Eu sou um túmulo, meu filho.'], ['lucia', 'A Cida contou pra vila inteira que o Zé pintou o cabelo.'], ['ze', 'E eu nem pintei!'],
@@ -73,10 +72,10 @@ const LONG = {
   t_3: [
     { map: 'farm', at: COOP, big: 'Ninguém solta a mão de ninguém', lines: [
       ['narr', 'Dentro do galinheiro, encolhido, molhado e tremendo: o Paçoca.'], ['ana', 'PAÇOCA! Seu bobo, a gente ficou desesperado!'], ['pietro', 'Espera, Piquituxa. Olha embaixo dele.'],
-      ['narr', 'Debaixo da barriguinha do Paçoca, quatro pintinhos secos e quentinhos.'], ['pietro', 'Ele tava protegendo os pintinhos da chuva.'], ['ana', '...Ele é igual você. Faz drama, mas tem o coração enorme.'], ['pietro', 'Eu não faço drama.'], ['ana', 'Você chorou no final de Toy Story 3. Duas vezes.']] },
+      ['narr', 'Debaixo da barriguinha do Paçoca, quatro pintinhos secos e quentinhos.'], ['pietro', 'Ele tava protegendo os pintinhos da chuva.'], ['ana', '...Ele é igual você. Faz drama, mas tem o coração enorme.'], ['pietro', 'Eu não faço drama.'], ['ana', 'Faz sim. Um drama lindo.']] },
     { map: 'house', at: SOFA, sit: 1, z: 2.6, lines: [
-      ['narr', 'Naquela noite, depois de um banho e muito cafuné, os três dormiram amontoados no sofá.'], ['ana', 'Neco... quando eu achei que tinha perdido ele, eu pensei em você.'], ['pietro', 'Em mim?'], ['ana', 'Na época da distância. Toda vez que a ligação caía, eu sentia isso. Esse aperto.'],
-      ['pietro', 'E toda vez eu ligava de volta.'], ['ana', 'Toda vez.'], ['pietro', 'Ninguém solta a mão de ninguém. Nem do Paçoca.'], ['narr', 'O Paçoca roncou alto. Os dois riram baixinho pra não acordar ele.']] }],
+      ['narr', 'Naquela noite, depois de um banho e muito cafuné, os três dormiram amontoados no sofá.'], ['ana', 'Neco... quando eu achei que tinha perdido ele, deu um aperto enorme.'], ['pietro', 'Em mim também.'], ['ana', 'Promete que ninguém dessa casa se perde nunca mais?'],
+      ['pietro', 'Prometo. Ninguém solta a mão de ninguém. Nem do Paçoca.'], ['narr', 'O Paçoca roncou alto. Os dois riram baixinho pra não acordar ele.']] }],
   e_gato: [
     { map: 'farm', at: [tc(14), tc(15)], big: '🐈 O gato que fala', lines: [
       ['narr', 'Noite de lua cheia. Em cima da cerca da horta, um gato preto e branco, de bigode comprido, olhando fixo.'], [null, 'Psiu. Gatinho. Vem cá.'], ['gato', 'Boa noite.'], [null, '...'], [null, 'O GATO FALOU.'],
@@ -94,7 +93,7 @@ const LONG = {
       ['narr', 'No ateliê, onde sempre houve uma parede, agora havia uma porta de madeira azul.'], ['pietro', 'Isso não tava aqui ontem.'], ['ana', 'Não tava aqui hoje de manhã.'], ['pietro', 'A maçaneta não gira.'], ['ana', 'Segura comigo.'],
       ['narr', 'As duas mãos na maçaneta. Ela girou.'], ['narr', 'Atrás da porta: dois quartos. Um em cada lado de uma cidade. Em cada cama, alguém dormindo. Em cada cama, um celular aceso: "Em ligação".']] },
     { map: 'house', at: [tc(12), tc(8)], z: 3, lines: [
-      ['pietro', 'Piquituxa... esse quarto é o meu. O de verdade. Olha a camiseta na cadeira.'], ['ana', 'E aquele é o meu. Meu carregador no chão... meu travesseiro de unicórnio...'], ['ana', 'A gente... tá dormindo na ligação?'], ['pietro', 'Todo esse tempo. Cada um na sua cama, longe. E aqui, juntos.'],
+      ['pietro', 'Piquituxa... esse quarto é o meu. O de verdade.'], ['ana', 'E aquele é o meu.'], ['ana', 'A gente... tá dormindo na ligação?'], ['pietro', 'Todo esse tempo. Cada um na sua cama, longe. E aqui, juntos.'],
       ['ana', 'Neco, eu tô com medo. E se a gente acordar e tudo isso sumir?'], ['pietro', 'O sítio pode sumir. A gente não.'], ['gato', 'Ele tem razão.'], ['ana', 'Sr. Bigode!'],
       ['gato', 'Quando estiverem prontos, durmam juntos no quarto do sítio. E acordem.'], ['gato', 'Sem pressa. O sonho espera. Mas a vida lá fora também.'], ['narr', 'A porta se fechou sozinha. Devagar. Como quem respeita uma decisão difícil.']] }],
   v_1: [

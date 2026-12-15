@@ -27,7 +27,7 @@ const VSTORY = {
     [['lucia', 'Pietro, posso falar uma coisa séria?'], ['pietro', 'Pode...'], ['lucia', 'Seu cabelo. Me deixa dar um jeito nele um dia.'], ['ana', 'NÃO. Eu gosto do redemoinho dele.'], ['lucia', 'Tá vendo? Isso é amor. Ela ama até o redemoinho.'], ['pietro', 'Ela ama até minha cara de palhaço.']]
   ],
   marcos: [
-    [['marcos', 'Pietro, papo reto: como você sabia que a Ana Julia era a pessoa certa?'], ['pietro', 'Quando eu fiquei um ano longe e não tive vontade de olhar pra mais ninguém.'], ['marcos', 'Um ano inteiro?'], ['pietro', 'Um ano. Ligação toda noite. Às vezes a gente só dormia, sem falar nada.'], ['marcos', 'Eu fico com saudade da Vale se ela vai no mercado.'], ['ana', 'Isso é bonitinho, Marcos.'], ['marcos', 'É ridículo, Ana Julia. Mas é bonitinho também.']],
+    [['marcos', 'Pietro, papo reto: como você sabia que a Ana Julia era a pessoa certa?'], ['pietro', 'Quando eu fiquei um ano longe e não tive vontade de olhar pra mais ninguém.'], ['marcos', 'Um ano inteiro?'], ['pietro', 'Um ano inteiro. E valeu cada dia.'], ['marcos', 'Eu fico com saudade da Vale se ela vai no mercado.'], ['ana', 'Isso é bonitinho, Marcos.'], ['marcos', 'É ridículo, Ana Julia. Mas é bonitinho também.']],
     [['marcos', 'Vou pedir a Valentina em casamento.'], ['ana', 'AAAAAAA!'], ['marcos', 'Calma! É segredo! Só daqui uns meses.'], ['pietro', 'Precisa de ajuda com o discurso?'], ['marcos', 'Preciso de ajuda pra não chorar no discurso.'], ['pietro', 'Aí não tem jeito, cara. Eu chorei no meu. A gente chora.']]
   ],
   vale: [
@@ -35,7 +35,7 @@ const VSTORY = {
     [['vale', 'O Marcos tá estranho. Escondendo coisa.'], ['pietro', '(Não fala nada, Pietro. Não fala nada.)'], ['vale', 'Pietro, você tá suando.'], ['pietro', 'Tá calor.'], ['vale', 'Tá nublado.'], ['ana', 'Vale, olha aquele passarinho!'], ['narr', 'Segredo salvo. Por pouco.']]
   ],
   padre: [
-    [['padre', 'Sabem quantos casamentos eu já celebrei nessa vila?'], ['pietro', 'Uns cem?'], ['padre', '312. E sabem o que eu aprendi?'], ['padre', 'Que os casais que duram não são os que nunca brigam. São os que fazem as pazes rápido.'], ['ana', 'A gente faz as pazes antes de dormir. Sempre.'], ['padre', 'Então vocês vão longe. Bem longe.'], ['padre', 'E não esqueçam a missa de domingo. Eu conto quem falta.']],
+    [['padre', 'Sabem quantos casamentos eu já celebrei nessa vila?'], ['pietro', 'Uns cem?'], ['padre', '312. E sabem o que eu aprendi?'], ['padre', 'Que os casais que duram não são os que nunca brigam. São os que fazem as pazes rápido.'], ['ana', 'Anotado, Padre. Pazes rápidas.'], ['padre', 'Então vocês vão longe. Bem longe.'], ['padre', 'E não esqueçam a missa de domingo. Eu conto quem falta.']],
     [['padre', 'Vou confessar uma coisa: eu sei que a Valentina me chama de Tonhão.'], ['ana', 'O senhor sabe?!'], ['padre', 'Padre sabe tudo, minha filha. Faz parte do pacote.'], ['padre', 'E eu gosto. Ninguém me chamava de nada desde o seminário.'], ['pietro', 'Então pode ser Padre Tonhão?'], ['padre', 'Só fora da igreja, meu filho. Dentro, respeito.']]
   ],
   tico: [
