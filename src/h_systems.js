@@ -86,7 +86,7 @@ function openSell() {
   const inv = W.inv[ME] || {}, keys = Object.keys(inv).filter(k => inv[k] > 0 && IT[k] && IT[k].p > 0);
   const b = openModal('Caixa de vendas', keys.length ? `<p style="margin-top:0">O caminhão passa e paga na hora.</p><div class="grid">${keys.map(k => itemBtn(k, inv[k], `<small>R$ ${IT[k].p} cada</small><div class="row"><button data-s1="${k}">Vender 1</button><button class="pri" data-sa="${k}">Vender tudo</button></div>`)).join('')}</div>` : '<p>Nada pra vender agora.</p>');
   paintIcons(b);
-  const sell = (k, n) => { n = Math.min(n, invN(k)); if (!n) return; invAdd(k, -n); earn(IT[k].p * n); addXp(Math.ceil(n / 2)); sfx('coin'); for (let i = 0; i < n; i++) ev('sell', { it: k }); openSell(); };
+  const sell = (k, n) => { n = Math.min(n, invN(k)); if (!n) return; invAdd(k, -n); earn(IT[k].p * n); soldAdd(IT[k].p * n); addXp(Math.ceil(n / 2)); sfx('coin'); for (let i = 0; i < n; i++) ev('sell', { it: k }); openSell(); };
   b.querySelectorAll('[data-s1]').forEach(x => x.onclick = () => sell(x.dataset.s1, 1));
   b.querySelectorAll('[data-sa]').forEach(x => x.onclick = () => sell(x.dataset.sa, 999));
 }

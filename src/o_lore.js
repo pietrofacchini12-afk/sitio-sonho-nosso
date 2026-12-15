@@ -223,7 +223,7 @@ function openBoard() {
   const b = openModal('Quadro de pedidos da Vila Aurora', h); paintIcons(b);
   b.querySelectorAll('[data-rq]').forEach(x => x.onclick = () => {
     const r = requestsToday().find(q => q.k === x.dataset.rq); if (!r || W.req[r.k] || invN(r.it) < r.q) return;
-    invAdd(r.it, -r.q); patch({ req: { [r.k]: ME } }); earn(r.$); addXp(r.xp); addFr(r.who, 25); stat('req'); sfx('coin'); ev('request', { it: r.it });
+    invAdd(r.it, -r.q); patch({ req: { [r.k]: ME } }); earn(r.$); soldAdd(r.$); addXp(r.xp); addFr(r.who, 25); stat('req'); sfx('coin'); ev('request', { it: r.it });
     toast(NPCS[r.who].n + ' agradece! +R$ ' + r.$); openBoard();
   });
 }

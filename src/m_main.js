@@ -38,7 +38,7 @@ function begin() {
   $('start').style.display = 'none'; paused = false;
   { const ow = typeof curWorldObj === 'function' && curWorldObj(); if (ow && ow.type === 'online' && !lsGet('meLock', null)) lsSet('meLock', ME); }
   if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); addNatureObjects(); DEST.forEach(buildDest); addPeopleObjects(); addLifeObjects(); addFarmGrowthObjects(); }
-  furnInit(); furnSync(true); try { landInit(); } catch (e) { } try { claimChar(); } catch (e) { }
+  furnInit(); furnSync(true); try { landInit(); } catch (e) { } try { soldInit(); } catch (e) { } try { claimChar(); } catch (e) { }
   if (!W.flags.love0) patch({ love: (W.love || 0) + 1, flags: { love0: 1 } });
   if (!W.flags.colInit) { const c = {}; for (const ch of ['pietro', 'ana']) for (const k in (W.inv[ch] || {})) if (W.inv[ch][k] > 0 && IT[k]) c[k] = 1; patch({ col: c, flags: { colInit: 1 } }); }
   if (W.dogs.d0 && W.dogs.d0.breed === 'caramelo' && !W.flags.dachs) { patch({ dogs: { d0: { breed: 'salsicha' } }, flags: { dachs: 1 } }); }

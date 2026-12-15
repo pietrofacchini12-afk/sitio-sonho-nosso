@@ -152,7 +152,7 @@ function storyHelpHtml() {
     if (top.who === 'coop' && !partnerOnline()) h += '<br>💞 Essa precisa dos dois online e perto um do outro. Mande o link do sítio online pro seu amor (Menu → 🌐 Online juntos).';
     h += '<br>' + guideBtn(top);
   } else {
-    const next = MISSIONS.filter(m => m.ch > 0 && !W.done[m.id] && (!m.after || W.after) && !(m.pre && !W.done[m.pre]) && !(m.pres && !m.pres.every(p => W.done[p]))).sort((a, b) => (a.lvl || 1) - (b.lvl || 1) || a.ch - b.ch)[0];
+    const next = MISSIONS.filter(m => m.ch > 0 && !W.done[m.id] && (!m.cond || m.cond()) && (!m.after || W.after) && !(m.pre && !W.done[m.pre]) && !(m.pres && !m.pres.every(p => W.done[p]))).sort((a, b) => (a.lvl || 1) - (b.lvl || 1) || a.ch - b.ch)[0];
     if (!next) h += 'Vocês viram toda a história até aqui! Continuem cuidando do sítio, viajando e achando os segredos nas moitas.';
     else if (next.lvl && level() < next.lvl) h += `O próximo capítulo (<b>${esc(CHAPTERS[next.ch] || '')}</b>) começa no <b>nível ${next.lvl}</b>. Pra subir: plantem e colham, vendam na caixa de vendas, façam as encomendas do 📋 Quadro de pedidos na vila, as missões do dia e treinem na academia.`;
     else if (next.month !== undefined && gameClock().m !== next.month) { const c = gameClock(); const mm = (next.month - c.m + 12) % 12; h += `A próxima parte (<b>${esc(next.t)}</b>) acontece em <b>${MONTHS[next.month]}</b> no calendário do jogo, daqui a uns ${mm} ${mm === 1 ? 'mês' : 'meses'} (cada mês do jogo dura 7 dias). Enquanto isso, aproveitem as outras missões.`; }
@@ -204,7 +204,7 @@ function openStand() {
   b.onclick = e => {
     const x = e.target.closest('button'); if (!x) return;
     if (x.dataset.put) standPick(+x.dataset.put);
-    if (x.dataset.get) { const s = standSlots()['s' + x.dataset.get]; if (s && s.k && s.at <= Date.now()) { patch({ stand: { ['s' + x.dataset.get]: { k: '' } } }); earn(s.p); addXp(Math.max(2, Math.round(s.p / 20))); sfx('coin'); ev('stand', {}); openStand(); } }
+    if (x.dataset.get) { const s = standSlots()['s' + x.dataset.get]; if (s && s.k && s.at <= Date.now()) { patch({ stand: { ['s' + x.dataset.get]: { k: '' } } }); earn(s.p); soldAdd(s.p); addXp(Math.max(2, Math.round(s.p / 20))); sfx('coin'); ev('stand', {}); openStand(); } }
     if (x.dataset.back) { const s = standSlots()['s' + x.dataset.back]; if (s && s.k) { patch({ stand: { ['s' + x.dataset.back]: { k: '' } } }); invAdd(s.k, s.n); toast('Voltou pra mochila.'); openStand(); } }
   };
 }
