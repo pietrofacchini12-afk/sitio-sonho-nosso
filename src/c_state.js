@@ -10,7 +10,7 @@ let PARTNER = null;       // presença do outro {c,m,x,y,d,mv,t}
 const LS = (() => { try { const k = '__t'; localStorage.setItem(k, 1); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
 // mundos (estilo Minecraft): cada mundo guarda o próprio progresso. O mundo 'main' é o jogo salvo de antes (chaves sem prefixo).
 let CUR_WORLD = null;
-const WORLD_KEYS = /^(world|world_bak|paintings|gifts|chatlog)$|^(owned_|seenWedding_|tutg_|pos_|chatSeen_|olSeen_)/;
+const WORLD_KEYS = /^(world|world_bak|paintings|gifts|chatlog|meLock)$|^(owned_|seenWedding_|tutg_|pos_|chatSeen_|olSeen_)/;
 function lsKey(k) { return CUR_WORLD && CUR_WORLD !== 'main' && WORLD_KEYS.test(k) ? 'ssn_w' + CUR_WORLD + '_' + k : 'ssn_' + k; }
 function lsGet(k, d) { try { const v = LS && LS.getItem(lsKey(k)); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function lsSet(k, v) { try { LS && LS.setItem(lsKey(k), JSON.stringify(v)); } catch (e) { } }
@@ -175,6 +175,7 @@ function sendPresence(force) {
   lastPres = t; lastPresStr = str;
   try { ROOM.presence(s); } catch (e) { }
 }
+setInterval(() => { try { sendPresence(true); } catch (e) { } }, 10000); // batimento, mesmo com o jogo pausado
 function partnerOnline() { return !!PARTNER; }
 function partnerNear(r = 6) { return partnerOnline() && PARTNER.m === curMap.id && Math.hypot(PARTNER.x - player.x, PARTNER.y - player.y) <= r * TS; }
 

@@ -13,6 +13,13 @@ function showStart(force) {
   cancelAnimationFrame(startRAF); loop();
 }
 function choose(c) {
+  const ow = typeof curWorldObj === 'function' && curWorldObj(), online = ow && ow.type === 'online';
+  if (online) {
+    const lock = lsGet('meLock', null);
+    if (lock && lock !== c) { toast('Neste mundo online você é ' + CH[lock].name + '. Cada um joga com o seu personagem.', 4000); return; }
+    if (PARTNER && PARTNER.c === c) { toast(CH[c].name + ' já está jogando neste mundo. Escolha o outro personagem.', 4000); return; }
+    lsSet('meLock', c);
+  }
   ME = c; lsSet('me', c);
   if (!ART.ok) { $('startNote').textContent = 'Carregando a arte do jogo…'; return; }
   if (!worldIsReady) { $('startNote').textContent = 'Carregando o mundo… só um instante.'; return; }
@@ -27,6 +34,7 @@ function worldReady() {
 }
 function begin() {
   $('start').style.display = 'none'; paused = false;
+  { const ow = typeof curWorldObj === 'function' && curWorldObj(); if (ow && ow.type === 'online' && !lsGet('meLock', null)) lsSet('meLock', ME); }
   if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); addNatureObjects(); DEST.forEach(buildDest); addPeopleObjects(); addLifeObjects(); }
   furnInit(); furnSync(true);
   if (!W.flags.love0) patch({ love: (W.love || 0) + 1, flags: { love0: 1 } });
@@ -43,6 +51,7 @@ function begin() {
   if (seen && !tutDone()) setTimeout(() => { if (!csOn) startTutorial(); }, 1200);
 }
 function onRemoteWorld() {
+  if (!curMap || !player) return; // ainda na tela de quem joga
   furnSync(); if (decoOn) decoUI();
   const n = Object.keys(W.dogs).length; if (n !== dogCount) { dogCount = n; placeDogs(); }
   if (W.after && staticCache.farm === undefined) { }

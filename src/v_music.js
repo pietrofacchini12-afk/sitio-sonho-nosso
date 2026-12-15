@@ -165,4 +165,5 @@ function confirmLoad() { if (performance.now() - loadArm < 4000) return true; lo
 (() => { if (!IOS || STANDALONE) return; const s = $('start'); if (!s) return; const p = document.createElement('p'); p.className = 'iosTip'; p.style.cssText = 'font-size:14px;opacity:.95;margin:0;max-width:440px'; p.innerHTML = '📲 Dica: pra jogar em <b>tela cheia</b>, sem a barra do Safari, adicione o jogo à Tela de Início (Menu → ⛶ Tela cheia explica como).'; s.appendChild(p); })();
 function __mus() { return [MUS.mood, MUS.want, AC && AC.state, MUS.on]; }
 function __deco() { return decoOn; }
+function __net() { return { room: !!ROOM, db: !!DB, partner: PARTNER, me: ME }; }
 function __cs() { return CS ? { i: CS.i, n: CS.shots.length, st: CS.st, id: CS.id } : null; }

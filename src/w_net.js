@@ -22,6 +22,7 @@ async function fbInit() {
   const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FB_CFG);
   const fs = firebase.firestore(app); try { fs.settings({ ignoreUndefinedProperties: true, experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { }
   FB = { fs, rt: FB_CFG.databaseURL ? firebase.database(app) : null };
+  if (window.__rtEmu && FB.rt) FB.rt.useEmulator(window.__rtEmu[0], window.__rtEmu[1]); // só nos testes
   return FB;
 }
 // mesma "cara" do banco do Claude: doc/collection/onSnapshot/set/update
@@ -33,16 +34,26 @@ function fbDb(fs, key) {
 // sala ao vivo (posição e eventos) no Realtime Database
 function fbRoom(rt, key) {
   const base = rt.ref('salas/' + key), me = Math.random().toString(36).slice(2, 10), H = {}; let peersCb = null, last = [];
-  const presRef = base.child('pres/' + me); presRef.onDisconnect().remove();
-  base.child('pres').on('value', s => { const v = s.val() || {}; last = Object.entries(v).map(([id, p]) => ({ id, presence: p, sameTab: id === me, kind: 'user' })); if (peersCb) peersCb({ peers: last }); });
+  const presRef = base.child('pres/' + me);
+  // relógio do servidor (celulares com hora diferente não somem um pro outro)
+  let off = 0, mine = null, hidden = false; rt.ref('.info/serverTimeOffset').on('value', s => { off = s.val() || 0; });
+  const srvNow = () => Date.now() + off, FRESH = 35000;
+  const fresh = () => last.filter(p => p.sameTab || srvNow() - (p.presence.t || 0) < FRESH);
+  const push = () => { if (mine && !hidden) presRef.set(Object.assign({}, mine, { t: srvNow() })).catch(() => { }); };
+  // ao (re)conectar: arma de novo o "apagar quando eu cair" e manda a presença de novo
+  rt.ref('.info/connected').on('value', s => { if (s.val() === true) { presRef.onDisconnect().remove(); push(); } });
+  base.child('pres').on('value', s => { const v = s.val() || {}; last = Object.entries(v).map(([id, p]) => ({ id, presence: p || {}, sameTab: id === me, kind: 'user' })); if (peersCb) peersCb({ peers: fresh() }); });
+  // app em segundo plano (celular bloqueado, trocou de app): sai do sonho; voltou: entra de novo
+  document.addEventListener('visibilitychange', () => { hidden = document.visibilityState === 'hidden'; if (hidden) presRef.remove().catch(() => { }); else push(); });
+  addEventListener('pagehide', () => { presRef.remove().catch(() => { }); });
   const t0 = Date.now();
   base.child('ev').on('child_added', s => { const v = s.val(); if (!v || v.from === me || (v.at || 0) < t0 - 8000) return; (H[v.topic] || []).forEach(f => { try { f({ data: v.data, sameTab: false, kind: 'user' }); } catch (e) { console.warn(e); } }); });
-  // presença some sozinha se o aparelho fechar; e some também se ficar velha (aba esquecida aberta)
-  setInterval(() => { if (peersCb) peersCb({ peers: last.filter(p => p.sameTab || now() - (p.presence.t || 0) < 90000) }); }, 15000);
+  // batimento: mesmo parado num menu ou cutscene, continua "online"; e quem parou de bater some
+  setInterval(() => { push(); if (peersCb) peersCb({ peers: fresh() }); }, 10000);
   return {
-    presence: p => presRef.set(p).catch(() => { }),
+    presence: p => { mine = p; push(); },
     emit: (topic, data) => { const r = base.child('ev').push({ topic, data: data || {}, from: me, at: Date.now() }); setTimeout(() => r.remove().catch(() => { }), 20000); return r; },
-    on: (t, f) => { (H[t] = H[t] || []).push(f); }, onPeers: f => { peersCb = f; f({ peers: last }); },
+    on: (t, f) => { (H[t] = H[t] || []).push(f); }, onPeers: f => { peersCb = f; f({ peers: fresh() }); },
   };
 }
 // ---------- lista de mundos deste aparelho ----------
@@ -142,11 +153,14 @@ function startOnlineStep() {
 function showWho() {
   $('olStart').style.display = 'none'; $('start').classList.remove('olstep'); $('who').style.display = 'flex';
   const w = curWorldObj(); $('osBack').hidden = !olAvailable();
-  $('startSub').textContent = w ? (w.type === 'online' ? '🌐 ' : '💾 ') + w.name + ' · Quem está jogando agora?' : 'Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?';
+  const lock = w && w.type === 'online' ? lsGet('meLock', null) : null;
+  $('startSub').textContent = w ? (w.type === 'online' ? '🌐 ' : '💾 ') + w.name + (lock ? ' · Você é ' + CH[lock].name + ' neste mundo' : w.type === 'online' ? ' · Quem é você? (no mundo online não dá pra trocar depois)' : ' · Quem está jogando agora?') : 'Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?';
+  $('wP').style.opacity = lock && lock !== 'pietro' ? .35 : ''; $('wA').style.opacity = lock && lock !== 'ana' ? .35 : '';
 }
 function startWorld(id) {
   if (WORLD_STARTED) return; WORLD_STARTED = true;
   CUR_WORLD = id; if (id) { lsSet('curWorld', id); worldTouch(id); }
+  { const w = curWorldObj(), lock = w && w.type === 'online' ? lsGet('meLock', null) : null; if (lock && CH[lock]) { ME = lock; lsSet('me', lock); } }
   showWho(); $('startNote').textContent = 'Carregando o mundo…';
   connect();
 }

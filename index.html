@@ -646,7 +646,7 @@ let PARTNER = null;       // presença do outro {c,m,x,y,d,mv,t}
 const LS = (() => { try { const k = '__t'; localStorage.setItem(k, 1); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
 // mundos (estilo Minecraft): cada mundo guarda o próprio progresso. O mundo 'main' é o jogo salvo de antes (chaves sem prefixo).
 let CUR_WORLD = null;
-const WORLD_KEYS = /^(world|world_bak|paintings|gifts|chatlog)$|^(owned_|seenWedding_|tutg_|pos_|chatSeen_|olSeen_)/;
+const WORLD_KEYS = /^(world|world_bak|paintings|gifts|chatlog|meLock)$|^(owned_|seenWedding_|tutg_|pos_|chatSeen_|olSeen_)/;
 function lsKey(k) { return CUR_WORLD && CUR_WORLD !== 'main' && WORLD_KEYS.test(k) ? 'ssn_w' + CUR_WORLD + '_' + k : 'ssn_' + k; }
 function lsGet(k, d) { try { const v = LS && LS.getItem(lsKey(k)); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function lsSet(k, v) { try { LS && LS.setItem(lsKey(k), JSON.stringify(v)); } catch (e) { } }
@@ -811,6 +811,7 @@ function sendPresence(force) {
   lastPres = t; lastPresStr = str;
   try { ROOM.presence(s); } catch (e) { }
 }
+setInterval(() => { try { sendPresence(true); } catch (e) { } }, 10000); // batimento, mesmo com o jogo pausado
 function partnerOnline() { return !!PARTNER; }
 function partnerNear(r = 6) { return partnerOnline() && PARTNER.m === curMap.id && Math.hypot(PARTNER.x - player.x, PARTNER.y - player.y) <= r * TS; }
 
@@ -2813,7 +2814,7 @@ function visitCity(C) {
 // ---------- menu ----------
 function openMenu() {
   const b = openModal('Menu', `<p style="margin-top:0">Você está jogando como <b>${esc(CH[ME].name)}</b>.</p>
-  <div class="row"><button id="mSwap">Trocar de personagem</button><button id="mWed">Rever o casamento</button><button id="mTour">🏠 Tour da casa</button><button id="mDecoT">🛋 Como decorar</button>${W.after ? '<button id="mEnd">Rever o despertar</button>' : ''}<button id="mCred">Créditos</button></div><div class="row" style="margin-top:6px"><button id="mUs" class="pri">💞 Nós dois</button><button id="mDeco">🛋 Decorar casa</button><button id="mJour">📖 Diário do Sonho</button><button id="mFr">♥ Amizades</button><button id="mAch">🏆 Conquistas</button><button id="mStreak">🎁 Presente diário</button><button id="mPass">🛂 Passaporte</button><button id="mCol">📚 Coleção</button><button id="mTut">Tutorial</button><button id="mHowOn">Como jogar juntos</button></div>
+  <div class="row"><button id="mSwap">${curWorldObj() && curWorldObj().type === 'online' ? '🔒 Personagem fixo' : 'Trocar de personagem'}</button><button id="mWed">Rever o casamento</button><button id="mTour">🏠 Tour da casa</button><button id="mDecoT">🛋 Como decorar</button>${W.after ? '<button id="mEnd">Rever o despertar</button>' : ''}<button id="mCred">Créditos</button></div><div class="row" style="margin-top:6px"><button id="mUs" class="pri">💞 Nós dois</button><button id="mDeco">🛋 Decorar casa</button><button id="mJour">📖 Diário do Sonho</button><button id="mFr">♥ Amizades</button><button id="mAch">🏆 Conquistas</button><button id="mStreak">🎁 Presente diário</button><button id="mPass">🛂 Passaporte</button><button id="mCol">📚 Coleção</button><button id="mTut">Tutorial</button><button id="mHowOn">Como jogar juntos</button></div>
   <div class="row" style="margin-top:6px;align-items:center"><button id="mMus">${MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'}</button><label style="display:flex;align-items:center;gap:6px">Volume <input id="mVol" type="range" min="0" max="100" value="${Math.round(MUS.vol * 100)}" style="width:120px"></label><button id="mFull">⛶ Tela cheia</button><button id="mSave">💾 Levar progresso</button><button id="mOnline" class="pri">🌐 Online juntos</button><button id="mWorlds">🌍 Mundos</button></div>
   <h3>Como jogar</h3>
   <p>Setas ou WASD andam (Shift corre). Espaço ou E usa. M abre missões, I a mochila. No celular: joystick e botão Usar (tocar na tela não faz andar). Dentro de casa, <b>🛋 Decorar</b> abre o modo de decorar: compre móveis, arraste, espelhe e guarde. Nas cenas, toque pra continuar ou use <b>⏭ Pular cena</b> no canto de cima.</p>
@@ -2822,7 +2823,7 @@ function openMenu() {
   <h3>Jogar a dois</h3>
   <p>${DB ? 'O progresso fica salvo na nuvem e é o mesmo pros dois. Quando os dois abrem o jogo ao mesmo tempo, um vê o outro andando pelo sítio. Missões marcadas "Os dois juntos" pedem os dois online e perto.' : 'Este navegador está em modo sozinho, salvando só aqui. Abra pelo link do Claude, com a conta logada, pra salvar na nuvem e jogar a dois.'}</p>
   <p style="opacity:.8">Dados de hoje: nível ${level()}, ${Object.keys(W.done).length} missões feitas, ${PAINTINGS.length} quadros, ${Object.keys(W.dogs).length} cachorros.</p>`);
-  $('mSwap').onclick = () => { closeModal(); try { LS && LS.removeItem('ssn_me'); } catch (e) { } showStart(true); };
+  $('mSwap').onclick = () => { const ow = curWorldObj(); if (ow && ow.type === 'online') { toast('🔒 No mundo online cada um joga com o seu personagem: você é ' + CH[ME].name + ' aqui. Pra jogar com o outro, crie ou abra um mundo só neste aparelho.', 5500); return; } closeModal(); try { LS && LS.removeItem('ssn_me'); } catch (e) { } showStart(true); };
   $('mWed').onclick = () => { closeModal(); playCutscene('wedding'); };
   if ($('mEnd')) $('mEnd').onclick = () => { closeModal(); playCutscene('ending', true); };
   $('mCred').onclick = () => { closeModal(); playCutscene('credits'); };
@@ -5688,6 +5689,7 @@ function confirmLoad() { if (performance.now() - loadArm < 4000) return true; lo
 (() => { if (!IOS || STANDALONE) return; const s = $('start'); if (!s) return; const p = document.createElement('p'); p.className = 'iosTip'; p.style.cssText = 'font-size:14px;opacity:.95;margin:0;max-width:440px'; p.innerHTML = '📲 Dica: pra jogar em <b>tela cheia</b>, sem a barra do Safari, adicione o jogo à Tela de Início (Menu → ⛶ Tela cheia explica como).'; s.appendChild(p); })();
 function __mus() { return [MUS.mood, MUS.want, AC && AC.state, MUS.on]; }
 function __deco() { return decoOn; }
+function __net() { return { room: !!ROOM, db: !!DB, partner: PARTNER, me: ME }; }
 function __cs() { return CS ? { i: CS.i, n: CS.shots.length, st: CS.st, id: CS.id } : null; }
 
 // ===================== ONLINE PELO FIREBASE (link do GitHub / app da Tela de Início) =====================
@@ -5714,6 +5716,7 @@ async function fbInit() {
   const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FB_CFG);
   const fs = firebase.firestore(app); try { fs.settings({ ignoreUndefinedProperties: true, experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { }
   FB = { fs, rt: FB_CFG.databaseURL ? firebase.database(app) : null };
+  if (window.__rtEmu && FB.rt) FB.rt.useEmulator(window.__rtEmu[0], window.__rtEmu[1]); // só nos testes
   return FB;
 }
 // mesma "cara" do banco do Claude: doc/collection/onSnapshot/set/update
@@ -5725,16 +5728,26 @@ function fbDb(fs, key) {
 // sala ao vivo (posição e eventos) no Realtime Database
 function fbRoom(rt, key) {
   const base = rt.ref('salas/' + key), me = Math.random().toString(36).slice(2, 10), H = {}; let peersCb = null, last = [];
-  const presRef = base.child('pres/' + me); presRef.onDisconnect().remove();
-  base.child('pres').on('value', s => { const v = s.val() || {}; last = Object.entries(v).map(([id, p]) => ({ id, presence: p, sameTab: id === me, kind: 'user' })); if (peersCb) peersCb({ peers: last }); });
+  const presRef = base.child('pres/' + me);
+  // relógio do servidor (celulares com hora diferente não somem um pro outro)
+  let off = 0, mine = null, hidden = false; rt.ref('.info/serverTimeOffset').on('value', s => { off = s.val() || 0; });
+  const srvNow = () => Date.now() + off, FRESH = 35000;
+  const fresh = () => last.filter(p => p.sameTab || srvNow() - (p.presence.t || 0) < FRESH);
+  const push = () => { if (mine && !hidden) presRef.set(Object.assign({}, mine, { t: srvNow() })).catch(() => { }); };
+  // ao (re)conectar: arma de novo o "apagar quando eu cair" e manda a presença de novo
+  rt.ref('.info/connected').on('value', s => { if (s.val() === true) { presRef.onDisconnect().remove(); push(); } });
+  base.child('pres').on('value', s => { const v = s.val() || {}; last = Object.entries(v).map(([id, p]) => ({ id, presence: p || {}, sameTab: id === me, kind: 'user' })); if (peersCb) peersCb({ peers: fresh() }); });
+  // app em segundo plano (celular bloqueado, trocou de app): sai do sonho; voltou: entra de novo
+  document.addEventListener('visibilitychange', () => { hidden = document.visibilityState === 'hidden'; if (hidden) presRef.remove().catch(() => { }); else push(); });
+  addEventListener('pagehide', () => { presRef.remove().catch(() => { }); });
   const t0 = Date.now();
   base.child('ev').on('child_added', s => { const v = s.val(); if (!v || v.from === me || (v.at || 0) < t0 - 8000) return; (H[v.topic] || []).forEach(f => { try { f({ data: v.data, sameTab: false, kind: 'user' }); } catch (e) { console.warn(e); } }); });
-  // presença some sozinha se o aparelho fechar; e some também se ficar velha (aba esquecida aberta)
-  setInterval(() => { if (peersCb) peersCb({ peers: last.filter(p => p.sameTab || now() - (p.presence.t || 0) < 90000) }); }, 15000);
+  // batimento: mesmo parado num menu ou cutscene, continua "online"; e quem parou de bater some
+  setInterval(() => { push(); if (peersCb) peersCb({ peers: fresh() }); }, 10000);
   return {
-    presence: p => presRef.set(p).catch(() => { }),
+    presence: p => { mine = p; push(); },
     emit: (topic, data) => { const r = base.child('ev').push({ topic, data: data || {}, from: me, at: Date.now() }); setTimeout(() => r.remove().catch(() => { }), 20000); return r; },
-    on: (t, f) => { (H[t] = H[t] || []).push(f); }, onPeers: f => { peersCb = f; f({ peers: last }); },
+    on: (t, f) => { (H[t] = H[t] || []).push(f); }, onPeers: f => { peersCb = f; f({ peers: fresh() }); },
   };
 }
 // ---------- lista de mundos deste aparelho ----------
@@ -5834,11 +5847,14 @@ function startOnlineStep() {
 function showWho() {
   $('olStart').style.display = 'none'; $('start').classList.remove('olstep'); $('who').style.display = 'flex';
   const w = curWorldObj(); $('osBack').hidden = !olAvailable();
-  $('startSub').textContent = w ? (w.type === 'online' ? '🌐 ' : '💾 ') + w.name + ' · Quem está jogando agora?' : 'Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?';
+  const lock = w && w.type === 'online' ? lsGet('meLock', null) : null;
+  $('startSub').textContent = w ? (w.type === 'online' ? '🌐 ' : '💾 ') + w.name + (lock ? ' · Você é ' + CH[lock].name + ' neste mundo' : w.type === 'online' ? ' · Quem é você? (no mundo online não dá pra trocar depois)' : ' · Quem está jogando agora?') : 'Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?';
+  $('wP').style.opacity = lock && lock !== 'pietro' ? .35 : ''; $('wA').style.opacity = lock && lock !== 'ana' ? .35 : '';
 }
 function startWorld(id) {
   if (WORLD_STARTED) return; WORLD_STARTED = true;
   CUR_WORLD = id; if (id) { lsSet('curWorld', id); worldTouch(id); }
+  { const w = curWorldObj(), lock = w && w.type === 'online' ? lsGet('meLock', null) : null; if (lock && CH[lock]) { ME = lock; lsSet('me', lock); } }
   showWho(); $('startNote').textContent = 'Carregando o mundo…';
   connect();
 }
@@ -6478,6 +6494,13 @@ function showStart(force) {
   cancelAnimationFrame(startRAF); loop();
 }
 function choose(c) {
+  const ow = typeof curWorldObj === 'function' && curWorldObj(), online = ow && ow.type === 'online';
+  if (online) {
+    const lock = lsGet('meLock', null);
+    if (lock && lock !== c) { toast('Neste mundo online você é ' + CH[lock].name + '. Cada um joga com o seu personagem.', 4000); return; }
+    if (PARTNER && PARTNER.c === c) { toast(CH[c].name + ' já está jogando neste mundo. Escolha o outro personagem.', 4000); return; }
+    lsSet('meLock', c);
+  }
   ME = c; lsSet('me', c);
   if (!ART.ok) { $('startNote').textContent = 'Carregando a arte do jogo…'; return; }
   if (!worldIsReady) { $('startNote').textContent = 'Carregando o mundo… só um instante.'; return; }
@@ -6492,6 +6515,7 @@ function worldReady() {
 }
 function begin() {
   $('start').style.display = 'none'; paused = false;
+  { const ow = typeof curWorldObj === 'function' && curWorldObj(); if (ow && ow.type === 'online' && !lsGet('meLock', null)) lsSet('meLock', ME); }
   if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); addNatureObjects(); DEST.forEach(buildDest); addPeopleObjects(); addLifeObjects(); }
   furnInit(); furnSync(true);
   if (!W.flags.love0) patch({ love: (W.love || 0) + 1, flags: { love0: 1 } });
@@ -6508,6 +6532,7 @@ function begin() {
   if (seen && !tutDone()) setTimeout(() => { if (!csOn) startTutorial(); }, 1200);
 }
 function onRemoteWorld() {
+  if (!curMap || !player) return; // ainda na tela de quem joga
   furnSync(); if (decoOn) decoUI();
   const n = Object.keys(W.dogs).length; if (n !== dogCount) { dogCount = n; placeDogs(); }
   if (W.after && staticCache.farm === undefined) { }
