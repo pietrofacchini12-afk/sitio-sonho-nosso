@@ -118,18 +118,18 @@ function buildNetUi() {
 #netBar{position:fixed;left:10px;bottom:10px;z-index:6;display:flex;gap:6px;align-items:center}
 #netBar button{background:rgba(27,69,102,.95);position:relative}
 #netBar .badge{position:absolute;top:-6px;right:-6px;background:#ff5c8a;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;font-weight:700}
-#chatIn{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:8;display:none;gap:6px;background:rgba(10,25,40,.92);padding:8px;border-radius:14px;width:min(520px,92vw);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#chatIn{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:8;display:none;gap:6px;background:rgba(10,25,40,.92);padding:8px;border-radius:14px;width:min(520px,calc(92 * var(--vw)));box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #chatIn input{flex:1;font:inherit;font-size:15px;border:0;border-radius:9px;padding:9px 11px;background:#fff;color:#1b2a3a}
-#emoBox{position:fixed;left:10px;bottom:62px;z-index:8;display:none;flex-wrap:wrap;gap:6px;background:rgba(10,25,40,.92);padding:8px;border-radius:14px;width:min(300px,90vw)}
+#emoBox{position:fixed;left:10px;bottom:62px;z-index:8;display:none;flex-wrap:wrap;gap:6px;background:rgba(10,25,40,.92);padding:8px;border-radius:14px;width:min(300px,calc(90 * var(--vw)))}
 #emoBox button{font-size:20px;padding:6px 8px;background:rgba(255,255,255,.12)}
 #emoBox .wide{font-size:13px;flex:1 1 45%}
-#feed{position:fixed;left:10px;bottom:62px;z-index:5;display:flex;flex-direction:column;gap:4px;max-width:min(380px,70vw);pointer-events:none}
+#feed{position:fixed;left:10px;bottom:62px;z-index:5;display:flex;flex-direction:column;gap:4px;max-width:min(380px,calc(70 * var(--vw)));pointer-events:none}
 #feed div{background:rgba(10,25,40,.72);color:#fff;font-size:13px;padding:5px 9px;border-radius:9px;transition:opacity .6s;word-break:break-word}
 #feed b{margin-right:4px}
 #partner .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
 #partner .on{background:#4ade80;box-shadow:0 0 8px #4ade80}#partner .off{background:#9ca3af}
 #goP{margin-left:6px;font-size:12px;padding:2px 8px;border-radius:8px;background:#ff5c8a;border:0;color:#fff;cursor:pointer;pointer-events:auto}
-.chatHist{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.chatHist{max-height:calc(52 * var(--vh));overflow:auto;display:flex;flex-direction:column;gap:6px}
 .chatHist div{padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.05)}
 .chatHist .me{align-self:flex-end;background:#dbeafe}.chatHist .ot{align-self:flex-start;background:#fde2ef}
 `;

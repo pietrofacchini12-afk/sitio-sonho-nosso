@@ -59,7 +59,7 @@ function camSet(x, y, z) { Object.assign(CS.cam, { x, y, z: z || CS.cam.z }); }
 function useScene(sc) { CS.scene = sc; CS.fx = []; CS.tint = sc.tint || null; }
 function csRender(dt) {
   const cvs = $('cs3'), D = Math.min(2, devicePixelRatio || 1);
-  const Wd = Math.round(innerWidth * D), Ht = Math.round(innerHeight * D);
+  const Wd = Math.round(scrW() * D), Ht = Math.round(scrH() * D);
   if (cvs.width !== Wd || cvs.height !== Ht) { cvs.width = Wd; cvs.height = Ht; }
   const g = cvs.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
   const sc = CS.scene; g.fillStyle = sc ? (sc.bg || '#000') : '#000'; g.fillRect(0, 0, Wd, Ht);

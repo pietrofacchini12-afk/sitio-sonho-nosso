@@ -52,8 +52,9 @@ cv.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch' || e.pointerType === 'pen') enableTouchUI();
   if (decoOn) { try { cv.setPointerCapture(e.pointerId); } catch (_) { } decoPointer(e, 'down'); return; }
   if (dlgOpen()) { dlgNext(); return; }
-  if (e.pointerType === 'touch' || e.pointerType === 'pen') { tapUse(e.clientX, e.clientY); return; } // no toque: só anda pelo analógico
-  tapWorld(e.clientX, e.clientY);
+  const [ex, ey] = evXY(e.clientX, e.clientY);
+  if (e.pointerType === 'touch' || e.pointerType === 'pen') { tapUse(ex, ey); return; } // no toque: só anda pelo analógico
+  tapWorld(ex, ey);
 });
 cv.addEventListener('pointermove', e => { if (decoOn) decoPointer(e, 'move'); });
 cv.addEventListener('pointerup', e => { if (decoOn) decoPointer(e, 'up'); });

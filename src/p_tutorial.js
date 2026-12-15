@@ -78,7 +78,7 @@ function drawTutArrow(g) {
 }
 (function () {
   const st = document.createElement('style');
-  st.textContent = `#tut{position:fixed;left:50%;transform:translateX(-50%);top:118px;z-index:30;width:min(520px,92vw);background:#fff8e1;color:#4a2e0a;border:3px solid #f59e0b;border-radius:16px;padding:12px 16px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:17px;line-height:1.4;display:none}
+  st.textContent = `#tut{position:fixed;left:50%;transform:translateX(-50%);top:118px;z-index:30;width:min(520px,calc(92 * var(--vw)));background:#fff8e1;color:#4a2e0a;border:3px solid #f59e0b;border-radius:16px;padding:12px 16px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:17px;line-height:1.4;display:none}
 #tut small{display:block;opacity:.7;font-size:13px}#tut b{display:block;font-size:21px;margin:2px 0 4px}#tut a{position:absolute;right:12px;top:8px;color:#8a5a1a;font-size:13px}
 .tutGlow{animation:tutG 1s ease-in-out infinite;outline:3px solid #ffd34d!important}@keyframes tutG{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @media(max-width:640px){#tut{top:auto;bottom:170px;font-size:15px}#tut b{font-size:18px}}`;

@@ -4,8 +4,8 @@ function refreshHud() {
   if (!W || !ME) return;
   $('money').textContent = 'R$ ' + money().toLocaleString('pt-BR');
   const L = levelFromXp(totalXp()); $('lvl').textContent = L.l; $('xpb').style.width = (L.rest / L.need * 100) + '%';
-  const sp = specialDay(); $('hDate').textContent = (innerWidth > 640 ? dateStr() : dateStr().replace(/ de 20\d\d/, '')) + (sp ? ' · ' + sp : '');
-  $('hName').textContent = CH[ME].name + (curMap && innerWidth > 640 ? ' · ' + curMap.name : '');
+  const sp = specialDay(); $('hDate').textContent = (scrW() > 640 ? dateStr() : dateStr().replace(/ de 20\d\d/, '')) + (sp ? ' · ' + sp : '');
+  $('hName').textContent = CH[ME].name + (curMap && scrW() > 640 ? ' · ' + curMap.name : '');
   const o = CH[ME].other;
   partnerHudHtml(); refreshGoal();
 }

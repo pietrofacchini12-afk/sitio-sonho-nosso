@@ -59,7 +59,7 @@ function openPaint() {
   <p>Título do quadro:</p><input id="ptitle" maxlength="40" style="width:100%" placeholder="Pôr do sol no sítio"><div class="row" style="margin-top:10px"><button class="pri" id="psave">Pendurar na parede</button></div><p style="opacity:.8">Os quadros mais novos vão pras paredes da casa e podem ser expostos na Galeria da vila.</p></div></div>`);
   const pc = $('pc'), g = pc.getContext('2d');
   const redraw = () => { for (let i = 0; i < PW * PH; i++) { g.fillStyle = PALETTE[paintState.data[i]]; g.fillRect(i % PW, Math.floor(i / PW), 1, 1); } };
-  const at = e => { const r = pc.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * PW), Math.floor((e.clientY - r.top) / r.height * PH)]; };
+  const at = e => { const r = lrect(pc), [ex, ey] = evXY(e.clientX, e.clientY); return [Math.floor((ex - r.left) / r.width * PW), Math.floor((ey - r.top) / r.height * PH)]; };
   const dot = (x, y) => { const s = paintState.size; for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) { const X = x + i - (s >> 1), Y = y + j - (s >> 1); if (X >= 0 && Y >= 0 && X < PW && Y < PH) paintState.data[Y * PW + X] = paintState.col; } };
   const fill = (x, y) => { const D = paintState.data, from = D[y * PW + x], to = paintState.col; if (from === to) return; const st = [[x, y]]; while (st.length) { const [a, c] = st.pop(); if (a < 0 || c < 0 || a >= PW || c >= PH || D[c * PW + a] !== from) continue; D[c * PW + a] = to; st.push([a + 1, c], [a - 1, c], [a, c + 1], [a, c - 1]); } };
   let down = false, last = null;
@@ -114,7 +114,7 @@ function openTravel() {
 }
 function visitCity(C) {
   const b = openModal(C.n, `<div class="travel"><canvas id="cityCv"></canvas></div><p>${pick(['Que lugar incrível!', 'O sonho levou vocês até aqui num piscar de olhos.', 'Até o ar aqui tem outro cheiro.'])} O que vamos fazer?</p><div class="grid">${C.acts.map((a, i) => `<div class="it"><b>${esc(a[0])}</b><small>R$ ${a[1]} · +${a[2]} XP ${a[3] ? '<span class="tag c">a dois</span>' : ''}</small><button data-a="${i}">${W.flags['trip_' + C.id + '_' + i + '_' + gameClock().dayN] ? 'Já fizeram hoje' : 'Fazer'}</button></div>`).join('')}</div><div class="row" style="margin-top:10px"><button class="pri" id="souv">Comprar lembrança: ${esc(C.souv)} (R$ 60)</button><button id="back">Voltar pro sítio</button></div>`);
-  const cc = $('cityCv'); const fit = () => { const r = cc.getBoundingClientRect(); cc.width = r.width * DPR; cc.height = r.height * DPR; };
+  const cc = $('cityCv'); const fit = () => { const r = lrect(cc); cc.width = r.width * DPR; cc.height = r.height * DPR; };
   fit(); const g = cc.getContext('2d'); const loop = () => { if (!document.body.contains(cc)) return; g.setTransform(1, 0, 0, 1, 0, 0); drawCity(g, C, cc.width, cc.height, gtime); const s = cc.width / 640; g.setTransform(s * 2.2, 0, 0, s * 2.2, cc.width * .4, cc.height * .93); drawChar(g, 0, 0, LOOKS[ME], 0, gtime, false, HEIGHT[ME]); if (partnerOnline()) drawChar(g, 30, 0, LOOKS[CH[ME].other], 0, gtime + 1, false, HEIGHT[CH[ME].other]); requestAnimationFrame(loop); }; loop();
   b.querySelectorAll('[data-a]').forEach(x => x.onclick = () => {
     const a = C.acts[+x.dataset.a], fk = 'trip_' + C.id + '_' + x.dataset.a + '_' + gameClock().dayN;
@@ -131,6 +131,7 @@ function visitCity(C) {
 function openMenu() {
   const b = openModal('Menu', `<p style="margin-top:0">Você está jogando como <b>${esc(CH[ME].name)}</b>.</p>
   <div class="row"><button id="mSwap">Trocar de personagem</button><button id="mWed">Rever o casamento</button>${W.after ? '<button id="mEnd">Rever o despertar</button>' : ''}<button id="mCred">Créditos</button></div><div class="row" style="margin-top:6px"><button id="mUs" class="pri">💞 Nós dois</button><button id="mDeco">🛋 Decorar casa</button><button id="mJour">📖 Diário do Sonho</button><button id="mFr">♥ Amizades</button><button id="mAch">🏆 Conquistas</button><button id="mStreak">🎁 Presente diário</button><button id="mPass">🛂 Passaporte</button><button id="mCol">📚 Coleção</button><button id="mTut">Tutorial</button><button id="mHowOn">Como jogar juntos</button></div>
+  <div class="row" style="margin-top:6px;align-items:center"><button id="mMus">${MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'}</button><label style="display:flex;align-items:center;gap:6px">Volume <input id="mVol" type="range" min="0" max="100" value="${Math.round(MUS.vol * 100)}" style="width:120px"></label><button id="mFull">⛶ Tela cheia</button><button id="mSave">💾 Levar progresso</button></div>
   <h3>Como jogar</h3>
   <p>Setas ou WASD andam (Shift corre). Espaço ou E usa. M abre missões, I a mochila. No celular: joystick e botão Usar (tocar na tela não faz andar). Dentro de casa, <b>🛋 Decorar</b> abre o modo de decorar: compre móveis, arraste, espelhe e guarde. Nas cenas, toque pra continuar ou use <b>⏭ Pular cena</b> no canto de cima.</p>
   <p>Pra ir longe: converse com os moradores todo dia e dê presentes (cada um tem 4 histórias de coração). Procure as páginas brilhantes do <b>Diário do Sonho</b> pelo mapa, entregue os pedidos do <b>Quadro de pedidos</b> da praça, pegue o <b>presente diário</b> e resgate as <b>conquistas</b>. À noite, o farol do lago traz peixes raros.</p>
@@ -143,6 +144,9 @@ function openMenu() {
   if ($('mEnd')) $('mEnd').onclick = () => { closeModal(); playCutscene('ending', true); };
   $('mCred').onclick = () => { closeModal(); playCutscene('credits'); };
   $('mTut').onclick = () => { closeModal(); startTutorial(true); };
+  $('mMus').onclick = () => { musStart(); musSet(!MUS.on); $('mMus').textContent = MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'; };
+  $('mVol').oninput = e => { musStart(); musSet(MUS.on, e.target.value / 100); };
+  $('mFull').onclick = () => goFullscreen(); $('mSave').onclick = () => openSaveMove();
   $('mUs').onclick = () => openUs(); $('mDeco').onclick = () => { if (curMap && curMap.id === 'house') { closeModal(); openDeco(); } else toast('Entre em casa pra decorar. O botão 🛋 Decorar aparece lá dentro.'); }; $('mJour').onclick = () => openJournal(); $('mFr').onclick = () => openFriends(); $('mAch').onclick = () => openAchievements(); $('mStreak').onclick = () => openStreak(); $('mPass').onclick = () => openPassport(); $('mCol').onclick = () => openAlbum();
   $('mHowOn').onclick = () => openModal('Como jogar juntos', `<p><b>1.</b> Quem tem o jogo clica em <b>Compartilhar</b> (canto da página) e convida o outro com permissão de <b>Editor</b>.</p><p><b>2.</b> Cada um abre o link no seu aparelho e escolhe o seu personagem.</p><p><b>3.</b> O ponto verde no canto mostra quando o outro está online. Aperte <b>T</b> (ou "Conversar") pra mandar mensagem, <b>1 a 8</b> pra emotes, e use <b>Chamar</b> / <b>Ir até</b> pra se encontrarem.</p><p>Plantas, dinheiro, missões, presentes e bilhetes ficam salvos pros dois, mesmo quando um está offline.</p>`);
 }

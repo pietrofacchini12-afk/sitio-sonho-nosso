@@ -325,7 +325,7 @@ function decoHit(wx, wy) {
   return best;
 }
 function decoPointer(e, kind) {
-  const cx = e.clientX, cy = e.clientY, mouse = e.pointerType === 'mouse';
+  const [cx, cy] = evXY(e.clientX, e.clientY), mouse = e.pointerType === 'mouse';
   if (mouse) decoMouse = [cx, cy];
   const [wx, wy] = screenToWorld(cx, cy);
   if (kind === 'down') {

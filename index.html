@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Sítio Sonho Nosso</title>
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Sítio">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="assets/icon180.png"><meta name="theme-color" content="#0d2236">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Sonho Nosso">
 <meta name="claude:search" content="Jogo 2D de fazenda online para dois jogadores, com plantio em tempo real, culinária, pescaria, pintura, cachorros, lojas, viagens para cidades e missões de casal. Visual em pixel art, com dia e noite, neve, cutscenes cinematográficas, chat e emotes ao vivo. Lembra jogos de fazenda e vida no campo, com progresso compartilhado e salvo para os dois.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -32,16 +33,16 @@ input,select{font:inherit;font-size:16px;color:#123;border-radius:10px;border:0;
 #btns{position:fixed;right:10px;bottom:10px;display:flex;gap:8px;z-index:6;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
 #btns button{background:rgba(27,69,102,.95)}
 #toasts{position:fixed;left:50%;top:84px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:20;pointer-events:none}
-.toast{background:rgba(18,48,72,.95);border:2px solid var(--acc);padding:8px 14px;border-radius:14px;animation:tin .3s ease;max-width:90vw;text-align:center}
+.toast{background:rgba(18,48,72,.95);border:2px solid var(--acc);padding:8px 14px;border-radius:14px;animation:tin .3s ease;max-width:calc(90 * var(--vw));text-align:center}
 @keyframes tin{from{transform:translateY(-10px);opacity:0}}
-#dlg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(760px,94vw);display:none;z-index:30;background:rgba(14,38,58,.97);border:3px solid var(--acc);border-radius:18px;padding:14px 16px 12px 108px;min-height:110px;cursor:pointer}
+#dlg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(760px,calc(94 * var(--vw)));display:none;z-index:30;background:rgba(14,38,58,.97);border:3px solid var(--acc);border-radius:18px;padding:14px 16px 12px 108px;min-height:110px;cursor:pointer}
 #dlg canvas{position:absolute;left:12px;top:12px;width:84px;height:84px;border-radius:14px;background:#2a5a80}
 #dlgName{font-weight:700;color:var(--acc);font-size:18px}
 #dlgText{font-size:17px;margin-top:2px;min-height:48px}
 #dlgOpts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #dlgHint{position:absolute;right:14px;bottom:6px;font-size:13px;opacity:.7}
 #modal{position:fixed;inset:0;display:none;z-index:40;background:rgba(5,15,25,.6);align-items:center;justify-content:center;padding:12px}
-#mbox{background:var(--panel);border:3px solid var(--line);border-radius:20px;width:min(900px,100%);max-height:94vh;display:flex;flex-direction:column;overflow:hidden}
+#mbox{background:var(--panel);border:3px solid var(--line);border-radius:20px;width:min(900px,100%);max-height:calc(94 * var(--vh));display:flex;flex-direction:column;overflow:hidden}
 #mhead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--panel2)}
 #mhead h2{margin:0;font-size:24px}
 #mbody{padding:14px 16px;overflow:auto}
@@ -62,14 +63,25 @@ input,select{font:inherit;font-size:16px;color:#123;border-radius:10px;border:0;
 .sw.on{border-color:#fff}
 #cust{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:14px}
 #custPrev{width:100%;aspect-ratio:3/4;background:radial-gradient(circle at 50% 40%,#3c79a8,#173a56);border-radius:16px}
-@media(max-width:640px){#hudL{max-width:56%;padding:6px 9px!important}#hudL b{font-size:14px!important}#hDate{font-size:11.5px;line-height:1.25}#partner{font-size:11.5px}#money{font-size:17px}#hudR .card{padding:6px 9px!important;font-size:12px}#toasts{top:auto;bottom:300px}.toast{font-size:13px;padding:6px 10px;max-width:80vw}#goal{font-size:12px!important}}
-@media(max-width:640px){#cust{grid-template-columns:1fr}#custPrev{max-height:240px}.bar{width:100px}#hudL b{font-size:15px}}
+@media(max-width:640px){html:not(.rot) #hudL{max-width:56%;padding:6px 9px!important}
+html:not(.rot) #hudL b{font-size:14px!important}
+html:not(.rot) #hDate{font-size:11.5px;line-height:1.25}
+html:not(.rot) #partner{font-size:11.5px}
+html:not(.rot) #money{font-size:17px}
+html:not(.rot) #hudR .card{padding:6px 9px!important;font-size:12px}
+html:not(.rot) #toasts{top:auto;bottom:300px}
+html:not(.rot) .toast{font-size:13px;padding:6px 10px;max-width:calc(80 * var(--vw))}
+html:not(.rot) #goal{font-size:12px!important}}
+@media(max-width:640px){html:not(.rot) #cust{grid-template-columns:1fr}
+html:not(.rot) #custPrev{max-height:240px}
+html:not(.rot) .bar{width:100px}
+html:not(.rot) #hudL b{font-size:15px}}
 #joy{position:fixed;left:18px;bottom:18px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);z-index:6;display:none}
 #joy i{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.5)}
 #act{position:fixed;right:18px;bottom:84px;width:74px;height:74px;border-radius:50%;z-index:6;display:none;background:var(--acc);color:#3a2600;font-weight:700}
 #prompt{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:7;pointer-events:none;display:none}
 #start{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:16px;background:linear-gradient(#ffb36b,#ff7a8a 45%,#5b4b9a)}
-#start h1{font-size:clamp(36px,7vw,64px);line-height:1.05;margin:0;color:#fff;text-shadow:0 4px 0 #6b2d5c}
+#start h1{font-size:clamp(36px,calc(7 * var(--vw)),64px);line-height:1.05;margin:0;color:#fff;text-shadow:0 4px 0 #6b2d5c}
 #start p{margin:0;max-width:560px;font-size:18px}
 #who{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 #who button{display:flex;flex-direction:column;align-items:center;padding:12px 18px;background:rgba(18,48,72,.85);border:3px solid transparent}
@@ -77,23 +89,23 @@ input,select{font:inherit;font-size:16px;color:#123;border-radius:10px;border:0;
 #who canvas{width:120px;height:150px}
 #cs{position:fixed;inset:0;z-index:50;display:none;background:#000}
 #cs canvas{position:absolute;inset:0;width:100%;height:100%}
-#csText{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:min(820px,92vw);background:rgba(0,0,0,.55);border-radius:16px;padding:14px 18px;font-size:20px;text-align:center;min-height:60px}
+#csText{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:min(820px,calc(92 * var(--vw)));background:rgba(0,0,0,.55);border-radius:16px;padding:14px 18px;font-size:20px;text-align:center;min-height:60px}
 #csText b{color:var(--acc)}
-#csBig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(32px,6vw,64px);font-weight:700;text-align:center;opacity:0;transition:opacity 1.2s;pointer-events:none;padding:20px;text-shadow:0 3px 18px rgba(0,0,0,.6)}
-#csSkip{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:3;font:700 17px Fredoka,sans-serif;padding:12px 20px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.55);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.4);min-height:48px;cursor:pointer}
+#csBig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(32px,calc(6 * var(--vw)),64px);font-weight:700;text-align:center;opacity:0;transition:opacity 1.2s;pointer-events:none;padding:20px;text-shadow:0 3px 18px rgba(0,0,0,.6)}
+#csSkip{position:absolute;right:max(14px,var(--sr));top:max(14px,var(--st));z-index:3;font:700 17px Fredoka,sans-serif;padding:12px 20px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.55);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.4);min-height:48px;cursor:pointer}
 #csSkip.sure{background:#ff5c8a;border-color:#fff;animation:csPulse .6s infinite alternate}
 @keyframes csPulse{to{transform:scale(1.07)}}
 #csHint{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:13px;color:rgba(255,255,255,.8);pointer-events:none;white-space:nowrap;animation:csBlink 1.4s infinite alternate}
 @keyframes csBlink{from{opacity:.35}to{opacity:1}}
 #mini{position:fixed;inset:0;z-index:45;display:none;background:rgba(5,15,25,.75);align-items:center;justify-content:center;flex-direction:column;gap:10px}
-#mini canvas{width:min(640px,94vw);aspect-ratio:4/3;border-radius:16px;border:3px solid var(--acc)}
+#mini canvas{width:min(640px,calc(94 * var(--vw)));aspect-ratio:4/3;border-radius:16px;border:3px solid var(--acc)}
 #paint{display:flex;gap:14px;flex-wrap:wrap}
 #pc{width:min(480px,100%);aspect-ratio:3/2;image-rendering:pixelated;background:#fff;border-radius:8px;touch-action:none;cursor:crosshair}
 .travel{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden}
 .travel canvas{width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
 body.decoing #btns,body.decoing #joy,body.decoing #act,body.decoing #prompt,body.decoing #hudL,body.decoing #goal,body.decoing #netBar,body.decoing #emoBox,body.decoing #chatIn,body.decoing #tut{display:none!important}
-#deco{position:fixed;left:0;right:0;bottom:0;z-index:8;display:none;flex-direction:column;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(12,32,50,.94);border-top:2px solid var(--line)}
+#deco{position:fixed;left:0;right:0;bottom:0;z-index:8;display:none;flex-direction:column;gap:6px;padding:8px 10px calc(8px + var(--sb));background:rgba(12,32,50,.94);border-top:2px solid var(--line)}
 .dkTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .dkTabs::-webkit-scrollbar{display:none}
 .dkTabs button{flex:0 0 auto;min-height:36px;padding:6px 12px;font-size:14px;border-radius:999px;box-shadow:none}
@@ -106,9 +118,9 @@ body.decoing #btns,body.decoing #joy,body.decoing #act,body.decoing #prompt,body
 .dkI small{color:var(--acc);font-weight:700;font-size:12px}
 .dkI.poor{opacity:.5}
 .dkE{margin:6px;opacity:.85;font-size:14px}
-#decoTop{position:fixed;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));z-index:8;display:none;gap:8px;align-items:flex-start;flex-wrap:wrap;pointer-events:none}
+#decoTop{position:fixed;left:10px;right:10px;top:max(10px,var(--st));z-index:8;display:none;gap:8px;align-items:flex-start;flex-wrap:wrap;pointer-events:none}
 #decoTop>*{pointer-events:auto}
-.dkT{display:flex;flex-direction:column;gap:2px;max-width:min(420px,60vw)}
+.dkT{display:flex;flex-direction:column;gap:2px;max-width:min(420px,calc(60 * var(--vw)))}
 .dkT span{font-size:13px;line-height:1.25}
 .dkA{display:flex;gap:6px;flex-wrap:wrap}
 .dkA button{min-height:42px;padding:8px 12px;font-size:14px;white-space:nowrap}
@@ -116,31 +128,54 @@ body.decoing #btns,body.decoing #joy,body.decoing #act,body.decoing #prompt,body
 #btns #bDeco{background:var(--acc);color:#3a2600;font-weight:700}
 #dkExit{margin-left:auto;min-height:42px}
 body.decoing #hudR{display:none}
-@media(max-height:500px){#deco{padding:5px 8px calc(5px + env(safe-area-inset-bottom));gap:4px}.dkI{width:auto;max-width:170px;flex-direction:row;padding:3px 8px 3px 3px;gap:5px;text-align:left}.dkI img{width:36px;height:36px}.dkI span{font-size:11.5px;min-height:0;text-align:left}.dkI small{font-size:11px;margin-left:auto;white-space:nowrap}.dkTabs button{min-height:30px;font-size:12.5px;padding:3px 10px}.dkT{padding:4px 9px!important;max-width:28vw;min-width:0;flex:0 1 auto}.dkA{gap:5px}.dkT span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.dkT b{font-size:13px}.dkT span{font-size:11px}.dkA button{min-height:36px;padding:5px 8px;font-size:12.5px}#dkExit{min-height:36px;padding:5px 12px}#decoTop{top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));flex-wrap:nowrap}.dkA{flex-wrap:nowrap}}
+html.short #deco{padding:5px 8px calc(5px + var(--sb));gap:4px}
+html.short .dkI{width:auto;max-width:170px;flex-direction:row;padding:3px 8px 3px 3px;gap:5px;text-align:left}
+html.short .dkI img{width:36px;height:36px}
+html.short .dkI span{font-size:11.5px;min-height:0;text-align:left}
+html.short .dkI small{font-size:11px;margin-left:auto;white-space:nowrap}
+html.short .dkTabs button{min-height:30px;font-size:12.5px;padding:3px 10px}
+html.short .dkT{padding:4px 9px!important;max-width:calc(28 * var(--vw));min-width:0;flex:0 1 auto}
+html.short .dkA{gap:5px}
+html.short .dkT span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html.short .dkT b{font-size:13px}
+html.short .dkT span{font-size:11px}
+html.short .dkA button{min-height:36px;padding:5px 8px;font-size:12.5px}
+html.short #dkExit{min-height:36px;padding:5px 12px}
+html.short #decoTop{top:max(6px,var(--st));left:max(8px,var(--sl));right:max(8px,var(--sr));flex-wrap:nowrap}
+html.short .dkA{flex-wrap:nowrap}
+
 /* ===== celular deitado: layout sem nada por cima de nada ===== */
 #rot{position:fixed;inset:0;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:linear-gradient(#ffb36b,#ff7a8a);color:#fff;font-size:20px;font-weight:700}
 #rot i{font-style:normal;font-size:84px;animation:rotPh 2s ease-in-out infinite}
 #rot small{font-weight:400;font-size:15px;opacity:.92;max-width:320px}
 @keyframes rotPh{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+
 body.touch #netBar{display:contents}
 body.touch #netBar button,body.touch #btns button{min-height:44px;padding:8px 11px;font-size:14px;white-space:nowrap}
-body.touch #btns{flex-wrap:nowrap;max-width:none;right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));gap:6px}
-body.touch #joy{left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:120px;height:120px}
+body.touch #btns{flex-wrap:nowrap;max-width:none;right:max(10px,var(--sr));bottom:max(8px,var(--sb));gap:6px}
+body.touch #joy{left:max(16px,var(--sl));bottom:max(12px,var(--sb));width:120px;height:120px}
 body.touch #joy i{left:35px;top:35px}
-body.touch #act{right:max(14px,env(safe-area-inset-right));bottom:64px;width:72px;height:72px}
-body.touch #emoBox{left:auto;right:max(10px,env(safe-area-inset-right));bottom:62px}
-body.touch #feed{left:max(150px,calc(env(safe-area-inset-left) + 150px));bottom:64px!important;max-width:min(320px,40vw)}
+body.touch #act{right:max(14px,var(--sr));bottom:64px;width:72px;height:72px}
+body.touch #emoBox{left:auto;right:max(10px,var(--sr));bottom:62px}
+body.touch #feed{left:max(150px,calc(var(--sl) + 150px));bottom:64px!important;max-width:min(320px,calc(40 * var(--vw)))}
 body.touch #chatIn{bottom:62px}
-body.touch #hud{padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
-body.touch #prompt{bottom:auto;top:50%;margin-top:40px;font-size:14px;padding:5px 11px;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
+body.touch #hud{padding:8px max(8px,var(--sr)) 8px max(8px,var(--sl))}
+body.touch #prompt{bottom:auto;top:50%;margin-top:40px;font-size:14px;padding:5px 11px;white-space:nowrap;max-width:calc(60 * var(--vw));overflow:hidden;text-overflow:ellipsis}
 body.touch #saved{top:auto!important;bottom:62px!important;right:auto!important;left:50%!important;transform:translateX(-50%)}
-@media (max-height:500px){
- #hudL{max-width:30vw!important;padding:5px 9px!important}#hudL b{font-size:13.5px!important}#hDate{font-size:11px;line-height:1.2}#partner{font-size:11px}#goal{font-size:11.5px!important}
- #hudR .card{padding:5px 9px!important;font-size:11.5px}#money{font-size:16px}.bar{width:96px}
- #toasts{top:auto;bottom:118px}.toast{font-size:13px;padding:5px 10px;max-width:56vw}
- #tut{top:8px!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;width:min(400px,35vw)!important;font-size:12.5px!important;padding:8px 11px 6px!important;line-height:1.3!important}#tut b{font-size:14.5px!important}#tut small{font-size:11px!important}
-}
+html.short #hudL{max-width:calc(30 * var(--vw))!important;padding:5px 9px!important}
+html.short #hudL b{font-size:13.5px!important}
+html.short #hDate{font-size:11px;line-height:1.2}
+html.short #partner{font-size:11px}
+html.short #goal{font-size:11.5px!important}
+html.short #hudR .card{padding:5px 9px!important;font-size:11.5px}
+html.short #money{font-size:16px}
+html.short .bar{width:96px}
+html.short #toasts{top:auto;bottom:118px}
+html.short .toast{font-size:13px;padding:5px 10px;max-width:calc(56 * var(--vw))}
+html.short #tut{top:8px!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;width:min(400px,calc(35 * var(--vw)))!important;font-size:12.5px!important;padding:8px 11px 6px!important;line-height:1.3!important}
+html.short #tut b{font-size:14.5px!important}
+html.short #tut small{font-size:11px!important}
+
 .dkRoom{flex:0 0 auto;min-height:40px;padding:6px 12px;font-size:13.5px;border-radius:10px;align-self:center}
 .dkRoom.on{background:var(--acc);color:#3a2600;font-weight:700}
 .dkLbl{flex:0 0 auto;align-self:center;font-size:13px;font-weight:700;padding:0 4px 0 10px;white-space:nowrap;color:var(--acc)}
@@ -150,10 +185,18 @@ body.touch #saved{top:auto!important;bottom:62px!important;right:auto!important;
 .dkCard small{opacity:.85;font-size:12px;line-height:1.25}
 .dkCard.ok{background:#1f5a3a}
 .dkStars{color:#ffd84d;letter-spacing:1px}
-@media(max-height:500px){.dkSw{width:34px;height:34px;min-height:34px}.dkRoom{min-height:34px;font-size:12px;padding:4px 9px}.dkCard{max-width:210px;padding:5px 8px;font-size:12px}.dkCard small{font-size:11px}}
+html.short .dkSw{width:34px;height:34px;min-height:34px}
+html.short .dkRoom{min-height:34px;font-size:12px;padding:4px 9px}
+html.short .dkCard{max-width:210px;padding:5px 8px;font-size:12px}
+html.short .dkCard small{font-size:11px}
+
 .dkMoney{font-style:normal;font-weight:700;color:var(--acc);font-size:13px}
 body.decoing #saved{display:none!important}
 body.decoing #toasts{top:auto!important;bottom:170px!important}
+:root{--vw:1vw;--vh:1vh;--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+html.rot{--sl:env(safe-area-inset-top);--sr:env(safe-area-inset-bottom);--st:0px;--sb:0px}
+html.rot,html.rot body{overflow:hidden;background:#0d2236}
+html.rot body{position:fixed;left:0;top:0;margin:0;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
 </style>
 </head>
 <body>
@@ -1622,13 +1665,29 @@ let particles = [], floaters = [], npcs = [], dogs = [];
 let paused = false, lastT = performance.now(), gtime = 0;
 const staticCache = {};
 
+// celular em pé (ou com a rotação travada): o jogo gira sozinho e fica sempre deitado
+let ROT = false;
+const COARSE = matchMedia('(pointer:coarse)').matches;
+function applyRot() {
+  const want = COARSE && innerHeight > innerWidth * 1.05, B = document.body, H = document.documentElement;
+  if (want !== ROT) { ROT = want; H.classList.toggle('rot', ROT); }
+  if (ROT) { B.style.width = innerHeight + 'px'; B.style.height = innerWidth + 'px'; } else { B.style.width = ''; B.style.height = ''; }
+  H.classList.toggle('short', (ROT ? innerWidth : innerHeight) <= 500);
+  H.style.setProperty('--vw', (ROT ? innerHeight : innerWidth) / 100 + 'px'); H.style.setProperty('--vh', (ROT ? innerWidth : innerHeight) / 100 + 'px');
+}
+function scrW() { return ROT ? innerHeight : innerWidth; }
+function scrH() { return ROT ? innerWidth : innerHeight; }
+// converte a posição do dedo na tela pra posição dentro do jogo (que pode estar girado)
+function evXY(cx, cy) { return ROT ? [cy, innerWidth - cx] : [cx, cy]; }
+function lrect(el) { const r = el.getBoundingClientRect(); if (!ROT) return r; const a = evXY(r.left, r.top), b = evXY(r.right, r.bottom); const l = Math.min(a[0], b[0]), t = Math.min(a[1], b[1]); return { left: l, top: t, width: Math.abs(a[0] - b[0]), height: Math.abs(a[1] - b[1]), right: l + Math.abs(a[0] - b[0]), bottom: t + Math.abs(a[1] - b[1]) }; }
 function resize() {
-  DPR = Math.min(2, window.devicePixelRatio || 1); VW = innerWidth; VH = innerHeight;
+  applyRot();
+  DPR = Math.min(2, window.devicePixelRatio || 1); VW = scrW(); VH = scrH();
   cv.width = VW * DPR; cv.height = VH * DPR;
   ZOOM = clamp(Math.min(VW / (21 * TS), VH / (13 * TS)), 1, 2.2);
   ZOOM = Math.max(1, Math.round(ZOOM * DPR)) / DPR; // escala inteira na tela: pixel art sem distorção
 }
-addEventListener('resize', resize);
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
 
 // ---------- camada estática de tiles ----------
 function tileColor(m, t, x, y) {
@@ -1968,7 +2027,7 @@ addEventListener('blur', () => { keys = {}; });
 function setupTouch() {
   if (isTouch) enableTouchUI();
   const J = $('joy'), K = J.querySelector('i'); let id = null;
-  const upd = (e) => { const r = J.getBoundingClientRect(); const t = [...e.changedTouches].find(x => x.identifier === id) || e.changedTouches[0]; let dx = (t.clientX - r.left - r.width / 2) / (r.width / 2), dy = (t.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joy.x = dx; joy.y = dy; joy.on = true; K.style.transform = `translate(${dx * 40}px,${dy * 40}px)`; };
+  const upd = (e) => { const r = lrect(J); const t = [...e.changedTouches].find(x => x.identifier === id) || e.changedTouches[0]; const [tx, ty] = evXY(t.clientX, t.clientY); let dx = (tx - r.left - r.width / 2) / (r.width / 2), dy = (ty - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joy.x = dx; joy.y = dy; joy.on = true; K.style.transform = `translate(${dx * 40}px,${dy * 40}px)`; };
   J.addEventListener('touchstart', e => { e.preventDefault(); id = e.changedTouches[0].identifier; upd(e); }, { passive: false });
   J.addEventListener('touchmove', e => { e.preventDefault(); upd(e); }, { passive: false });
   const end = e => { e.preventDefault(); if (id !== null && ![...e.changedTouches].some(x => x.identifier === id)) return; id = null; joy.on = false; joy.x = joy.y = 0; K.style.transform = ''; };
@@ -1982,8 +2041,8 @@ function refreshHud() {
   if (!W || !ME) return;
   $('money').textContent = 'R$ ' + money().toLocaleString('pt-BR');
   const L = levelFromXp(totalXp()); $('lvl').textContent = L.l; $('xpb').style.width = (L.rest / L.need * 100) + '%';
-  const sp = specialDay(); $('hDate').textContent = (innerWidth > 640 ? dateStr() : dateStr().replace(/ de 20\d\d/, '')) + (sp ? ' · ' + sp : '');
-  $('hName').textContent = CH[ME].name + (curMap && innerWidth > 640 ? ' · ' + curMap.name : '');
+  const sp = specialDay(); $('hDate').textContent = (scrW() > 640 ? dateStr() : dateStr().replace(/ de 20\d\d/, '')) + (sp ? ' · ' + sp : '');
+  $('hName').textContent = CH[ME].name + (curMap && scrW() > 640 ? ' · ' + curMap.name : '');
   const o = CH[ME].other;
   partnerHudHtml(); refreshGoal();
 }
@@ -2587,7 +2646,7 @@ function openPaint() {
   <p>Título do quadro:</p><input id="ptitle" maxlength="40" style="width:100%" placeholder="Pôr do sol no sítio"><div class="row" style="margin-top:10px"><button class="pri" id="psave">Pendurar na parede</button></div><p style="opacity:.8">Os quadros mais novos vão pras paredes da casa e podem ser expostos na Galeria da vila.</p></div></div>`);
   const pc = $('pc'), g = pc.getContext('2d');
   const redraw = () => { for (let i = 0; i < PW * PH; i++) { g.fillStyle = PALETTE[paintState.data[i]]; g.fillRect(i % PW, Math.floor(i / PW), 1, 1); } };
-  const at = e => { const r = pc.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * PW), Math.floor((e.clientY - r.top) / r.height * PH)]; };
+  const at = e => { const r = lrect(pc), [ex, ey] = evXY(e.clientX, e.clientY); return [Math.floor((ex - r.left) / r.width * PW), Math.floor((ey - r.top) / r.height * PH)]; };
   const dot = (x, y) => { const s = paintState.size; for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) { const X = x + i - (s >> 1), Y = y + j - (s >> 1); if (X >= 0 && Y >= 0 && X < PW && Y < PH) paintState.data[Y * PW + X] = paintState.col; } };
   const fill = (x, y) => { const D = paintState.data, from = D[y * PW + x], to = paintState.col; if (from === to) return; const st = [[x, y]]; while (st.length) { const [a, c] = st.pop(); if (a < 0 || c < 0 || a >= PW || c >= PH || D[c * PW + a] !== from) continue; D[c * PW + a] = to; st.push([a + 1, c], [a - 1, c], [a, c + 1], [a, c - 1]); } };
   let down = false, last = null;
@@ -2642,7 +2701,7 @@ function openTravel() {
 }
 function visitCity(C) {
   const b = openModal(C.n, `<div class="travel"><canvas id="cityCv"></canvas></div><p>${pick(['Que lugar incrível!', 'O sonho levou vocês até aqui num piscar de olhos.', 'Até o ar aqui tem outro cheiro.'])} O que vamos fazer?</p><div class="grid">${C.acts.map((a, i) => `<div class="it"><b>${esc(a[0])}</b><small>R$ ${a[1]} · +${a[2]} XP ${a[3] ? '<span class="tag c">a dois</span>' : ''}</small><button data-a="${i}">${W.flags['trip_' + C.id + '_' + i + '_' + gameClock().dayN] ? 'Já fizeram hoje' : 'Fazer'}</button></div>`).join('')}</div><div class="row" style="margin-top:10px"><button class="pri" id="souv">Comprar lembrança: ${esc(C.souv)} (R$ 60)</button><button id="back">Voltar pro sítio</button></div>`);
-  const cc = $('cityCv'); const fit = () => { const r = cc.getBoundingClientRect(); cc.width = r.width * DPR; cc.height = r.height * DPR; };
+  const cc = $('cityCv'); const fit = () => { const r = lrect(cc); cc.width = r.width * DPR; cc.height = r.height * DPR; };
   fit(); const g = cc.getContext('2d'); const loop = () => { if (!document.body.contains(cc)) return; g.setTransform(1, 0, 0, 1, 0, 0); drawCity(g, C, cc.width, cc.height, gtime); const s = cc.width / 640; g.setTransform(s * 2.2, 0, 0, s * 2.2, cc.width * .4, cc.height * .93); drawChar(g, 0, 0, LOOKS[ME], 0, gtime, false, HEIGHT[ME]); if (partnerOnline()) drawChar(g, 30, 0, LOOKS[CH[ME].other], 0, gtime + 1, false, HEIGHT[CH[ME].other]); requestAnimationFrame(loop); }; loop();
   b.querySelectorAll('[data-a]').forEach(x => x.onclick = () => {
     const a = C.acts[+x.dataset.a], fk = 'trip_' + C.id + '_' + x.dataset.a + '_' + gameClock().dayN;
@@ -2659,6 +2718,7 @@ function visitCity(C) {
 function openMenu() {
   const b = openModal('Menu', `<p style="margin-top:0">Você está jogando como <b>${esc(CH[ME].name)}</b>.</p>
   <div class="row"><button id="mSwap">Trocar de personagem</button><button id="mWed">Rever o casamento</button>${W.after ? '<button id="mEnd">Rever o despertar</button>' : ''}<button id="mCred">Créditos</button></div><div class="row" style="margin-top:6px"><button id="mUs" class="pri">💞 Nós dois</button><button id="mDeco">🛋 Decorar casa</button><button id="mJour">📖 Diário do Sonho</button><button id="mFr">♥ Amizades</button><button id="mAch">🏆 Conquistas</button><button id="mStreak">🎁 Presente diário</button><button id="mPass">🛂 Passaporte</button><button id="mCol">📚 Coleção</button><button id="mTut">Tutorial</button><button id="mHowOn">Como jogar juntos</button></div>
+  <div class="row" style="margin-top:6px;align-items:center"><button id="mMus">${MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'}</button><label style="display:flex;align-items:center;gap:6px">Volume <input id="mVol" type="range" min="0" max="100" value="${Math.round(MUS.vol * 100)}" style="width:120px"></label><button id="mFull">⛶ Tela cheia</button><button id="mSave">💾 Levar progresso</button></div>
   <h3>Como jogar</h3>
   <p>Setas ou WASD andam (Shift corre). Espaço ou E usa. M abre missões, I a mochila. No celular: joystick e botão Usar (tocar na tela não faz andar). Dentro de casa, <b>🛋 Decorar</b> abre o modo de decorar: compre móveis, arraste, espelhe e guarde. Nas cenas, toque pra continuar ou use <b>⏭ Pular cena</b> no canto de cima.</p>
   <p>Pra ir longe: converse com os moradores todo dia e dê presentes (cada um tem 4 histórias de coração). Procure as páginas brilhantes do <b>Diário do Sonho</b> pelo mapa, entregue os pedidos do <b>Quadro de pedidos</b> da praça, pegue o <b>presente diário</b> e resgate as <b>conquistas</b>. À noite, o farol do lago traz peixes raros.</p>
@@ -2671,6 +2731,9 @@ function openMenu() {
   if ($('mEnd')) $('mEnd').onclick = () => { closeModal(); playCutscene('ending', true); };
   $('mCred').onclick = () => { closeModal(); playCutscene('credits'); };
   $('mTut').onclick = () => { closeModal(); startTutorial(true); };
+  $('mMus').onclick = () => { musStart(); musSet(!MUS.on); $('mMus').textContent = MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'; };
+  $('mVol').oninput = e => { musStart(); musSet(MUS.on, e.target.value / 100); };
+  $('mFull').onclick = () => goFullscreen(); $('mSave').onclick = () => openSaveMove();
   $('mUs').onclick = () => openUs(); $('mDeco').onclick = () => { if (curMap && curMap.id === 'house') { closeModal(); openDeco(); } else toast('Entre em casa pra decorar. O botão 🛋 Decorar aparece lá dentro.'); }; $('mJour').onclick = () => openJournal(); $('mFr').onclick = () => openFriends(); $('mAch').onclick = () => openAchievements(); $('mStreak').onclick = () => openStreak(); $('mPass').onclick = () => openPassport(); $('mCol').onclick = () => openAlbum();
   $('mHowOn').onclick = () => openModal('Como jogar juntos', `<p><b>1.</b> Quem tem o jogo clica em <b>Compartilhar</b> (canto da página) e convida o outro com permissão de <b>Editor</b>.</p><p><b>2.</b> Cada um abre o link no seu aparelho e escolhe o seu personagem.</p><p><b>3.</b> O ponto verde no canto mostra quando o outro está online. Aperte <b>T</b> (ou "Conversar") pra mandar mensagem, <b>1 a 8</b> pra emotes, e use <b>Chamar</b> / <b>Ir até</b> pra se encontrarem.</p><p>Plantas, dinheiro, missões, presentes e bilhetes ficam salvos pros dois, mesmo quando um está offline.</p>`);
 }
@@ -2736,7 +2799,7 @@ function camSet(x, y, z) { Object.assign(CS.cam, { x, y, z: z || CS.cam.z }); }
 function useScene(sc) { CS.scene = sc; CS.fx = []; CS.tint = sc.tint || null; }
 function csRender(dt) {
   const cvs = $('cs3'), D = Math.min(2, devicePixelRatio || 1);
-  const Wd = Math.round(innerWidth * D), Ht = Math.round(innerHeight * D);
+  const Wd = Math.round(scrW() * D), Ht = Math.round(scrH() * D);
   if (cvs.width !== Wd || cvs.height !== Ht) { cvs.width = Wd; cvs.height = Ht; }
   const g = cvs.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
   const sc = CS.scene; g.fillStyle = sc ? (sc.bg || '#000') : '#000'; g.fillRect(0, 0, Wd, Ht);
@@ -3243,18 +3306,18 @@ function buildNetUi() {
 #netBar{position:fixed;left:10px;bottom:10px;z-index:6;display:flex;gap:6px;align-items:center}
 #netBar button{background:rgba(27,69,102,.95);position:relative}
 #netBar .badge{position:absolute;top:-6px;right:-6px;background:#ff5c8a;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;font-weight:700}
-#chatIn{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:8;display:none;gap:6px;background:rgba(10,25,40,.92);padding:8px;border-radius:14px;width:min(520px,92vw);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#chatIn{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:8;display:none;gap:6px;background:rgba(10,25,40,.92);padding:8px;border-radius:14px;width:min(520px,calc(92 * var(--vw)));box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #chatIn input{flex:1;font:inherit;font-size:15px;border:0;border-radius:9px;padding:9px 11px;background:#fff;color:#1b2a3a}
-#emoBox{position:fixed;left:10px;bottom:62px;z-index:8;display:none;flex-wrap:wrap;gap:6px;background:rgba(10,25,40,.92);padding:8px;border-radius:14px;width:min(300px,90vw)}
+#emoBox{position:fixed;left:10px;bottom:62px;z-index:8;display:none;flex-wrap:wrap;gap:6px;background:rgba(10,25,40,.92);padding:8px;border-radius:14px;width:min(300px,calc(90 * var(--vw)))}
 #emoBox button{font-size:20px;padding:6px 8px;background:rgba(255,255,255,.12)}
 #emoBox .wide{font-size:13px;flex:1 1 45%}
-#feed{position:fixed;left:10px;bottom:62px;z-index:5;display:flex;flex-direction:column;gap:4px;max-width:min(380px,70vw);pointer-events:none}
+#feed{position:fixed;left:10px;bottom:62px;z-index:5;display:flex;flex-direction:column;gap:4px;max-width:min(380px,calc(70 * var(--vw)));pointer-events:none}
 #feed div{background:rgba(10,25,40,.72);color:#fff;font-size:13px;padding:5px 9px;border-radius:9px;transition:opacity .6s;word-break:break-word}
 #feed b{margin-right:4px}
 #partner .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
 #partner .on{background:#4ade80;box-shadow:0 0 8px #4ade80}#partner .off{background:#9ca3af}
 #goP{margin-left:6px;font-size:12px;padding:2px 8px;border-radius:8px;background:#ff5c8a;border:0;color:#fff;cursor:pointer;pointer-events:auto}
-.chatHist{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.chatHist{max-height:calc(52 * var(--vh));overflow:auto;display:flex;flex-direction:column;gap:6px}
 .chatHist div{padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.05)}
 .chatHist .me{align-self:flex-end;background:#dbeafe}.chatHist .ot{align-self:flex-start;background:#fde2ef}
 `;
@@ -5108,7 +5171,7 @@ function decoHit(wx, wy) {
   return best;
 }
 function decoPointer(e, kind) {
-  const cx = e.clientX, cy = e.clientY, mouse = e.pointerType === 'mouse';
+  const [cx, cy] = evXY(e.clientX, e.clientY), mouse = e.pointerType === 'mouse';
   if (mouse) decoMouse = [cx, cy];
   const [wx, wy] = screenToWorld(cx, cy);
   if (kind === 'down') {
@@ -5309,6 +5372,173 @@ function hhaPanelHTML() {
   return h;
 }
 
+// ===================== MÚSICA DE FUNDO (composta na hora, muda com o lugar e com a cena) =====================
+// Nada de arquivo de áudio: cada clima tem tom, ritmo, acordes e instrumentos próprios, tocados pelo Web Audio.
+const MUS = { on: true, vol: .7, mood: null, want: null, bus: null, fx: null, step: 0, next: 0, timer: 0, motif: null, bar: 0, fadeT: 0 };
+(() => { const s = lsGet('music', null); if (s) { MUS.on = s.on !== false; MUS.vol = typeof s.vol === 'number' ? s.vol : .7; } })();
+const MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10], HMIN = [0, 2, 3, 5, 7, 8, 11], LYD = [0, 2, 4, 6, 7, 9, 11], DOR = [0, 2, 3, 5, 7, 9, 10];
+// prog: graus da escala (0 = I). lead: instrumento da melodia; dens: chance de nota por colcheia
+const MOODS = {
+  farm: { bpm: 90, root: 60, sc: MAJ, prog: [0, 4, 5, 3], lead: 'pluck', dens: .42, pad: 'soft', bass: 'half', perc: 'shaker', vol: .9 },
+  night: { bpm: 62, root: 57, sc: LYD, prog: [0, 2, 3, 0], lead: 'bell', dens: .2, pad: 'warm', bass: 'whole', perc: null, vol: .8 },
+  town: { bpm: 106, root: 62, sc: MAJ, prog: [0, 5, 3, 4], lead: 'pluck', dens: .55, pad: 'soft', bass: 'walk', perc: 'light', vol: .85 },
+  house: { bpm: 78, root: 65, sc: MAJ, prog: [0, 3, 5, 4], lead: 'epiano', dens: .32, pad: 'warm', bass: 'half', perc: null, vol: .85 },
+  abroad: { bpm: 100, root: 67, sc: MAJ, prog: [0, 3, 4, 0], lead: 'reed', dens: .5, pad: null, bass: 'oompa', perc: 'light', vol: .8 },
+  romance: { bpm: 70, root: 63, sc: MAJ, prog: [0, 5, 3, 4], lead: 'bell', dens: .34, pad: 'strings', bass: 'whole', perc: null, vol: .95 },
+  wedding: { bpm: 66, root: 60, sc: MAJ, prog: [0, 3, 4, 0, 5, 3, 4, 4], lead: 'bell', dens: .3, pad: 'organ', bass: 'whole', perc: null, vol: 1 },
+  party: { bpm: 122, root: 62, sc: MAJ, prog: [0, 4, 5, 3], lead: 'pluck', dens: .65, pad: 'soft', bass: 'walk', perc: 'groove', vol: .85 },
+  mystery: { bpm: 58, root: 57, sc: HMIN, prog: [0, 0, 5, 4], lead: 'bell', dens: .14, pad: null, drone: 1, bass: null, perc: 'heart', vol: 1 },
+  rain: { bpm: 64, root: 62, sc: DOR, prog: [0, 3, 0, 4], lead: 'epiano', dens: .26, pad: 'warm', bass: 'whole', perc: null, vol: .85 },
+  xmas: { bpm: 92, root: 64, sc: MAJ, prog: [0, 3, 4, 0], lead: 'bell', dens: .5, pad: 'warm', bass: 'half', perc: 'sleigh', vol: .85 },
+  magic: { bpm: 64, root: 62, sc: LYD, prog: [0, 1, 0, 4], lead: 'bell', dens: .55, pad: 'strings', bass: 'whole', perc: null, arp: 1, vol: .9 },
+  mini: { bpm: 128, root: 64, sc: MAJ, prog: [0, 5, 3, 4], lead: 'pluck', dens: .6, pad: null, bass: 'walk', perc: 'groove', vol: .8 },
+};
+// cenas: clima por cutscene (função = muda no meio da cena)
+const CUT_MUS = {
+  wedding: 'wedding', vows: 'wedding', credits: 'romance', partyAna: 'party', partyPi: 'party', aurora: 'magic',
+  ending: (sh, i, S) => { const dots = S.findIndex(s => s.big === '...'), sun = S.findIndex(s => s.txt === 'E então, o sol.'); return dots >= 0 && i >= dots && (sun < 0 || i < sun) ? 'mystery' : i < dots ? 'night' : 'romance'; },
+  m_estrelas: 'night', m_cafe: 'house', m_chuva: 'rain', m_cinema: 'romance', m_oracao: 'night', m_natal: 'xmas', m_carta: 'romance', m_renovar: 'wedding', m_fusca: 'party',
+};
+function musicMood() {
+  if (typeof csOn !== 'undefined' && csOn && CS) { const sh = CS.shots[CS.i] || {}; if (sh.mus) return sh.mus; const f = CUT_MUS[CS.id]; return typeof f === 'function' ? f(sh, CS.i, CS.shots) : f || 'romance'; }
+  if (typeof miniOn !== 'undefined' && miniOn) return 'mini';
+  if (!W || !curMap) return 'romance';
+  if (curMap.id === 'house') { if (W.done.e_relogio && !W.done.e_porta) return 'mystery'; return isNight() ? 'night' : 'house'; }
+  if (curMap.abroad) return 'abroad';
+  try { if (snowing() && gameClock().m === 11) return 'xmas'; } catch (e) { }
+  if (isNight()) return 'night';
+  if (typeof raining === 'function' && raining()) return 'rain';
+  if (curMap.id === 'town') return 'town';
+  return 'farm';
+}
+function musEnsure() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; } }
+  if (AC.state === 'suspended') AC.resume().catch(() => { });
+  if (!MUS.bus) {
+    MUS.bus = AC.createGain(); MUS.bus.gain.value = 0;
+    const comp = AC.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+    // eco suave pra dar espaço
+    const d = AC.createDelay(1), fb = AC.createGain(), lp = AC.createBiquadFilter(), wet = AC.createGain();
+    d.delayTime.value = .33; fb.gain.value = .32; lp.type = 'lowpass'; lp.frequency.value = 2200; wet.gain.value = .28;
+    MUS.dry = AC.createGain(); MUS.dry.connect(comp); MUS.dry.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(comp);
+    comp.connect(MUS.bus); MUS.bus.connect(AC.destination);
+    const n = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate), c = n.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1; MUS.noise = n;
+  }
+  return true;
+}
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function env(gn, t, a, peak, dur, rel) { const g = gn.gain; g.setValueAtTime(0, t); g.linearRampToValueAtTime(peak, t + a); g.setValueAtTime(peak, t + Math.max(a, dur - rel)); g.exponentialRampToValueAtTime(.0001, t + dur); }
+function osc(type, f, t, dur, vol, o = {}) {
+  const O = AC.createOscillator(), G = AC.createGain(); O.type = type; O.frequency.setValueAtTime(f, t); if (o.det) O.detune.value = o.det;
+  if (o.vib) { const L = AC.createOscillator(), LG = AC.createGain(); L.frequency.value = o.vib; LG.gain.value = f * .006; L.connect(LG); LG.connect(O.frequency); L.start(t); L.stop(t + dur + .05); }
+  let out = G; if (o.lp) { const F = AC.createBiquadFilter(); F.type = 'lowpass'; F.frequency.setValueAtTime(o.lp, t); if (o.lpEnd) F.frequency.exponentialRampToValueAtTime(o.lpEnd, t + dur); G.connect(F); out = F; }
+  O.connect(G); out.connect(MUS.dry);
+  if (o.pad) env(G, t, o.a || .5, vol, dur, o.r || .8); else { G.gain.setValueAtTime(0, t); G.gain.linearRampToValueAtTime(vol, t + (o.a || .005)); G.gain.exponentialRampToValueAtTime(.0001, t + dur); }
+  O.start(t); O.stop(t + dur + .05);
+}
+function noiseHit(t, dur, vol, f, q = 1, type = 'bandpass') { const S = AC.createBufferSource(), F = AC.createBiquadFilter(), G = AC.createGain(); S.buffer = MUS.noise; F.type = type; F.frequency.value = f; F.Q.value = q; S.connect(F); F.connect(G); G.connect(MUS.dry); G.gain.setValueAtTime(vol, t); G.gain.exponentialRampToValueAtTime(.0001, t + dur); S.start(t); S.stop(t + dur + .02); }
+function kick(t, vol, f0 = 120) { const O = AC.createOscillator(), G = AC.createGain(); O.frequency.setValueAtTime(f0, t); O.frequency.exponentialRampToValueAtTime(40, t + .18); G.gain.setValueAtTime(vol, t); G.gain.exponentialRampToValueAtTime(.0001, t + .25); O.connect(G); G.connect(MUS.dry); O.start(t); O.stop(t + .3); }
+function playLead(kind, m, t, d, v) {
+  const f = mtof(m);
+  if (kind === 'pluck') { osc('triangle', f, t, d * 1.6, v * .5, { lp: 3200, lpEnd: 700 }); osc('sine', f * 2, t, d * .8, v * .12); }
+  else if (kind === 'bell') { osc('sine', f, t, 1.8, v * .38); osc('sine', f * 2.76, t, .6, v * .09); osc('sine', f * 2, t, 1.1, v * .1); }
+  else if (kind === 'epiano') { osc('sine', f, t, 1.3, v * .42); osc('sine', f * 2, t, .5, v * .1); osc('triangle', f, t, .25, v * .08); }
+  else if (kind === 'reed') { osc('square', f, t, d * 1.4, v * .12, { lp: 1900, vib: 5.5, a: .03 }); osc('sawtooth', f * 1.003, t, d * 1.4, v * .1, { lp: 1600, a: .03 }); }
+}
+function playPad(kind, notes, t, d) {
+  for (const m of notes) {
+    const f = mtof(m);
+    if (kind === 'organ') { osc('sine', f, t, d, .07, { pad: 1, a: .25, r: .5 }); osc('sine', f * 2, t, d, .035, { pad: 1, a: .25, r: .5 }); osc('sine', f * 3, t, d, .015, { pad: 1, a: .25, r: .5 }); }
+    else if (kind === 'strings') { osc('sawtooth', f, t, d, .035, { pad: 1, lp: 1300, a: .8, r: 1.1, det: -6 }); osc('sawtooth', f, t, d, .035, { pad: 1, lp: 1300, a: .8, r: 1.1, det: 7, vib: 4.5 }); }
+    else if (kind === 'warm') osc('triangle', f, t, d, .06, { pad: 1, lp: 900, a: .7, r: 1 });
+    else osc('sine', f, t, d, .045, { pad: 1, a: .4, r: .8 });
+  }
+}
+function newMotif(M) { const r = []; let p = 2; for (let i = 0; i < 16; i++) { if (Math.random() < M.dens || i === 0) { p = clamp(p + Math.round((Math.random() - .5) * 4), -2, 9); r.push(p); } else r.push(null); } return r; }
+function scaleNote(M, deg, oct = 0) { const n = M.sc.length, o = Math.floor(deg / n); return M.root + M.sc[((deg % n) + n) % n] + 12 * (o + oct); }
+function musStep(t) {
+  const M = MOODS[MUS.mood]; if (!M) return; const s = MUS.step % 16, beat = 60 / M.bpm, e = beat / 2;
+  if (s === 0) { MUS.bar++; if (!MUS.motif || MUS.bar % 4 === 1) MUS.motif = newMotif(M); }
+  const deg = M.prog[Math.floor(MUS.step / 8) % M.prog.length], chord = [deg, deg + 2, deg + 4].map(d => scaleNote(M, d, -1));
+  const vol = M.vol;
+  if (s % 8 === 0 && M.pad) playPad(M.pad, chord, t, e * 8 + .3);
+  if (M.drone && s === 0) { osc('sawtooth', mtof(M.root - 24), t, e * 16 + .5, .05, { pad: 1, lp: 260, a: 1.2, r: 1.5 }); osc('sawtooth', mtof(M.root - 24 + 6), t + e * 8, e * 8 + .5, .02, { pad: 1, lp: 300, a: 1.5, r: 1.2 }); }
+  if (M.bass) {
+    const b = scaleNote(M, deg, -2);
+    if (M.bass === 'whole' && s % 8 === 0) osc('triangle', mtof(b), t, e * 8, .16 * vol, { a: .03 });
+    if (M.bass === 'half' && s % 4 === 0) osc('triangle', mtof(s % 8 === 0 ? b : b + 7), t, e * 3.5, .15 * vol, { a: .01 });
+    if (M.bass === 'walk' && s % 2 === 0) osc('triangle', mtof(scaleNote(M, deg + [0, 2, 4, 5][(s / 2) % 4], -2)), t, e * 1.8, .14 * vol, { a: .01 });
+    if (M.bass === 'oompa' && s % 2 === 0) { if (s % 4 === 0) osc('triangle', mtof(b), t, e * 1.5, .15 * vol); else for (const c of chord) osc('triangle', mtof(c), t, e * .9, .03 * vol); }
+  }
+  if (M.arp) { const a = chord.concat(chord.map(c => c + 12)); playLead('bell', a[s % a.length] + 12, t, e, .22 * vol); }
+  const mm = MUS.motif[s % 16]; if (mm != null && (s % 2 === 0 || Math.random() < .6)) { const v = (s % 4 === 0 ? .55 : .4) * vol; playLead(M.lead, scaleNote(M, deg + mm), t, e, v); }
+  if (M.perc === 'shaker' && s % 2 === 1) noiseHit(t, .05, .035, 7000, 1.5);
+  if (M.perc === 'light') { if (s % 4 === 0) kick(t, .1); if (s % 2 === 1) noiseHit(t, .04, .03, 8000, 2); }
+  if (M.perc === 'groove') { if (s % 4 === 0) kick(t, .22); if (s % 8 === 4) noiseHit(t, .12, .09, 1800, .8); if (s % 2 === 1) noiseHit(t, .035, .04, 9000, 2); }
+  if (M.perc === 'sleigh' && s % 2 === 1) { noiseHit(t, .07, .05, 9500, 4); }
+  if (M.perc === 'heart' && (s === 0 || s === 1 || s === 8 || s === 9)) kick(t + (s % 2 ? .02 : 0), s % 2 ? .07 : .11, 70);
+  MUS.step++;
+}
+function musTick() {
+  if (!AC || !MUS.bus) return;
+  const want = MUS.on ? musicMood() : null, now = AC.currentTime, G = MUS.bus.gain;
+  if (want !== MUS.want) {
+    MUS.want = want; G.cancelScheduledValues(now); G.setValueAtTime(G.value, now); G.linearRampToValueAtTime(0, now + .9); MUS.fadeT = now + .9;
+  }
+  if (MUS.fadeT && now >= MUS.fadeT) { MUS.fadeT = 0; MUS.mood = MUS.want; MUS.step = 0; MUS.bar = 0; MUS.motif = null; MUS.next = now + .05; if (MUS.mood) { G.cancelScheduledValues(now); G.setValueAtTime(0, now); G.linearRampToValueAtTime(MUS.vol * .5, now + 1.6); } }
+  if (!MUS.mood || MUS.fadeT) return;
+  const M = MOODS[MUS.mood], e = 60 / M.bpm / 2;
+  if (MUS.next < now - .2) MUS.next = now + .05;
+  while (MUS.next < now + .3) { try { musStep(MUS.next); } catch (err) { console.warn(err); } MUS.next += e; }
+}
+function musStart() { if (!musEnsure()) return; if (!MUS.timer) MUS.timer = setInterval(musTick, 60); }
+function musSet(on, vol) {
+  if (on !== undefined) MUS.on = on; if (vol !== undefined) MUS.vol = vol; lsSet('music', { on: MUS.on, vol: MUS.vol });
+  if (MUS.bus && MUS.mood && !MUS.fadeT) { const n = AC.currentTime; MUS.bus.gain.cancelScheduledValues(n); MUS.bus.gain.setValueAtTime(MUS.bus.gain.value, n); MUS.bus.gain.linearRampToValueAtTime(MUS.vol * .5, n + .3); }
+}
+// o navegador só deixa tocar som depois do primeiro toque/clique
+['pointerdown', 'touchend', 'keydown'].forEach(ev => addEventListener(ev, () => musStart(), { passive: true }));
+document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend().catch(() => { }); else AC.resume().catch(() => { }); });
+// ===================== TELA CHEIA =====================
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const STANDALONE = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches));
+function goFullscreen() {
+  const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (STANDALONE) { toast('O jogo já está em tela cheia, aberto como app.'); return; }
+  if (rq && !IOS) { Promise.resolve(rq.call(el, { navigationUI: 'hide' })).then(() => { try { screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } }).catch(() => showHomeScreenHelp()); return; }
+  showHomeScreenHelp();
+}
+function showHomeScreenHelp() {
+  openModal('Jogar em tela cheia', `<p>No iPhone, o Safari não deixa um site esconder a barra de cima. O jeito é instalar o jogo como um app, e aí ele abre sem barra nenhuma:</p>
+  <p><b>1.</b> Abra o link do jogo no <b>Safari</b>.<br><b>2.</b> Toque no botão <b>Compartilhar</b> (o quadradinho com a setinha pra cima ⬆).<br><b>3.</b> Role e toque em <b>Adicionar à Tela de Início</b>, depois em <b>Adicionar</b>.<br><b>4.</b> Abra o jogo pelo ícone 🌻 que apareceu na tela do celular.</p>
+  <p>Pronto: tela cheia, e o jogo fica sempre de lado. <b>Importante:</b> o iPhone guarda o app separado do Safari. Antes, use Menu → <b>💾 Levar progresso</b> pra copiar o seu jogo pro app.</p>
+  <p style="opacity:.8">No Android e no computador, o botão Tela cheia já funciona direto.</p>`);
+}
+// ===================== LEVAR O PROGRESSO (Safari → app da Tela de Início, ou outro aparelho) =====================
+function saveCode() { const o = {}; if (!LS) return ''; flushNow(); for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (k && k.startsWith('ssn_')) o[k] = LS.getItem(k); } return 'SSN1:' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+function flushNow() { try { if (W && !DB) lsSet('world', W); savePos(true); } catch (e) { } }
+function openSaveMove() {
+  const code = saveCode();
+  const b = openModal('Levar meu progresso', `<p>O iPhone guarda o jogo do Safari e o do app da Tela de Início em lugares separados. Pra levar o progresso:</p>
+  <p><b>1.</b> Onde está o progresso, toque em <b>Copiar código</b>.<br><b>2.</b> Abra o jogo no outro lugar (o app 🌻), vá em Menu → <b>💾 Levar progresso</b>, cole o código e toque em <b>Carregar</b>.</p>
+  <div class="row"><button id="svCopy" class="pri">📋 Copiar código</button></div>
+  <textarea id="svIn" placeholder="Cole aqui o código pra carregar…" style="width:100%;min-height:80px;margin-top:10px;border-radius:10px;padding:8px;font:inherit;font-size:13px;color:#1b2a3a;user-select:text;-webkit-user-select:text"></textarea>
+  <div class="row"><button id="svLoad">⬇ Carregar código</button></div>`);
+  $('svCopy').onclick = () => { const done = () => toast('Código copiado! Agora cole no outro lugar.'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done).catch(() => { $('svIn').value = code; $('svIn').select(); toast('Selecionei o código: toque em Copiar.'); }); else { $('svIn').value = code; $('svIn').select(); } };
+  $('svLoad').onclick = () => {
+    const v = ($('svIn').value || '').trim(); if (!v.startsWith('SSN1:')) { toast('Esse código não parece do jogo.'); return; }
+    let o; try { o = JSON.parse(decodeURIComponent(escape(atob(v.slice(5))))); } catch (e) { toast('Código incompleto. Copie de novo.'); return; }
+    if (!o['ssn_world']) { toast('Esse código não tem um mundo salvo.'); return; }
+    if (!confirmLoad()) return;
+    for (const k in o) if (k.startsWith('ssn_')) LS.setItem(k, o[k]);
+    toast('Progresso carregado! Reabrindo…'); setTimeout(() => location.reload(), 900);
+  };
+}
+let loadArm = 0;
+function confirmLoad() { if (performance.now() - loadArm < 4000) return true; loadArm = performance.now(); toast('Isso troca o progresso deste aparelho pelo do código. Toque em Carregar de novo pra confirmar.', 4000); return false; }
+(() => { if (!IOS || STANDALONE) return; const s = $('start'); if (!s) return; const p = document.createElement('p'); p.style.cssText = 'font-size:14px;opacity:.95;margin:0;max-width:440px'; p.innerHTML = '📲 Dica: pra jogar em <b>tela cheia</b>, sem a barra do Safari, adicione o jogo à Tela de Início (Menu → ⛶ Tela cheia explica como).'; s.appendChild(p); })();
+function __mus() { return [MUS.mood, MUS.want, AC && AC.state, MUS.on]; }
+
 // ===================== TUTORIAL GUIADO (bem passo a passo) =====================
 const TUT_INTRO = [
   ['🌻', 'Bem-vindo ao Sítio Sonho Nosso!', 'Esse é um jogo calmo: não tem como perder e nada é com pressa. Vá no seu tempo. Agora eu vou te mostrar tudo, bem devagarinho.'],
@@ -5389,7 +5619,7 @@ function drawTutArrow(g) {
 }
 (function () {
   const st = document.createElement('style');
-  st.textContent = `#tut{position:fixed;left:50%;transform:translateX(-50%);top:118px;z-index:30;width:min(520px,92vw);background:#fff8e1;color:#4a2e0a;border:3px solid #f59e0b;border-radius:16px;padding:12px 16px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:17px;line-height:1.4;display:none}
+  st.textContent = `#tut{position:fixed;left:50%;transform:translateX(-50%);top:118px;z-index:30;width:min(520px,calc(92 * var(--vw)));background:#fff8e1;color:#4a2e0a;border:3px solid #f59e0b;border-radius:16px;padding:12px 16px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:17px;line-height:1.4;display:none}
 #tut small{display:block;opacity:.7;font-size:13px}#tut b{display:block;font-size:21px;margin:2px 0 4px}#tut a{position:absolute;right:12px;top:8px;color:#8a5a1a;font-size:13px}
 .tutGlow{animation:tutG 1s ease-in-out infinite;outline:3px solid #ffd34d!important}@keyframes tutG{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @media(max-width:640px){#tut{top:auto;bottom:170px;font-size:15px}#tut b{font-size:18px}}`;
@@ -5450,8 +5680,9 @@ cv.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch' || e.pointerType === 'pen') enableTouchUI();
   if (decoOn) { try { cv.setPointerCapture(e.pointerId); } catch (_) { } decoPointer(e, 'down'); return; }
   if (dlgOpen()) { dlgNext(); return; }
-  if (e.pointerType === 'touch' || e.pointerType === 'pen') { tapUse(e.clientX, e.clientY); return; } // no toque: só anda pelo analógico
-  tapWorld(e.clientX, e.clientY);
+  const [ex, ey] = evXY(e.clientX, e.clientY);
+  if (e.pointerType === 'touch' || e.pointerType === 'pen') { tapUse(ex, ey); return; } // no toque: só anda pelo analógico
+  tapWorld(ex, ey);
 });
 cv.addEventListener('pointermove', e => { if (decoOn) decoPointer(e, 'move'); });
 cv.addEventListener('pointerup', e => { if (decoOn) decoPointer(e, 'up'); });

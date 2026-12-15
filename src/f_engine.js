@@ -6,13 +6,29 @@ let particles = [], floaters = [], npcs = [], dogs = [];
 let paused = false, lastT = performance.now(), gtime = 0;
 const staticCache = {};
 
+// celular em pé (ou com a rotação travada): o jogo gira sozinho e fica sempre deitado
+let ROT = false;
+const COARSE = matchMedia('(pointer:coarse)').matches;
+function applyRot() {
+  const want = COARSE && innerHeight > innerWidth * 1.05, B = document.body, H = document.documentElement;
+  if (want !== ROT) { ROT = want; H.classList.toggle('rot', ROT); }
+  if (ROT) { B.style.width = innerHeight + 'px'; B.style.height = innerWidth + 'px'; } else { B.style.width = ''; B.style.height = ''; }
+  H.classList.toggle('short', (ROT ? innerWidth : innerHeight) <= 500);
+  H.style.setProperty('--vw', (ROT ? innerHeight : innerWidth) / 100 + 'px'); H.style.setProperty('--vh', (ROT ? innerWidth : innerHeight) / 100 + 'px');
+}
+function scrW() { return ROT ? innerHeight : innerWidth; }
+function scrH() { return ROT ? innerWidth : innerHeight; }
+// converte a posição do dedo na tela pra posição dentro do jogo (que pode estar girado)
+function evXY(cx, cy) { return ROT ? [cy, innerWidth - cx] : [cx, cy]; }
+function lrect(el) { const r = el.getBoundingClientRect(); if (!ROT) return r; const a = evXY(r.left, r.top), b = evXY(r.right, r.bottom); const l = Math.min(a[0], b[0]), t = Math.min(a[1], b[1]); return { left: l, top: t, width: Math.abs(a[0] - b[0]), height: Math.abs(a[1] - b[1]), right: l + Math.abs(a[0] - b[0]), bottom: t + Math.abs(a[1] - b[1]) }; }
 function resize() {
-  DPR = Math.min(2, window.devicePixelRatio || 1); VW = innerWidth; VH = innerHeight;
+  applyRot();
+  DPR = Math.min(2, window.devicePixelRatio || 1); VW = scrW(); VH = scrH();
   cv.width = VW * DPR; cv.height = VH * DPR;
   ZOOM = clamp(Math.min(VW / (21 * TS), VH / (13 * TS)), 1, 2.2);
   ZOOM = Math.max(1, Math.round(ZOOM * DPR)) / DPR; // escala inteira na tela: pixel art sem distorção
 }
-addEventListener('resize', resize);
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
 
 // ---------- camada estática de tiles ----------
 function tileColor(m, t, x, y) {
@@ -352,7 +368,7 @@ addEventListener('blur', () => { keys = {}; });
 function setupTouch() {
   if (isTouch) enableTouchUI();
   const J = $('joy'), K = J.querySelector('i'); let id = null;
-  const upd = (e) => { const r = J.getBoundingClientRect(); const t = [...e.changedTouches].find(x => x.identifier === id) || e.changedTouches[0]; let dx = (t.clientX - r.left - r.width / 2) / (r.width / 2), dy = (t.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joy.x = dx; joy.y = dy; joy.on = true; K.style.transform = `translate(${dx * 40}px,${dy * 40}px)`; };
+  const upd = (e) => { const r = lrect(J); const t = [...e.changedTouches].find(x => x.identifier === id) || e.changedTouches[0]; const [tx, ty] = evXY(t.clientX, t.clientY); let dx = (tx - r.left - r.width / 2) / (r.width / 2), dy = (ty - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } joy.x = dx; joy.y = dy; joy.on = true; K.style.transform = `translate(${dx * 40}px,${dy * 40}px)`; };
   J.addEventListener('touchstart', e => { e.preventDefault(); id = e.changedTouches[0].identifier; upd(e); }, { passive: false });
   J.addEventListener('touchmove', e => { e.preventDefault(); upd(e); }, { passive: false });
   const end = e => { e.preventDefault(); if (id !== null && ![...e.changedTouches].some(x => x.identifier === id)) return; id = null; joy.on = false; joy.x = joy.y = 0; K.style.transform = ''; };
