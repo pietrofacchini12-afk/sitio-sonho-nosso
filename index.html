@@ -5955,9 +5955,9 @@ const SECRETS = [
   { id: 'oculos', e: '👓', n: 'Óculos reserva da Ana Julia', d: 'Escondidos aqui "pra quando os outros entortarem". Tem um bilhete colado: "NÃO estão tortos!"' },
   { id: 'f1', e: '🏎️', n: 'Carrinho de F1 do Pietro', d: 'Ele jura que não foi ele que escondeu aqui. A Ana Julia jura que foi.' },
   { id: 'meia', e: '🧦', n: 'A meia sumida', d: 'O Paçoca procurava isso fazia três dias. Agora é o tesouro oficial dele.' },
-  { id: 'bilhete', e: '💌', n: 'Bilhete do Neco', d: '"Piquituxa, se você achou isso, me deve um beijo. Assinado: Neco."' },
+  { id: 'bilhete', e: '💌', n: 'Página 17 da carta', d: 'A carta que o Neco deu tinha 16 páginas. Essa aqui é a 17ª, que ele escreveu depois: "Faltou dizer que eu te amo. De novo."' },
   { id: 'brig', e: '🍫', n: 'Brigadeiro escondido', d: 'Alguém guardou pra mais tarde. O mais tarde chegou. (Foi pra mochila!)', fx: () => { if (IT.brigadeiro) invAdd('brigadeiro', 1); } },
-  { id: 'foto', e: '📸', n: 'Foto 3x4 dos dois', d: 'Os dois fazendo careta na cabine de fotos. A melhor foto da história.' },
+  { id: 'foto', e: '🤡', n: 'Nariz de palhaço', d: 'Com um bilhete da Piquituxa: "Achei a sua cara." Embaixo, na letra do Neco: "Palhaço sim, mas o SEU palhaço."' },
   { id: 'balao', e: '🎈', n: 'Balão de festa', d: 'Sobrou de um aniversário. Ainda dá pra ler, de caneta: "te amo mais".' },
   { id: 'halter', e: '🏋️', n: 'Halter de 1 kg', d: 'Alguém desistiu do treino bem aqui. (Não foi a Ana Julia. Ou foi?)' },
   { id: 'chave', e: '🗝️', n: 'Chavinha com coração', d: 'Uma chave pequenininha com um coração gravado. Abre alguma coisa... mas o quê?' },
@@ -6142,7 +6142,7 @@ function addStandObject() {
 function __lore() { return { MISSIONS, CHAPTERS }; }
 
 // ---------- historinhas (capítulos curtos inspirados em trends da internet) ----------
-Object.assign(CHAPTERS, { 18: 'A teoria da casca de laranja', 19: 'E se eu fosse uma minhoca?', 20: 'O Império Romano', 21: 'O teste do passarinho', 22: 'Flores pra mim mesma', 23: 'A dancinha viral', 24: 'O salsicha cantor', 25: 'Jantar de menina' });
+Object.assign(CHAPTERS, { 18: 'A teoria da casca de laranja', 19: 'E se eu fosse uma minhoca?', 20: 'O Império Romano', 21: 'O teste do passarinho', 22: 'Flores pra mim mesma', 23: 'A dancinha viral', 24: 'O salsicha cantor', 25: 'Jantar de menina', 26: 'A carta de 16 páginas', 27: 'Um ano de distância' });
 const TALE = (id, ch, o) => Object.assign({ id, ch, who: 'any' }, o);
 MISSIONS.push(
   TALE('h_laranja', 18, { t: 'Tira o cabinho pra mim?', d: 'Tenha 5 morangos na mochila. A Ana Julia vai fazer um teste que viu na internet.', lvl: 3, xp: 60, $: 30, chk: () => invN('morango') >= 5, fx: () => invAdd('morango', -5),
@@ -6165,6 +6165,11 @@ MISSIONS.push(
     end: [['narr', 'O Pietro começa a cantarolar. O Paçoca levanta a cabeça... e uiva junto, desafinado e muito orgulhoso.'], ['ana', 'Neco, grava! Salsicha cantando é a coisa mais vista da internet!'], ['pietro', 'Ele canta melhor que eu.'], ['ana', 'Canta. Mas eu só caso com um de vocês dois. Já casei, aliás.'], ['narr', 'O vídeo do Paçoca virou figurinha no grupo da vila. O Seu Zé usa em toda resposta.']] }),
   TALE('h_jantar', 25, { t: 'Jantar de menina', d: 'Prepare um lanche de pão, carne e queijo.', on: 'cook', it: 'paocq', n: 1, lvl: 3, xp: 60, $: 30,
     end: [['ana', 'Hoje é "jantar de menina": um pouquinho de queijo, um pãozinho, umas uvas, tudo num prato bonito. É trend.'], ['pietro', 'Isso é um lanche.'], ['ana', 'É um JANTAR. Com estética.'], ['pietro', 'Então hoje eu faço "jantar de menino": o mesmo lanche, só que três vezes maior.'], ['narr', 'Comeram os dois pratos no sofá. Ela roubou metade do dele. Ele fingiu que não viu.']] })
+,
+  TALE('h_carta', 26, { t: 'A carta de 16 páginas', d: 'Leia um livro na estante da sala. Tem uma coisa guardada entre as páginas.', on: 'read', n: 1, lvl: 2, xp: 70, $: 20,
+    end: [['narr', 'Entre os livros da estante cai um envelope gordo. Dezesseis páginas, frente e verso, na letra do Pietro.'], ['ana', 'Neco... você guardou a carta aqui?'], ['pietro', 'Ela veio junto na mudança. Eu não ia deixar ela pra trás.'], ['ana', 'Eu sei ela quase de cor. Mas ainda leio quando sinto saudade.'], ['pietro', 'Se quiser eu escrevo a parte dois.'], ['ana', 'Quero. Mas dessa vez com 17 páginas, porque eu te amo mais agora.']] }),
+  TALE('h_distancia', 27, { t: 'Um ano em ligação', d: 'À noite (depois das 20h), vá ao píer do lago.', on: 'dock', hours: [20, 24], n: 1, lvl: 6, pre: 'e_porta', xp: 120, $: 60,
+    end: [['ana', 'Neco, você lembra quanto tempo a gente ficou longe? Cada um numa cidade?'], ['pietro', 'Um ano. Um ano de ligação até dormir, de bom dia por mensagem, de contar os dias.'], ['ana', 'E de você fazendo palhaçada na câmera pra eu parar de chorar de saudade.'], ['pietro', 'Cara de palhaço eu tenho, então aproveitei.'], ['ana', 'Acho que foi por isso que a gente sonhou junto. A gente treinou um ano inteiro dormindo em ligação.'], ['pietro', 'Valeu cada quilômetro. E agora, cada dia perto vale por dois.']] })
 );
 
 // ===================== TUTORIAL GUIADO (bem passo a passo) =====================
