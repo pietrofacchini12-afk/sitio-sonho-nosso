@@ -785,7 +785,7 @@ async function connect() {
   try {
     const room = FBROOM || (window.claude && window.claude.use ? await window.claude.use('room') : null);
     if (room) {
-      ROOM = room; netReady(room);
+      ROOM = room; netReady(room); if (ME && player) claimChar();
       room.onPeers(change => {
         let best = null;
         for (const p of (change && change.peers) || []) { if (p.sameTab || p.kind === 'agent') continue; const s = p.presence || {}; if (s.c && s.c !== ME && (CH[s.c]) && (!best || (s.t || 0) > (best.t || 0))) best = s; }
@@ -812,6 +812,19 @@ function sendPresence(force) {
   try { ROOM.presence(s); } catch (e) { }
 }
 setInterval(() => { try { sendPresence(true); } catch (e) { } }, 10000); // batimento, mesmo com o jogo pausado
+// um aparelho por vez pra cada personagem: quem abre por último fica, o outro sai
+let KICKED = false, OWN_T = 0;
+function claimChar() {
+  if (!ROOM || !ROOM.claim || !ME || claimChar.c === ME) return; claimChar.c = ME; OWN_T = ROOM.claim(ME); const c = ME;
+  ROOM.onOwner(c, v => { if (KICKED || ME !== c || !v || v.sid === ROOM.sid || (v.t || 0) <= OWN_T) return; kickedHere(); });
+}
+function kickedHere() {
+  KICKED = true; paused = true; try { ROOM.leave(); } catch (e) { } try { flush(); } catch (e) { }
+  const d = document.createElement('div'); d.id = 'kicked';
+  d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,15,30,.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:600 18px Fredoka,sans-serif';
+  d.innerHTML = '<div style="font-size:44px">📱💻</div><div>' + esc(CH[ME].name) + ' foi aberto em outro aparelho.<br><small style="opacity:.8;font-weight:400">Dá pra jogar em um aparelho por vez. O jogo continua de onde parou lá.</small></div><button class="pri" style="font-size:18px;padding:12px 20px">Jogar aqui de novo</button>';
+  d.querySelector('button').onclick = () => { try { sessionStorage.setItem('ssn_resume', CUR_WORLD || ''); } catch (e) { } location.reload(); }; document.body.append(d);
+}
 function partnerOnline() { return !!PARTNER; }
 function partnerNear(r = 6) { return partnerOnline() && PARTNER.m === curMap.id && Math.hypot(PARTNER.x - player.x, PARTNER.y - player.y) <= r * TS; }
 
@@ -5747,7 +5760,10 @@ function fbRoom(rt, key) {
   // batimento: mesmo parado num menu ou cutscene, continua "online"; e quem parou de bater some
   setInterval(() => { push(); if (peersCb) peersCb({ peers: fresh() }); }, 10000);
   return {
-    presence: p => { mine = p; push(); },
+    sid: me, presence: p => { if (!KICKED) { mine = p; push(); } },
+    claim: c => { const t = srvNow(); base.child('own/' + c).set({ sid: me, t }).catch(() => { }); return t; },
+    onOwner: (c, f) => base.child('own/' + c).on('value', s => f(s.val())),
+    leave: () => { mine = null; presRef.remove().catch(() => { }); },
     emit: (topic, data) => { const r = base.child('ev').push({ topic, data: data || {}, from: me, at: Date.now() }); setTimeout(() => r.remove().catch(() => { }), 20000); return r; },
     on: (t, f) => { (H[t] = H[t] || []).push(f); }, onPeers: f => { peersCb = f; f({ peers: fresh() }); },
   };
@@ -5844,6 +5860,7 @@ function startOnlineStep() {
   const qw = new URLSearchParams(location.search).get('w'); if (qw && /^[a-z0-9_]{1,20}$/.test(qw)) { worldAdd({ id: qw, name: 'Nosso sítio', type: 'local' }); startWorld(qw); return; }
   sitioKey(); // lê o link (#s=…): quem abre o link entra direto no mundo
   if (LINK_JOIN && CUR_WORLD) { startWorld(CUR_WORLD); return; }
+  { let r = null; try { r = sessionStorage.getItem('ssn_resume'); sessionStorage.removeItem('ssn_resume'); } catch (e) { } if (r && worldsList().some(w => w.id === r)) { startWorld(r); return; } }
   renderWorlds();
 }
 function showWho() {
@@ -6735,8 +6752,17 @@ function showSaved(ok) {
 }
 // lembra onde cada um parou (mapa e posição)
 let posTimer = 0;
-function savePos(force) { if (!player || !curMap || csOn) return; const t = performance.now(); if (!force && t - posTimer < 4000) return; posTimer = t; lsSet('pos_' + ME, { m: curMap.id, x: Math.round(player.x), y: Math.round(player.y), d: player.dir }); }
-function restorePos() { const p = lsGet('pos_' + ME, null); if (!p || !MAPS[p.m]) return false; const m = MAPS[p.m]; if (!canStand(m, p.x, p.y)) return false; curMap = m; player.x = p.x; player.y = p.y; player.dir = p.d || 0; return true; }
+let posShared = 0;
+function savePos(force) {
+  if (!player || !curMap || csOn || KICKED) return; const t = performance.now(); if (!force && t - posTimer < 4000) return; posTimer = t;
+  const p = { m: curMap.id, x: Math.round(player.x), y: Math.round(player.y), d: player.dir, t: now() }; lsSet('pos_' + ME, p);
+  // no mundo online a posição fica no sítio: abrindo o mesmo personagem em outro aparelho, continua de onde parou
+  if (DB && W && (force || t - posShared > 6000)) { const o = W.pos && W.pos[ME]; if (!o || o.m !== p.m || Math.hypot(o.x - p.x, o.y - p.y) > 8 || force) { posShared = t; patch({ pos: { [ME]: p } }); } }
+}
+function restorePos() {
+  const L = lsGet('pos_' + ME, null), S = W && W.pos && W.pos[ME]; const p = S && (!L || (S.t || 0) > (L.t || 0)) ? S : L;
+  if (!p || !MAPS[p.m]) return false; const m = MAPS[p.m]; if (!canStand(m, p.x, p.y)) return false; curMap = m; player.x = p.x; player.y = p.y; player.dir = p.d || 0; return true;
+}
 addEventListener('pagehide', () => savePos(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) savePos(true); });
 function __mapShot(id) { const m = MAPS[id]; const _old = curMap; curMap = m; try { const c = document.createElement('canvas'); c.width = m.w * TS; c.height = m.h * TS; const g = c.getContext('2d'); if (!staticCache[staticKey(m)]) buildStatic(m); g.drawImage(staticCache[staticKey(m)], 0, 0); const L = []; for (const o of m.objs) { if (o.noDraw || (o.cond && !o.cond())) continue; const d = o.dyn ? o.dyn() : o; L.push({ y: o.floor ? -1e9 : d.y, f: () => o.draw(g, 0) }); } L.sort((a, b) => a.y - b.y); for (const l of L) try { l.f(); } catch (e) { } g.strokeStyle = 'rgba(0,0,0,.18)'; g.fillStyle = '#000'; g.font = '9px sans-serif'; for (let x = 0; x < m.w; x++) { g.beginPath(); g.moveTo(x * TS, 0); g.lineTo(x * TS, m.h * TS); g.stroke(); if (x % 2 === 0) g.fillText(x, x * TS + 2, 9); } for (let y = 0; y < m.h; y++) { g.beginPath(); g.moveTo(0, y * TS); g.lineTo(m.w * TS, y * TS); g.stroke(); if (y % 2 === 0) g.fillText(y, 2, y * TS + 18); } return c.toDataURL(); } finally { curMap = _old; } }
@@ -6761,7 +6787,9 @@ function choose(c) {
   if (online) {
     const lock = lsGet('meLock', null);
     if (lock && lock !== c) { toast('Neste mundo online você é ' + CH[lock].name + '. Cada um joga com o seu personagem.', 4000); return; }
-    if (PARTNER && PARTNER.c === c) { toast(CH[c].name + ' já está jogando neste mundo. Escolha o outro personagem.', 4000); return; }
+    if (PARTNER && PARTNER.c === c && lock !== c) {
+      if (performance.now() - (choose.armT || 0) > 6000 || choose.armC !== c) { choose.armT = performance.now(); choose.armC = c; toast(CH[c].name + ' já está jogando em outro aparelho. Se você é ' + CH[c].name + ', toque de novo: o jogo continua aqui, de onde parou, e o outro aparelho sai.', 6000); return; }
+    }
     lsSet('meLock', c);
   }
   ME = c; lsSet('me', c);
@@ -6780,7 +6808,7 @@ function begin() {
   $('start').style.display = 'none'; paused = false;
   { const ow = typeof curWorldObj === 'function' && curWorldObj(); if (ow && ow.type === 'online' && !lsGet('meLock', null)) lsSet('meLock', ME); }
   if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); addNatureObjects(); DEST.forEach(buildDest); addPeopleObjects(); addLifeObjects(); addFarmGrowthObjects(); }
-  furnInit(); furnSync(true); try { landInit(); } catch (e) { }
+  furnInit(); furnSync(true); try { landInit(); } catch (e) { } try { claimChar(); } catch (e) { }
   if (!W.flags.love0) patch({ love: (W.love || 0) + 1, flags: { love0: 1 } });
   if (!W.flags.colInit) { const c = {}; for (const ch of ['pietro', 'ana']) for (const k in (W.inv[ch] || {})) if (W.inv[ch][k] > 0 && IT[k]) c[k] = 1; patch({ col: c, flags: { colInit: 1 } }); }
   if (W.dogs.d0 && W.dogs.d0.breed === 'caramelo' && !W.flags.dachs) { patch({ dogs: { d0: { breed: 'salsicha' } }, flags: { dachs: 1 } }); }

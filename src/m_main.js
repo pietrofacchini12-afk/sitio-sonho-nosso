@@ -17,7 +17,9 @@ function choose(c) {
   if (online) {
     const lock = lsGet('meLock', null);
     if (lock && lock !== c) { toast('Neste mundo online você é ' + CH[lock].name + '. Cada um joga com o seu personagem.', 4000); return; }
-    if (PARTNER && PARTNER.c === c) { toast(CH[c].name + ' já está jogando neste mundo. Escolha o outro personagem.', 4000); return; }
+    if (PARTNER && PARTNER.c === c && lock !== c) {
+      if (performance.now() - (choose.armT || 0) > 6000 || choose.armC !== c) { choose.armT = performance.now(); choose.armC = c; toast(CH[c].name + ' já está jogando em outro aparelho. Se você é ' + CH[c].name + ', toque de novo: o jogo continua aqui, de onde parou, e o outro aparelho sai.', 6000); return; }
+    }
     lsSet('meLock', c);
   }
   ME = c; lsSet('me', c);
@@ -36,7 +38,7 @@ function begin() {
   $('start').style.display = 'none'; paused = false;
   { const ow = typeof curWorldObj === 'function' && curWorldObj(); if (ow && ow.type === 'online' && !lsGet('meLock', null)) lsSet('meLock', ME); }
   if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); addNatureObjects(); DEST.forEach(buildDest); addPeopleObjects(); addLifeObjects(); addFarmGrowthObjects(); }
-  furnInit(); furnSync(true); try { landInit(); } catch (e) { }
+  furnInit(); furnSync(true); try { landInit(); } catch (e) { } try { claimChar(); } catch (e) { }
   if (!W.flags.love0) patch({ love: (W.love || 0) + 1, flags: { love0: 1 } });
   if (!W.flags.colInit) { const c = {}; for (const ch of ['pietro', 'ana']) for (const k in (W.inv[ch] || {})) if (W.inv[ch][k] > 0 && IT[k]) c[k] = 1; patch({ col: c, flags: { colInit: 1 } }); }
   if (W.dogs.d0 && W.dogs.d0.breed === 'caramelo' && !W.flags.dachs) { patch({ dogs: { d0: { breed: 'salsicha' } }, flags: { dachs: 1 } }); }

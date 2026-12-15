@@ -51,7 +51,10 @@ function fbRoom(rt, key) {
   // batimento: mesmo parado num menu ou cutscene, continua "online"; e quem parou de bater some
   setInterval(() => { push(); if (peersCb) peersCb({ peers: fresh() }); }, 10000);
   return {
-    presence: p => { mine = p; push(); },
+    sid: me, presence: p => { if (!KICKED) { mine = p; push(); } },
+    claim: c => { const t = srvNow(); base.child('own/' + c).set({ sid: me, t }).catch(() => { }); return t; },
+    onOwner: (c, f) => base.child('own/' + c).on('value', s => f(s.val())),
+    leave: () => { mine = null; presRef.remove().catch(() => { }); },
     emit: (topic, data) => { const r = base.child('ev').push({ topic, data: data || {}, from: me, at: Date.now() }); setTimeout(() => r.remove().catch(() => { }), 20000); return r; },
     on: (t, f) => { (H[t] = H[t] || []).push(f); }, onPeers: f => { peersCb = f; f({ peers: fresh() }); },
   };
@@ -148,6 +151,7 @@ function startOnlineStep() {
   const qw = new URLSearchParams(location.search).get('w'); if (qw && /^[a-z0-9_]{1,20}$/.test(qw)) { worldAdd({ id: qw, name: 'Nosso sítio', type: 'local' }); startWorld(qw); return; }
   sitioKey(); // lê o link (#s=…): quem abre o link entra direto no mundo
   if (LINK_JOIN && CUR_WORLD) { startWorld(CUR_WORLD); return; }
+  { let r = null; try { r = sessionStorage.getItem('ssn_resume'); sessionStorage.removeItem('ssn_resume'); } catch (e) { } if (r && worldsList().some(w => w.id === r)) { startWorld(r); return; } }
   renderWorlds();
 }
 function showWho() {

@@ -149,7 +149,7 @@ async function connect() {
   try {
     const room = FBROOM || (window.claude && window.claude.use ? await window.claude.use('room') : null);
     if (room) {
-      ROOM = room; netReady(room);
+      ROOM = room; netReady(room); if (ME && player) claimChar();
       room.onPeers(change => {
         let best = null;
         for (const p of (change && change.peers) || []) { if (p.sameTab || p.kind === 'agent') continue; const s = p.presence || {}; if (s.c && s.c !== ME && (CH[s.c]) && (!best || (s.t || 0) > (best.t || 0))) best = s; }
@@ -176,6 +176,19 @@ function sendPresence(force) {
   try { ROOM.presence(s); } catch (e) { }
 }
 setInterval(() => { try { sendPresence(true); } catch (e) { } }, 10000); // batimento, mesmo com o jogo pausado
+// um aparelho por vez pra cada personagem: quem abre por último fica, o outro sai
+let KICKED = false, OWN_T = 0;
+function claimChar() {
+  if (!ROOM || !ROOM.claim || !ME || claimChar.c === ME) return; claimChar.c = ME; OWN_T = ROOM.claim(ME); const c = ME;
+  ROOM.onOwner(c, v => { if (KICKED || ME !== c || !v || v.sid === ROOM.sid || (v.t || 0) <= OWN_T) return; kickedHere(); });
+}
+function kickedHere() {
+  KICKED = true; paused = true; try { ROOM.leave(); } catch (e) { } try { flush(); } catch (e) { }
+  const d = document.createElement('div'); d.id = 'kicked';
+  d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,15,30,.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:600 18px Fredoka,sans-serif';
+  d.innerHTML = '<div style="font-size:44px">📱💻</div><div>' + esc(CH[ME].name) + ' foi aberto em outro aparelho.<br><small style="opacity:.8;font-weight:400">Dá pra jogar em um aparelho por vez. O jogo continua de onde parou lá.</small></div><button class="pri" style="font-size:18px;padding:12px 20px">Jogar aqui de novo</button>';
+  d.querySelector('button').onclick = () => { try { sessionStorage.setItem('ssn_resume', CUR_WORLD || ''); } catch (e) { } location.reload(); }; document.body.append(d);
+}
 function partnerOnline() { return !!PARTNER; }
 function partnerNear(r = 6) { return partnerOnline() && PARTNER.m === curMap.id && Math.hypot(PARTNER.x - player.x, PARTNER.y - player.y) <= r * TS; }
 

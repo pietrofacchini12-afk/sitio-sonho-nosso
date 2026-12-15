@@ -87,8 +87,17 @@ function showSaved(ok) {
 }
 // lembra onde cada um parou (mapa e posição)
 let posTimer = 0;
-function savePos(force) { if (!player || !curMap || csOn) return; const t = performance.now(); if (!force && t - posTimer < 4000) return; posTimer = t; lsSet('pos_' + ME, { m: curMap.id, x: Math.round(player.x), y: Math.round(player.y), d: player.dir }); }
-function restorePos() { const p = lsGet('pos_' + ME, null); if (!p || !MAPS[p.m]) return false; const m = MAPS[p.m]; if (!canStand(m, p.x, p.y)) return false; curMap = m; player.x = p.x; player.y = p.y; player.dir = p.d || 0; return true; }
+let posShared = 0;
+function savePos(force) {
+  if (!player || !curMap || csOn || KICKED) return; const t = performance.now(); if (!force && t - posTimer < 4000) return; posTimer = t;
+  const p = { m: curMap.id, x: Math.round(player.x), y: Math.round(player.y), d: player.dir, t: now() }; lsSet('pos_' + ME, p);
+  // no mundo online a posição fica no sítio: abrindo o mesmo personagem em outro aparelho, continua de onde parou
+  if (DB && W && (force || t - posShared > 6000)) { const o = W.pos && W.pos[ME]; if (!o || o.m !== p.m || Math.hypot(o.x - p.x, o.y - p.y) > 8 || force) { posShared = t; patch({ pos: { [ME]: p } }); } }
+}
+function restorePos() {
+  const L = lsGet('pos_' + ME, null), S = W && W.pos && W.pos[ME]; const p = S && (!L || (S.t || 0) > (L.t || 0)) ? S : L;
+  if (!p || !MAPS[p.m]) return false; const m = MAPS[p.m]; if (!canStand(m, p.x, p.y)) return false; curMap = m; player.x = p.x; player.y = p.y; player.dir = p.d || 0; return true;
+}
 addEventListener('pagehide', () => savePos(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) savePos(true); });
 function __mapShot(id) { const m = MAPS[id]; const _old = curMap; curMap = m; try { const c = document.createElement('canvas'); c.width = m.w * TS; c.height = m.h * TS; const g = c.getContext('2d'); if (!staticCache[staticKey(m)]) buildStatic(m); g.drawImage(staticCache[staticKey(m)], 0, 0); const L = []; for (const o of m.objs) { if (o.noDraw || (o.cond && !o.cond())) continue; const d = o.dyn ? o.dyn() : o; L.push({ y: o.floor ? -1e9 : d.y, f: () => o.draw(g, 0) }); } L.sort((a, b) => a.y - b.y); for (const l of L) try { l.f(); } catch (e) { } g.strokeStyle = 'rgba(0,0,0,.18)'; g.fillStyle = '#000'; g.font = '9px sans-serif'; for (let x = 0; x < m.w; x++) { g.beginPath(); g.moveTo(x * TS, 0); g.lineTo(x * TS, m.h * TS); g.stroke(); if (x % 2 === 0) g.fillText(x, x * TS + 2, 9); } for (let y = 0; y < m.h; y++) { g.beginPath(); g.moveTo(0, y * TS); g.lineTo(m.w * TS, y * TS); g.stroke(); if (y % 2 === 0) g.fillText(y, 2, y * TS + 18); } return c.toDataURL(); } finally { curMap = _old; } }
