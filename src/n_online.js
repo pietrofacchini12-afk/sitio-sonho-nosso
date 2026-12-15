@@ -150,6 +150,7 @@ html:not(.short) body.touch #chatIn{top:auto;max-height:calc(80 * var(--vh))}
 #feed b{margin-right:4px}
 #partner .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
 #partner .on{background:#4ade80;box-shadow:0 0 8px #4ade80}#partner .off{background:#9ca3af}
+#partner #goP{min-height:0!important;line-height:1.3}
 #goP{margin-left:6px;font-size:12px;padding:2px 8px;border-radius:8px;background:#ff5c8a;border:0;color:#fff;cursor:pointer;pointer-events:auto}
 .chatHist{max-height:calc(52 * var(--vh));overflow:auto;display:flex;flex-direction:column;gap:6px}
 .chatHist div{padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.05)}

@@ -27,7 +27,7 @@ function worldReady() {
 }
 function begin() {
   $('start').style.display = 'none'; paused = false;
-  if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); addNatureObjects(); DEST.forEach(buildDest); addPeopleObjects(); }
+  if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); addNatureObjects(); DEST.forEach(buildDest); addPeopleObjects(); addLifeObjects(); }
   furnInit(); furnSync(true);
   if (!W.flags.love0) patch({ love: (W.love || 0) + 1, flags: { love0: 1 } });
   if (!W.flags.colInit) { const c = {}; for (const ch of ['pietro', 'ana']) for (const k in (W.inv[ch] || {})) if (W.inv[ch][k] > 0 && IT[k]) c[k] = 1; patch({ col: c, flags: { colInit: 1 } }); }

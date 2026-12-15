@@ -55,7 +55,7 @@ function tutAdvance() {
 function tutTick() { if (!TUT || !player || !curMap) return; const S = TUT_STEPS[TUT.i]; if (S.done && S.done()) tutAdvance(); }
 function endTutorial(skipped) {
   TUT = null; lsSet(tutKey(), 'ok'); tutCard(); document.querySelectorAll('.tutGlow').forEach(x => x.classList.remove('tutGlow'));
-  if (!skipped) { earn(100); addXp(20); celebrate(); say([['narr', 'Tutorial completo! Você ganhou R$ 100.'], ['narr', 'Agora é com você. Siga a faixinha amarela 🎯 no canto de cima: ela sempre mostra o próximo passo. E se esquecer alguma coisa, é só abrir Menu → Tutorial.']]); }
+  if (!skipped) { earn(100); addXp(20); celebrate(); say([['narr', 'Tutorial completo! Você ganhou R$ 100.'], ['narr', 'Agora é com você. Siga a faixinha amarela 🎯 no canto de cima: ela sempre mostra o próximo passo. E em 📜 Missões, o quadro "Como seguir a história" tem o botão 📍 que mostra o caminho com uma seta rosa. E se esquecer alguma coisa, é só abrir Menu → Tutorial.']]); }
 }
 // seta amarela que pula em cima do alvo (ou na borda da tela apontando pra ele)
 function drawTutArrow(g) {

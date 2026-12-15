@@ -36,6 +36,9 @@ input,select{font:inherit;font-size:16px;color:#123;border-radius:10px;border:0;
 #toasts{position:fixed;left:50%;top:84px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:20;pointer-events:none}
 .toast{background:rgba(18,48,72,.95);border:2px solid var(--acc);padding:8px 14px;border-radius:14px;animation:tin .3s ease;max-width:calc(90 * var(--vw));text-align:center}
 @keyframes tin{from{transform:translateY(-10px);opacity:0}}
+#toasts.side .toast{max-width:min(340px,calc(36 * var(--vw)));font-size:14px;padding:6px 12px;text-align:left;border-width:2px;animation:tside .3s ease}
+body.touch #toasts.side .toast{max-width:min(300px,calc(32 * var(--vw)));font-size:12.5px;padding:5px 10px;border-radius:11px}
+@keyframes tside{from{transform:translateX(-14px);opacity:0}}
 #dlg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(760px,calc(94 * var(--vw)));display:none;z-index:30;background:rgba(14,38,58,.97);border:3px solid var(--acc);border-radius:18px;padding:14px 16px 12px 108px;min-height:110px;cursor:pointer}
 #dlg canvas{position:absolute;left:12px;top:12px;width:84px;height:84px;border-radius:14px;background:#2a5a80}
 #dlgName{font-weight:700;color:var(--acc);font-size:18px}

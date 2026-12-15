@@ -7,16 +7,16 @@ const F_HAIRC = ['#111', '#2b1d16', '#3a2418', '#6d4c41', '#8a5a2b', '#b33a2a', 
 const F_COLS = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#00897b', '#f06292', '#5d4037', '#37474f', '#ffffff', '#3949ab', '#c0ca33', '#26c6da'];
 function fillerLook(seed, o = {}) {
   const h = k => hash(seed, k, 41), pk = (a, k) => a[Math.floor(h(k) * a.length) % a.length];
-  const f = o.f !== undefined ? o.f : h(1) < .5, old = o.old !== undefined ? o.old : h(2) < .16, kid = !old && h(3) < .12;
+  const f = o.f !== undefined ? o.f : h(1) < .5, old = o.old !== undefined ? o.old : h(2) < (f ? .3 : .16), kid = false; // todo mundo adulto
   const hairF = ['liso', 'rabo', 'coque', 'cacheadolongo', 'chanel', 'ondulado', 'tranca', 'franja', 'blackpower', 'cachinho'];
   const hairM = ['curto', 'topete', 'raspado', 'baguncado', 'espetado', 'cacheado', 'joaozinho', 'franjao', 'calvo'];
   const skin = pk(F_SKINS, 4), hairC = old ? pk(['#d6d6d6', '#9e9e9e', '#e5e5e5'], 5) : pk(F_HAIRC.slice(0, 7), 5);
   const fancy = o.fancy;
   const L = {
     body: f ? 'f' : '', old: old ? 1 : 0, kid: kid ? 1 : 0, skin, hair: f ? pk(hairF, 6) : (old && h(7) < .5 ? 'calvo' : pk(hairM, 6)), hairC, len: .6 + h(8) * .4,
-    top: fancy ? (f ? pk(['vestido', 'social', 'vestido'], 9) : pk(['terno', 'social', 'social'], 9)) : (f ? pk(['camiseta', 'vestido', 'social', 'cropped', 'camiseta'], 9) : pk(['camiseta', 'social', 'futebol', 'camiseta'], 9)),
+    top: fancy ? (f ? pk(['vestido', 'social', 'vestido'], 9) : pk(['terno', 'social', 'social'], 9)) : (f ? pk(['camiseta', 'vestido', 'social', 'social', 'camiseta'], 9) : pk(['camiseta', 'social', 'futebol', 'camiseta'], 9)),
     topC: pk(F_COLS, 10), pat: h(11) < .2 ? pk(['listras', 'flores', 'xadrez'], 12) : 'lisa', patC: '#ffffff',
-    bot: f ? pk(['saia', 'calca', 'saialonga', 'short'], 13) : pk(['calca', 'bermuda', 'calca'], 13), botC: pk(['#1e3a8a', '#111827', '#37474f', '#5d4037', '#f5f5f5', '#795548'], 14),
+    bot: f ? pk(['saia', 'calca', 'saialonga', 'calca'], 13) : pk(['calca', 'bermuda', 'calca'], 13), botC: pk(['#1e3a8a', '#111827', '#37474f', '#5d4037', '#f5f5f5', '#795548'], 14),
     shoe: f ? pk(['sandalia', 'tenis', 'salto'], 15) : 'tenis', shoeC: pk(['#111', '#5b3a24', '#fff', '#c62828'], 16),
     beard: !f && !kid && h(17) < .3 ? pk(['barba', 'bigode', 'sombra'], 18) : '', gl: h(19) < .15 ? pk(['redondo', 'quadrado', 'gatinho'], 20) : '', glC: '#333',
     hat: !fancy && h(21) < .12 ? pk(['bone', 'chapeu'], 22) : '', hatC: pk(F_COLS, 23), earr: f && h(24) < .5 ? 1 : 0, lips: f && h(25) < .4 ? '#c2185b' : '', blush: f && h(26) < .3 ? 1 : 0
@@ -35,7 +35,7 @@ const FILLER_LINES = [
   'Ah, o amor... dá pra ver de longe que vocês se gostam.', 'Tô treinando vôlei. Um dia eu ganho da Ana Julia!', 'O Seu Zé fez um lanche hoje que olha... nem te conto.',
   'Chuva de tarde é bom pra horta, viu?', 'Vi vocês dois de mão dada ontem. Que coisa mais linda.', 'Minha filha quer ser advogada que nem a Ana Julia!', 'Meu filho quer ser engenheiro que nem o Pietro!'
 ];
-const FILLER_SPOTS = [[12, 12], [37, 12], [21, 17], [29, 21], [24, 28], [44, 12], [8, 25], [40, 25], [17, 13], [33, 13], [26, 9], [5, 12], [46, 25], [31, 26], [19, 21], [13, 25], [35, 17], [22, 6], [42, 9], [10, 27]];
+const FILLER_SPOTS = [[12, 12], [37, 12], [21, 17], [29, 21], [24, 28], [44, 12], [8, 25], [40, 25], [17, 13], [33, 13], [26, 9], [5, 12], [46, 25], [31, 26], [19, 21], [13, 25], [33, 23], [22, 6], [42, 9], [10, 27]];
 const FILLERS = [];
 FILLER_SPOTS.forEach(([x, y], i) => {
   const f = i % 2 === 0, L = fillerLook(i * 7 + 3, { f });
@@ -46,10 +46,10 @@ FILLER_SPOTS.forEach(([x, y], i) => {
   FILLERS.push(id);
 });
 // turistas e moradores nos destinos
-const DEST_FILL = { obidos: ['Rui', 'Dona Fátima', 'Inês'], sangimignano: ['Luca', 'Francesca', 'Paolo'], positano: ['Sofia', 'Giuseppe', 'Turista alemão'], gordes: ['Camille', 'Pierre', 'Turista japonesa'], grindelwald: ['Lukas', 'Anna', 'Esquiador'], oia: ['Yannis', 'Maria', 'Turista americana'], kyoto: ['Yuki', 'Haruto', 'Turista brasileira'], montecarlo: ['Jules', 'Chloé', 'Fã de F1'] };
+const DEST_FILL = { obidos: ['Rui', 'Dona Fátima', 'Inês'], sangimignano: ['Luca', 'Francesca', 'Paolo'], positano: ['Sofia', 'Giuseppe', 'Turista alemão'], gordes: ['Camille', 'Pierre'], grindelwald: ['Lukas', 'Anna', 'Esquiador'], oia: ['Yannis', 'Maria', 'Turista americana'], kyoto: ['Yuki', 'Haruto', 'Turista brasileira'], montecarlo: ['Jules', 'Chloé', 'Fã de F1'] };
 const DEST_FILL_LINES = ['Que lugar lindo, né? Vim de longe só pra ver isso.', 'Vocês estão em lua de mel? Têm cara de recém-casados!', 'Experimenta a comida da barraquinha, é a melhor da região.', 'Tira uma foto ali na frente, fica perfeita!', 'Eu venho aqui todo ano. Nunca enjoa.', 'Brasileiros? Adoro o Brasil!'];
 Object.keys(DEST_FILL).forEach((d, di) => DEST_FILL[d].forEach((nm, i) => {
-  const id = 'df_' + d + i, L = fillerLook(500 + di * 10 + i, { f: /a$|Dona|Anna|Camille|Chloé|Yuki|Maria|Inês|Sofia|Francesca|turista (japonesa|brasileira|americana)/i.test(nm) });
+  const id = 'df_' + d + i, L = fillerLook(500 + di * 10 + i, { f: /^(Dona|Anna|Camille|Chloé|Yuki|Maria|Inês|Sofia|Francesca|Turista (brasileira|americana))/.test(nm) });
   const spots = [[8, 14], [29, 14], [12, 18], [27, 16], [35, 11], [6, 11]];
   const [x, y] = spots[(i * 2 + di) % spots.length];
   NPCS[id] = { n: nm, look: L, s: .96, map: d, x, y, filler: 1 }; NPC_LINES[id] = [DEST_FILL_LINES[(i + di) % 6], DEST_FILL_LINES[(i + di + 3) % 6]];

@@ -100,6 +100,7 @@ function movePlayer(dt) {
     if (Math.abs(dx) > Math.abs(dy)) player.dir = dx < 0 ? 1 : 2; else player.dir = dy < 0 ? 3 : 0;
     const sp = player.speed * (keys.Shift ? 1.5 : 1) * dt;
     const nx = player.x + dx * sp, ny = player.y + dy * sp;
+    if (!canStand(curMap, player.x, player.y)) unstick();
     if (canStand(curMap, nx, player.y)) player.x = nx;
     if (canStand(curMap, player.x, ny)) player.y = ny;
     // saídas
@@ -110,13 +111,19 @@ function movePlayer(dt) {
 }
 function goMap(id, tx, ty, dir) {
   fade(() => {
-    curMap = MAPS[id]; player.path = null; player.goal = null; player.x = tc(tx); player.y = tc(ty) + 6; player.dir = dir ?? 0;
+    curMap = MAPS[id]; player.path = null; player.goal = null; player.x = tc(tx); player.y = tc(ty) + 6; player.dir = dir ?? 0; unstick();
     snapCam(); sendPresence(true);
     toast(curMap.name, 1400);
     placeDogs(); placeNPCs();
   });
 }
 let fadeA = 0, fadeCb = null, fadeDir = 0;
+// se o boneco ficou preso (móvel ou objeto em cima), leva pro lugar livre mais perto
+function unstick() {
+  if (!player || !curMap || canStand(curMap, player.x, player.y)) return false;
+  for (let r = 8; r <= 160; r += 8) for (let a = 0; a < 16; a++) { const x = player.x + Math.cos(a / 16 * 6.283) * r, y = player.y + Math.sin(a / 16 * 6.283) * r; if (canStand(curMap, x, y)) { player.x = x; player.y = y; return true; } }
+  return false;
+}
 function fade(cb) { fadeCb = cb; fadeDir = 1; }
 function snapCam() { cam.x = player.x; cam.y = player.y - 20; }
 
@@ -143,7 +150,7 @@ function updateDogs(dt) {
 const NPCS = {
   cida: { n: 'Dona Cida', look: { body: 'f', old: 1, beard: '', skin: '#e9b48a', hair: 'coque', hairC: '#d1d5db', top: 'social', topC: '#e53935', pat: 'xadrez', patC: '#fff', bot: 'saialonga', botC: '#1e3a8a', shoe: 'sandalia', shoeC: '#7a4a2a', gl: 'redondo', glC: '#7a4a2a', blush: 1 }, s: .95, map: 'town', x: 6, y: 25 },
   padre: { n: 'Padre Antônio', look: { old: 1, beard: '', skin: '#f6cfa8', hair: 'raspado', hairC: '#9ca3af', top: 'terno', topC: '#111827', bot: 'calca', botC: '#111827', shoe: 'tenis', shoeC: '#111', gl: 'quadrado', glC: '#333' }, s: 1.05, map: 'town', x: 9, y: 11 },
-  vale: { n: 'Valentina', look: { body: 'f', beard: '', skin: '#f6cfa8', hair: 'liso', hairC: '#b33a2a', len: .7, top: 'cropped', topC: '#22c1a1', bot: 'short', botC: '#ffffff', shoe: 'tenis', shoeC: '#ff9ecf', lips: '#ff7aa2', blush: 1, earr: 1, hat: 'bone', hatC: '#22c1a1' }, s: .98, map: 'town', x: 22, y: 21, cond: () => level() >= 5 },
+  vale: { n: 'Valentina', look: { body: 'f', beard: '', skin: '#f6cfa8', hair: 'liso', hairC: '#b33a2a', len: .7, top: 'social', topC: '#22c1a1', bot: 'calca', botC: '#1e3a8a', shoe: 'tenis', shoeC: '#ff9ecf', lips: '#ff7aa2', blush: 1, earr: 1, hat: 'bone', hatC: '#22c1a1' }, s: .98, map: 'town', x: 22, y: 21, cond: () => level() >= 5 },
   marcos: { n: 'Marcos', look: { beard: 'barba', skin: '#a26a42', hair: 'curto', hairC: '#111', top: 'futebol', topC: '#16a34a', bot: 'bermuda', botC: '#111827', shoe: 'chuteira', shoeC: '#ffcc33' }, s: 1.1, map: 'town', x: 6, y: 18 },
   ze: { n: 'Seu Zé', look: { beard: 'bigode', skin: '#c98d5f', hair: 'raspado', hairC: '#555', top: 'camiseta', topC: '#fff', bot: 'calca', botC: '#3b82f6', shoe: 'tenis', shoeC: '#333', hat: 'bone', hatC: '#b91c1c' }, s: 1.05, map: 'town', x: 46, y: 24 },
   hana: { n: 'Hana', look: { body: 'f', beard: '', skin: '#ffe0c7', hair: 'franja', hairC: '#111', top: 'social', topC: '#dc2626', bot: 'calca', botC: '#111827', shoe: 'sandalia', shoeC: '#111', lips: '#d6455d' }, s: .92, map: 'town', x: 43, y: 23 },
@@ -304,7 +311,7 @@ function drawWorld(t) {
   for (const p of particles) if (p.k === 'snow' || p.k === 'rain') drawParticle(g, p);
   g.setTransform(1, 0, 0, 1, 0, 0);
   drawLighting(g);
-  drawPartnerArrow(g); drawTutArrow(g);
+  drawPartnerArrow(g); drawTutArrow(g); drawGuideArrow(g);
   if (fadeA > 0) { g.fillStyle = `rgba(0,0,0,${fadeA})`; g.fillRect(0, 0, cv.width, cv.height); }
 }
 function nameTag(g, x, y, s, c) { g.font = '600 9px Fredoka'; g.textAlign = 'center'; const w = g.measureText(s).width + 10; g.fillStyle = 'rgba(10,25,40,.7)'; rr(g, x - w / 2, y - 9, w, 13, 6); g.fill(); g.fillStyle = c; g.fillText(s, x, y + 1); }

@@ -119,6 +119,7 @@ function openShop(id) {
   if (id === 'cinema') return cinemaAct();
   if (id === 'galeria') return openGallery();
   if (id === 'salao') return openSalon();
+  if (id === 'academia') return gymAct();
   const s = SHOPS.find(x => x.id === id), list = shopList(id), L = level();
   const owned = OWNED[ME] || {};
   let h = SHOPTALK[id] ? `<p style="margin-top:0"><b>${esc(NPCS[SHOPTALK[id][0]].n)}:</b> ${esc(SHOPTALK[id][1])}</p>` : '';

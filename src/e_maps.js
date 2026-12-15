@@ -222,7 +222,7 @@ function buildFarm() {
   for (const [x, y, c, f] of [[16, 8, '#4caf50', '#ff6b6b'], [28, 8, '#4caf50', '#ffcc33'], [19, 26, '#5cb85c'], [3, 20, '#4caf50', '#ff9ecf'], [41, 13, '#5cb85c', '#fff']]) addObj(m, { x: tc(x), y: tc(y) + 8, box: [16, 8], draw: (g, t) => drawBush(g, tc(x), tc(y) + 8, t, c, f) });
   // casa
   addObj(m, { x: 22 * TS + 16 - FARMHOUSE_DOOR + 104, y: 9 * TS + 12, box: [200, 130], boxY: -18, draw: (g, t) => drawFarmHouse(g, 17 * TS, 2 * TS, t), smoke: [22 * TS + 16 - FARMHOUSE_DOOR + 186, 9 * TS + 12 - 196] });
-  m.exits.push({ x: 22, y: 9, to: 'house', tx: 6, ty: 17, dir: 3 });
+  m.exits.push({ x: 21, y: 9, w: 3, to: 'house', tx: 6, ty: 17, dir: 3 }); // porta larga: com o analógico é fácil errar por meio bloco
   m.lights.push([19 * TS, 7 * TS], [26 * TS, 7 * TS]);
   // caixa de correio
   addObj(m, { x: tc(20) + 4, y: tc(10) + 6, box: [10, 6], label: 'Caixa de correio', act: () => openMailbox(), draw: (g, t) => drawMailbox(g, tc(20) + 4, tc(10) + 6, t, GIFTS.some(x => x.to === ME && !x.opened)) });
@@ -307,7 +307,7 @@ function buildTown() {
   for (const [x, y] of [[20, 15], [30, 15], [20, 23], [30, 23], [5, 13], [45, 13], [15, 24], [35, 24], [24, 6], [27, 30]]) { addObj(m, { x: tc(x), y: tc(y) + 8, box: [6, 4], draw: (g, t) => drawLamp(g, tc(x), tc(y) + 8, t) }); m.lights.push([tc(x), tc(y) - 34]); }
   for (const [x, y] of [[19, 19], [31, 19]]) addObj(m, { x: tc(x), y: tc(y), box: [36, 8], draw: g => drawBench(g, tc(x), tc(y)) });
   for (const [x, y, c, f] of [[22, 15, '#4caf50', '#ff6b6b'], [28, 15, '#4caf50', '#ffcc33'], [22, 23, '#4caf50', '#ff9ecf'], [28, 23, '#4caf50', '#8b5cf6'], [14, 12, '#4caf50'], [36, 12, '#4caf50', '#fff'], [44, 8, '#5cb85c'], [2, 10, '#4caf50', '#ffcc33']]) addObj(m, { x: tc(x), y: tc(y) + 6, box: [16, 8], draw: (g, t) => drawBush(g, tc(x), tc(y) + 6, t, c, f) });
-  for (const [x, y, k] of [[46, 7, 2], [36, 19, 3], [16, 19, 0], [2, 33, 0], [47, 33, 1], [21, 32, 2], [29, 32, 0], [20, 4, 0], [29, 4, 3], [12, 3, 2], [39, 22, 0], [38, 4, 0]]) addObj(m, { x: tc(x), y: tc(y) + 10, box: [18, 10], draw: (g, t) => drawTree(g, tc(x), tc(y) + 10, t, k, x * 3 + y) });
+  for (const [x, y, k] of [[46, 7, 2], [33, 33, 3], [16, 19, 0], [2, 33, 0], [47, 33, 1], [21, 32, 2], [29, 32, 0], [20, 4, 0], [29, 4, 3], [12, 3, 2], [39, 22, 0], [38, 4, 0]]) addObj(m, { x: tc(x), y: tc(y) + 10, box: [18, 10], draw: (g, t) => drawTree(g, tc(x), tc(y) + 10, t, k, x * 3 + y) });
   m.exits.push({ x: 23, y: 0, w: 5, to: 'farm', tx: 22, ty: 31, dir: 3 });
   m.spawn = { x: tc(25), y: tc(2) };
   return m;
@@ -337,7 +337,7 @@ function buildHouse() {
   m.frames = [[2, 8], [3, 8], [7, 8], [9, 8], [10, 8], [18, 0], [24, 0]];
   // COZINHA
   // móveis decorativos: ver u_deco.js (modo Decorar, estilo The Sims)
-  m.exits.push({ x: 6, y: 18, to: 'farm', tx: 22, ty: 10, dir: 0 });
+  m.exits.push({ x: 5, y: 18, w: 3, to: 'farm', tx: 22, ty: 10, dir: 0 });
   m.lights.push([tc(5), tc(4)], [tc(13), tc(4)], [tc(21), tc(4)], [tc(7), tc(13)], [tc(20), tc(13)]);
   m.spawn = { x: tc(6), y: tc(17) };
   return m;

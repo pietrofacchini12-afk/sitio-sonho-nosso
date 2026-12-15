@@ -36,6 +36,9 @@ input,select{font:inherit;font-size:16px;color:#123;border-radius:10px;border:0;
 #toasts{position:fixed;left:50%;top:84px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:20;pointer-events:none}
 .toast{background:rgba(18,48,72,.95);border:2px solid var(--acc);padding:8px 14px;border-radius:14px;animation:tin .3s ease;max-width:calc(90 * var(--vw));text-align:center}
 @keyframes tin{from{transform:translateY(-10px);opacity:0}}
+#toasts.side .toast{max-width:min(340px,calc(36 * var(--vw)));font-size:14px;padding:6px 12px;text-align:left;border-width:2px;animation:tside .3s ease}
+body.touch #toasts.side .toast{max-width:min(300px,calc(32 * var(--vw)));font-size:12.5px;padding:5px 10px;border-radius:11px}
+@keyframes tside{from{transform:translateX(-14px);opacity:0}}
 #dlg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(760px,calc(94 * var(--vw)));display:none;z-index:30;background:rgba(14,38,58,.97);border:3px solid var(--acc);border-radius:18px;padding:14px 16px 12px 108px;min-height:110px;cursor:pointer}
 #dlg canvas{position:absolute;left:12px;top:12px;width:84px;height:84px;border-radius:14px;background:#2a5a80}
 #dlgName{font-weight:700;color:var(--acc);font-size:18px}
@@ -1547,7 +1550,7 @@ function buildFarm() {
   for (const [x, y, c, f] of [[16, 8, '#4caf50', '#ff6b6b'], [28, 8, '#4caf50', '#ffcc33'], [19, 26, '#5cb85c'], [3, 20, '#4caf50', '#ff9ecf'], [41, 13, '#5cb85c', '#fff']]) addObj(m, { x: tc(x), y: tc(y) + 8, box: [16, 8], draw: (g, t) => drawBush(g, tc(x), tc(y) + 8, t, c, f) });
   // casa
   addObj(m, { x: 22 * TS + 16 - FARMHOUSE_DOOR + 104, y: 9 * TS + 12, box: [200, 130], boxY: -18, draw: (g, t) => drawFarmHouse(g, 17 * TS, 2 * TS, t), smoke: [22 * TS + 16 - FARMHOUSE_DOOR + 186, 9 * TS + 12 - 196] });
-  m.exits.push({ x: 22, y: 9, to: 'house', tx: 6, ty: 17, dir: 3 });
+  m.exits.push({ x: 21, y: 9, w: 3, to: 'house', tx: 6, ty: 17, dir: 3 }); // porta larga: com o analógico é fácil errar por meio bloco
   m.lights.push([19 * TS, 7 * TS], [26 * TS, 7 * TS]);
   // caixa de correio
   addObj(m, { x: tc(20) + 4, y: tc(10) + 6, box: [10, 6], label: 'Caixa de correio', act: () => openMailbox(), draw: (g, t) => drawMailbox(g, tc(20) + 4, tc(10) + 6, t, GIFTS.some(x => x.to === ME && !x.opened)) });
@@ -1632,7 +1635,7 @@ function buildTown() {
   for (const [x, y] of [[20, 15], [30, 15], [20, 23], [30, 23], [5, 13], [45, 13], [15, 24], [35, 24], [24, 6], [27, 30]]) { addObj(m, { x: tc(x), y: tc(y) + 8, box: [6, 4], draw: (g, t) => drawLamp(g, tc(x), tc(y) + 8, t) }); m.lights.push([tc(x), tc(y) - 34]); }
   for (const [x, y] of [[19, 19], [31, 19]]) addObj(m, { x: tc(x), y: tc(y), box: [36, 8], draw: g => drawBench(g, tc(x), tc(y)) });
   for (const [x, y, c, f] of [[22, 15, '#4caf50', '#ff6b6b'], [28, 15, '#4caf50', '#ffcc33'], [22, 23, '#4caf50', '#ff9ecf'], [28, 23, '#4caf50', '#8b5cf6'], [14, 12, '#4caf50'], [36, 12, '#4caf50', '#fff'], [44, 8, '#5cb85c'], [2, 10, '#4caf50', '#ffcc33']]) addObj(m, { x: tc(x), y: tc(y) + 6, box: [16, 8], draw: (g, t) => drawBush(g, tc(x), tc(y) + 6, t, c, f) });
-  for (const [x, y, k] of [[46, 7, 2], [36, 19, 3], [16, 19, 0], [2, 33, 0], [47, 33, 1], [21, 32, 2], [29, 32, 0], [20, 4, 0], [29, 4, 3], [12, 3, 2], [39, 22, 0], [38, 4, 0]]) addObj(m, { x: tc(x), y: tc(y) + 10, box: [18, 10], draw: (g, t) => drawTree(g, tc(x), tc(y) + 10, t, k, x * 3 + y) });
+  for (const [x, y, k] of [[46, 7, 2], [33, 33, 3], [16, 19, 0], [2, 33, 0], [47, 33, 1], [21, 32, 2], [29, 32, 0], [20, 4, 0], [29, 4, 3], [12, 3, 2], [39, 22, 0], [38, 4, 0]]) addObj(m, { x: tc(x), y: tc(y) + 10, box: [18, 10], draw: (g, t) => drawTree(g, tc(x), tc(y) + 10, t, k, x * 3 + y) });
   m.exits.push({ x: 23, y: 0, w: 5, to: 'farm', tx: 22, ty: 31, dir: 3 });
   m.spawn = { x: tc(25), y: tc(2) };
   return m;
@@ -1662,7 +1665,7 @@ function buildHouse() {
   m.frames = [[2, 8], [3, 8], [7, 8], [9, 8], [10, 8], [18, 0], [24, 0]];
   // COZINHA
   // móveis decorativos: ver u_deco.js (modo Decorar, estilo The Sims)
-  m.exits.push({ x: 6, y: 18, to: 'farm', tx: 22, ty: 10, dir: 0 });
+  m.exits.push({ x: 5, y: 18, w: 3, to: 'farm', tx: 22, ty: 10, dir: 0 });
   m.lights.push([tc(5), tc(4)], [tc(13), tc(4)], [tc(21), tc(4)], [tc(7), tc(13)], [tc(20), tc(13)]);
   m.spawn = { x: tc(6), y: tc(17) };
   return m;
@@ -1799,6 +1802,7 @@ function movePlayer(dt) {
     if (Math.abs(dx) > Math.abs(dy)) player.dir = dx < 0 ? 1 : 2; else player.dir = dy < 0 ? 3 : 0;
     const sp = player.speed * (keys.Shift ? 1.5 : 1) * dt;
     const nx = player.x + dx * sp, ny = player.y + dy * sp;
+    if (!canStand(curMap, player.x, player.y)) unstick();
     if (canStand(curMap, nx, player.y)) player.x = nx;
     if (canStand(curMap, player.x, ny)) player.y = ny;
     // saídas
@@ -1809,13 +1813,19 @@ function movePlayer(dt) {
 }
 function goMap(id, tx, ty, dir) {
   fade(() => {
-    curMap = MAPS[id]; player.path = null; player.goal = null; player.x = tc(tx); player.y = tc(ty) + 6; player.dir = dir ?? 0;
+    curMap = MAPS[id]; player.path = null; player.goal = null; player.x = tc(tx); player.y = tc(ty) + 6; player.dir = dir ?? 0; unstick();
     snapCam(); sendPresence(true);
     toast(curMap.name, 1400);
     placeDogs(); placeNPCs();
   });
 }
 let fadeA = 0, fadeCb = null, fadeDir = 0;
+// se o boneco ficou preso (móvel ou objeto em cima), leva pro lugar livre mais perto
+function unstick() {
+  if (!player || !curMap || canStand(curMap, player.x, player.y)) return false;
+  for (let r = 8; r <= 160; r += 8) for (let a = 0; a < 16; a++) { const x = player.x + Math.cos(a / 16 * 6.283) * r, y = player.y + Math.sin(a / 16 * 6.283) * r; if (canStand(curMap, x, y)) { player.x = x; player.y = y; return true; } }
+  return false;
+}
 function fade(cb) { fadeCb = cb; fadeDir = 1; }
 function snapCam() { cam.x = player.x; cam.y = player.y - 20; }
 
@@ -1842,7 +1852,7 @@ function updateDogs(dt) {
 const NPCS = {
   cida: { n: 'Dona Cida', look: { body: 'f', old: 1, beard: '', skin: '#e9b48a', hair: 'coque', hairC: '#d1d5db', top: 'social', topC: '#e53935', pat: 'xadrez', patC: '#fff', bot: 'saialonga', botC: '#1e3a8a', shoe: 'sandalia', shoeC: '#7a4a2a', gl: 'redondo', glC: '#7a4a2a', blush: 1 }, s: .95, map: 'town', x: 6, y: 25 },
   padre: { n: 'Padre Antônio', look: { old: 1, beard: '', skin: '#f6cfa8', hair: 'raspado', hairC: '#9ca3af', top: 'terno', topC: '#111827', bot: 'calca', botC: '#111827', shoe: 'tenis', shoeC: '#111', gl: 'quadrado', glC: '#333' }, s: 1.05, map: 'town', x: 9, y: 11 },
-  vale: { n: 'Valentina', look: { body: 'f', beard: '', skin: '#f6cfa8', hair: 'liso', hairC: '#b33a2a', len: .7, top: 'cropped', topC: '#22c1a1', bot: 'short', botC: '#ffffff', shoe: 'tenis', shoeC: '#ff9ecf', lips: '#ff7aa2', blush: 1, earr: 1, hat: 'bone', hatC: '#22c1a1' }, s: .98, map: 'town', x: 22, y: 21, cond: () => level() >= 5 },
+  vale: { n: 'Valentina', look: { body: 'f', beard: '', skin: '#f6cfa8', hair: 'liso', hairC: '#b33a2a', len: .7, top: 'social', topC: '#22c1a1', bot: 'calca', botC: '#1e3a8a', shoe: 'tenis', shoeC: '#ff9ecf', lips: '#ff7aa2', blush: 1, earr: 1, hat: 'bone', hatC: '#22c1a1' }, s: .98, map: 'town', x: 22, y: 21, cond: () => level() >= 5 },
   marcos: { n: 'Marcos', look: { beard: 'barba', skin: '#a26a42', hair: 'curto', hairC: '#111', top: 'futebol', topC: '#16a34a', bot: 'bermuda', botC: '#111827', shoe: 'chuteira', shoeC: '#ffcc33' }, s: 1.1, map: 'town', x: 6, y: 18 },
   ze: { n: 'Seu Zé', look: { beard: 'bigode', skin: '#c98d5f', hair: 'raspado', hairC: '#555', top: 'camiseta', topC: '#fff', bot: 'calca', botC: '#3b82f6', shoe: 'tenis', shoeC: '#333', hat: 'bone', hatC: '#b91c1c' }, s: 1.05, map: 'town', x: 46, y: 24 },
   hana: { n: 'Hana', look: { body: 'f', beard: '', skin: '#ffe0c7', hair: 'franja', hairC: '#111', top: 'social', topC: '#dc2626', bot: 'calca', botC: '#111827', shoe: 'sandalia', shoeC: '#111', lips: '#d6455d' }, s: .92, map: 'town', x: 43, y: 23 },
@@ -2003,7 +2013,7 @@ function drawWorld(t) {
   for (const p of particles) if (p.k === 'snow' || p.k === 'rain') drawParticle(g, p);
   g.setTransform(1, 0, 0, 1, 0, 0);
   drawLighting(g);
-  drawPartnerArrow(g); drawTutArrow(g);
+  drawPartnerArrow(g); drawTutArrow(g); drawGuideArrow(g);
   if (fadeA > 0) { g.fillStyle = `rgba(0,0,0,${fadeA})`; g.fillRect(0, 0, cv.width, cv.height); }
 }
 function nameTag(g, x, y, s, c) { g.font = '600 9px Fredoka'; g.textAlign = 'center'; const w = g.measureText(s).width + 10; g.fillStyle = 'rgba(10,25,40,.7)'; rr(g, x - w / 2, y - 9, w, 13, 6); g.fill(); g.fillStyle = c; g.fillText(s, x, y + 1); }
@@ -2076,7 +2086,16 @@ function setupTouch() {
 }
 
 // ===================== INTERFACE BÁSICA =====================
-function toast(s, ms = 2600) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = s; $('toasts').appendChild(d); setTimeout(() => d.remove(), ms); while ($('toasts').children.length > 4) $('toasts').firstChild.remove(); }
+// avisos no canto: no celular embaixo do quadro da esquerda, no PC embaixo do dinheiro (nunca no meio da tela)
+function placeToasts() {
+  const T = $('toasts'); if (!T) return;
+  let inGame = false; try { inGame = $('start').style.display === 'none' && !decoOn && !csOn; } catch (e) { }
+  if (!inGame) { T.removeAttribute('style'); T.classList.remove('side'); return; }
+  const a = isTouch ? $('hudL') : $('hudR'), r = a ? lrect(a) : null; if (!r || !r.width) return;
+  T.classList.add('side');
+  T.style.cssText = isTouch ? `top:${Math.round(r.bottom + 6)}px;left:${Math.round(r.left)}px;right:auto;bottom:auto;transform:none;align-items:flex-start` : `top:${Math.round(r.bottom + 8)}px;right:${Math.round(scrW() - r.right)}px;left:auto;bottom:auto;transform:none;align-items:flex-end`;
+}
+function toast(s, ms = 2600) { placeToasts(); const d = document.createElement('div'); d.className = 'toast'; d.textContent = s; $('toasts').appendChild(d); setTimeout(() => d.remove(), ms); const max = isTouch && scrH() < 500 ? 2 : 4; while ($('toasts').children.length > max) $('toasts').firstChild.remove(); }
 function refreshHud() {
   if (!W || !ME) return;
   $('money').textContent = 'R$ ' + money().toLocaleString('pt-BR');
@@ -2185,10 +2204,10 @@ function openMissions() {
   const tag = m => m.who === 'pietro' ? '<span class="tag p">Pietro</span>' : m.who === 'ana' ? '<span class="tag a">Ana Julia</span>' : m.who === 'coop' ? '<span class="tag c">Os dois juntos</span>' : '<span class="tag s">Qualquer um</span>';
   const groups = {};
   for (const m of list) (groups[m.ch] = groups[m.ch] || []).push(m);
-  let h = `<p style="margin-top:0">Missões com <span class="tag c">Os dois juntos</span> só contam com os dois online e perto. As outras cada um faz quando quiser: o progresso é do casal.</p>`;
+  let h = storyHelpHtml() + `<p style="margin-top:0">Missões com <span class="tag c">Os dois juntos</span> só contam com os dois online e perto. As outras cada um faz quando quiser: o progresso é do casal.</p>`;
   for (const ch of Object.keys(groups).sort((a, b) => (a == 0 ? 99 : a) - (b == 0 ? 99 : b))) {
     h += `<h3 style="margin:12px 0 6px">${ch == 0 ? 'Missões do dia (renovam todo dia)' : 'Capítulo ' + ch + ': ' + CHAPTERS[ch]}</h3>`;
-    for (const m of groups[ch]) { const p = W.prog[m.id] || 0; h += `<div class="ms"><h4>${esc(m.t)}</h4><div>${tag(m)}${m.month !== undefined ? '<span class="tag d">' + MONTHS[m.month] + '</span>' : ''}</div><div style="margin-top:4px">${esc(m.d)}</div><small>Progresso ${p}/${m.n || 1} · Recompensa: ${m.xp} XP${m.$ ? ' e R$ ' + m.$ : ''}</small></div>`; }
+    for (const m of groups[ch]) { const p = W.prog[m.id] || 0; h += `<div class="ms"><h4>${esc(m.t)}</h4><div>${tag(m)}${m.month !== undefined ? '<span class="tag d">' + MONTHS[m.month] + '</span>' : ''}</div><div style="margin-top:4px">${esc(m.d)}</div><small>Progresso ${p}/${m.n || 1} · Recompensa: ${m.xp} XP${m.$ ? ' e R$ ' + m.$ : ''}</small>${m.ch > 0 ? '<br>' + guideBtn(m) : ''}</div>`; }
   }
   const nextLocked = MISSIONS.filter(m => !W.done[m.id] && !m.after && m.lvl > level()).sort((a, b) => a.lvl - b.lvl)[0];
   if (nextLocked) h += `<p style="opacity:.8">Próximo capítulo libera no nível ${nextLocked.lvl}.</p>`;
@@ -2317,6 +2336,7 @@ function openShop(id) {
   if (id === 'cinema') return cinemaAct();
   if (id === 'galeria') return openGallery();
   if (id === 'salao') return openSalon();
+  if (id === 'academia') return gymAct();
   const s = SHOPS.find(x => x.id === id), list = shopList(id), L = level();
   const owned = OWNED[ME] || {};
   let h = SHOPTALK[id] ? `<p style="margin-top:0"><b>${esc(NPCS[SHOPTALK[id][0]].n)}:</b> ${esc(SHOPTALK[id][1])}</p>` : '';
@@ -3383,6 +3403,7 @@ html:not(.short) body.touch #chatIn{top:auto;max-height:calc(80 * var(--vh))}
 #feed b{margin-right:4px}
 #partner .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
 #partner .on{background:#4ade80;box-shadow:0 0 8px #4ade80}#partner .off{background:#9ca3af}
+#partner #goP{min-height:0!important;line-height:1.3}
 #goP{margin-left:6px;font-size:12px;padding:2px 8px;border-radius:8px;background:#ff5c8a;border:0;color:#fff;cursor:pointer;pointer-events:auto}
 .chatHist{max-height:calc(52 * var(--vh));overflow:auto;display:flex;flex-direction:column;gap:6px}
 .chatHist div{padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.05)}
@@ -4652,16 +4673,16 @@ const F_HAIRC = ['#111', '#2b1d16', '#3a2418', '#6d4c41', '#8a5a2b', '#b33a2a', 
 const F_COLS = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#00897b', '#f06292', '#5d4037', '#37474f', '#ffffff', '#3949ab', '#c0ca33', '#26c6da'];
 function fillerLook(seed, o = {}) {
   const h = k => hash(seed, k, 41), pk = (a, k) => a[Math.floor(h(k) * a.length) % a.length];
-  const f = o.f !== undefined ? o.f : h(1) < .5, old = o.old !== undefined ? o.old : h(2) < .16, kid = !old && h(3) < .12;
+  const f = o.f !== undefined ? o.f : h(1) < .5, old = o.old !== undefined ? o.old : h(2) < (f ? .3 : .16), kid = false; // todo mundo adulto
   const hairF = ['liso', 'rabo', 'coque', 'cacheadolongo', 'chanel', 'ondulado', 'tranca', 'franja', 'blackpower', 'cachinho'];
   const hairM = ['curto', 'topete', 'raspado', 'baguncado', 'espetado', 'cacheado', 'joaozinho', 'franjao', 'calvo'];
   const skin = pk(F_SKINS, 4), hairC = old ? pk(['#d6d6d6', '#9e9e9e', '#e5e5e5'], 5) : pk(F_HAIRC.slice(0, 7), 5);
   const fancy = o.fancy;
   const L = {
     body: f ? 'f' : '', old: old ? 1 : 0, kid: kid ? 1 : 0, skin, hair: f ? pk(hairF, 6) : (old && h(7) < .5 ? 'calvo' : pk(hairM, 6)), hairC, len: .6 + h(8) * .4,
-    top: fancy ? (f ? pk(['vestido', 'social', 'vestido'], 9) : pk(['terno', 'social', 'social'], 9)) : (f ? pk(['camiseta', 'vestido', 'social', 'cropped', 'camiseta'], 9) : pk(['camiseta', 'social', 'futebol', 'camiseta'], 9)),
+    top: fancy ? (f ? pk(['vestido', 'social', 'vestido'], 9) : pk(['terno', 'social', 'social'], 9)) : (f ? pk(['camiseta', 'vestido', 'social', 'social', 'camiseta'], 9) : pk(['camiseta', 'social', 'futebol', 'camiseta'], 9)),
     topC: pk(F_COLS, 10), pat: h(11) < .2 ? pk(['listras', 'flores', 'xadrez'], 12) : 'lisa', patC: '#ffffff',
-    bot: f ? pk(['saia', 'calca', 'saialonga', 'short'], 13) : pk(['calca', 'bermuda', 'calca'], 13), botC: pk(['#1e3a8a', '#111827', '#37474f', '#5d4037', '#f5f5f5', '#795548'], 14),
+    bot: f ? pk(['saia', 'calca', 'saialonga', 'calca'], 13) : pk(['calca', 'bermuda', 'calca'], 13), botC: pk(['#1e3a8a', '#111827', '#37474f', '#5d4037', '#f5f5f5', '#795548'], 14),
     shoe: f ? pk(['sandalia', 'tenis', 'salto'], 15) : 'tenis', shoeC: pk(['#111', '#5b3a24', '#fff', '#c62828'], 16),
     beard: !f && !kid && h(17) < .3 ? pk(['barba', 'bigode', 'sombra'], 18) : '', gl: h(19) < .15 ? pk(['redondo', 'quadrado', 'gatinho'], 20) : '', glC: '#333',
     hat: !fancy && h(21) < .12 ? pk(['bone', 'chapeu'], 22) : '', hatC: pk(F_COLS, 23), earr: f && h(24) < .5 ? 1 : 0, lips: f && h(25) < .4 ? '#c2185b' : '', blush: f && h(26) < .3 ? 1 : 0
@@ -4680,7 +4701,7 @@ const FILLER_LINES = [
   'Ah, o amor... dá pra ver de longe que vocês se gostam.', 'Tô treinando vôlei. Um dia eu ganho da Ana Julia!', 'O Seu Zé fez um lanche hoje que olha... nem te conto.',
   'Chuva de tarde é bom pra horta, viu?', 'Vi vocês dois de mão dada ontem. Que coisa mais linda.', 'Minha filha quer ser advogada que nem a Ana Julia!', 'Meu filho quer ser engenheiro que nem o Pietro!'
 ];
-const FILLER_SPOTS = [[12, 12], [37, 12], [21, 17], [29, 21], [24, 28], [44, 12], [8, 25], [40, 25], [17, 13], [33, 13], [26, 9], [5, 12], [46, 25], [31, 26], [19, 21], [13, 25], [35, 17], [22, 6], [42, 9], [10, 27]];
+const FILLER_SPOTS = [[12, 12], [37, 12], [21, 17], [29, 21], [24, 28], [44, 12], [8, 25], [40, 25], [17, 13], [33, 13], [26, 9], [5, 12], [46, 25], [31, 26], [19, 21], [13, 25], [33, 23], [22, 6], [42, 9], [10, 27]];
 const FILLERS = [];
 FILLER_SPOTS.forEach(([x, y], i) => {
   const f = i % 2 === 0, L = fillerLook(i * 7 + 3, { f });
@@ -4691,10 +4712,10 @@ FILLER_SPOTS.forEach(([x, y], i) => {
   FILLERS.push(id);
 });
 // turistas e moradores nos destinos
-const DEST_FILL = { obidos: ['Rui', 'Dona Fátima', 'Inês'], sangimignano: ['Luca', 'Francesca', 'Paolo'], positano: ['Sofia', 'Giuseppe', 'Turista alemão'], gordes: ['Camille', 'Pierre', 'Turista japonesa'], grindelwald: ['Lukas', 'Anna', 'Esquiador'], oia: ['Yannis', 'Maria', 'Turista americana'], kyoto: ['Yuki', 'Haruto', 'Turista brasileira'], montecarlo: ['Jules', 'Chloé', 'Fã de F1'] };
+const DEST_FILL = { obidos: ['Rui', 'Dona Fátima', 'Inês'], sangimignano: ['Luca', 'Francesca', 'Paolo'], positano: ['Sofia', 'Giuseppe', 'Turista alemão'], gordes: ['Camille', 'Pierre'], grindelwald: ['Lukas', 'Anna', 'Esquiador'], oia: ['Yannis', 'Maria', 'Turista americana'], kyoto: ['Yuki', 'Haruto', 'Turista brasileira'], montecarlo: ['Jules', 'Chloé', 'Fã de F1'] };
 const DEST_FILL_LINES = ['Que lugar lindo, né? Vim de longe só pra ver isso.', 'Vocês estão em lua de mel? Têm cara de recém-casados!', 'Experimenta a comida da barraquinha, é a melhor da região.', 'Tira uma foto ali na frente, fica perfeita!', 'Eu venho aqui todo ano. Nunca enjoa.', 'Brasileiros? Adoro o Brasil!'];
 Object.keys(DEST_FILL).forEach((d, di) => DEST_FILL[d].forEach((nm, i) => {
-  const id = 'df_' + d + i, L = fillerLook(500 + di * 10 + i, { f: /a$|Dona|Anna|Camille|Chloé|Yuki|Maria|Inês|Sofia|Francesca|turista (japonesa|brasileira|americana)/i.test(nm) });
+  const id = 'df_' + d + i, L = fillerLook(500 + di * 10 + i, { f: /^(Dona|Anna|Camille|Chloé|Yuki|Maria|Inês|Sofia|Francesca|Turista (brasileira|americana))/.test(nm) });
   const spots = [[8, 14], [29, 14], [12, 18], [27, 16], [35, 11], [6, 11]];
   const [x, y] = spots[(i * 2 + di) % spots.length];
   NPCS[id] = { n: nm, look: L, s: .96, map: d, x, y, filler: 1 }; NPC_LINES[id] = [DEST_FILL_LINES[(i + di) % 6], DEST_FILL_LINES[(i + di + 3) % 6]];
@@ -5754,6 +5775,169 @@ $('osIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 
 $('osSolo').onclick = () => { lsSet('olSolo', 1); startOnlineStep(false); if (ME && worldIsReady && ART.ok) begin(); };
 $('osBack').onclick = () => startOnlineStep(true);
 
+// ===================== VIDA REAL: academia, segredos nas moitas, guia da história =====================
+
+// ---------- Academia Força a Dois (na vila, do lado da praça) ----------
+SHOPS.push({ id: 'academia', n: 'Academia Força a Dois', x: 34, y: 15, wall: '#e0f2fe', roof: '#0f172a', aw: '#16a34a' });
+SHOP_SPR.academia = 'shop_b0';
+Object.assign(CHAPTERS, { 16: 'Vida real' });
+const GYM_TALK = ['Bora! Hoje é dia de perna. Todo dia é dia de perna.', 'Água, alongamento e foco. E sorriso, que treino triste não rende.', 'Casal que treina junto fica forte junto. Isso eu inventei agora, mas é verdade.', 'Postura! Coluna reta, ombro pra trás. Isso, campeão.'];
+let GYM = null;
+function gymCount(c) { return (W.st && W.st['gym_' + c]) || 0; }
+function gymAct() {
+  const d = gameClock().dayN, done = W.hob[ME] && W.hob[ME]['gym_' + d], o = CH[ME].other;
+  const both = partnerOnline() && PARTNER.m === 'town';
+  const b = openModal('Academia Força a Dois', `<p style="margin-top:0"><b>Marcos:</b> ${esc(pick(GYM_TALK))}</p>
+  <p style="font-size:14px;opacity:.9">Treinos: ${CH.pietro.name} ${gymCount('pietro')} · ${CH.ana.name} ${gymCount('ana')}${both ? '<br>💞 ' + esc(CH[o].name) + ' está na vila: treino a dois vale coração!' : ''}</p>
+  <div id="gymBox" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+   <div style="font-size:46px;line-height:1" id="gymEmo">🏋️</div>
+   <div style="position:relative;width:min(320px,100%);height:26px;border-radius:13px;background:#0a1d2c;overflow:hidden"><i id="gymZone" style="position:absolute;top:0;bottom:0;background:#22c55e"></i><i id="gymMk" style="position:absolute;top:-2px;bottom:-2px;width:8px;border-radius:4px;background:#ffcc33;box-shadow:0 0 6px #ffcc33"></i></div>
+   <b id="gymTxt">Toque em Levantar quando a barrinha amarela estiver no verde. 5 repetições.</b>
+   <button id="gymGo" class="pri" style="min-width:200px;min-height:52px;font-size:18px">💪 ${done ? 'Treinar de novo' : 'Começar o treino'}</button>
+  </div>${done ? '<p style="font-size:13px;opacity:.75">O prêmio do treino é um por dia (no relógio do jogo). Treinar de novo é só pela diversão.</p>' : ''}`);
+  GYM = { rep: 0, good: 0, on: false, x: 0, v: 1, z: [.4, .6], prize: !done };
+  $('gymGo').onclick = () => gymPress();
+}
+function gymZone() { const w = .26 - GYM.rep * .03, c = .2 + Math.random() * (.8 - w - .2) + w / 2; GYM.z = [c - w / 2, c + w / 2]; const z = $('gymZone'); if (z) { z.style.left = GYM.z[0] * 100 + '%'; z.style.width = (GYM.z[1] - GYM.z[0]) * 100 + '%'; } }
+function gymLoop() {
+  if (!GYM || !GYM.on || !$('gymMk')) return;
+  GYM.x += GYM.v * (0.018 + GYM.rep * .004); if (GYM.x > 1) { GYM.x = 1; GYM.v = -1; } if (GYM.x < 0) { GYM.x = 0; GYM.v = 1; }
+  $('gymMk').style.left = 'calc(' + GYM.x * 100 + '% - 4px)'; requestAnimationFrame(gymLoop);
+}
+function gymPress() {
+  if (!GYM) return;
+  if (!GYM.on) { GYM.on = true; GYM.rep = 0; GYM.good = 0; gymZone(); $('gymGo').textContent = '⬆ Levantar!'; $('gymTxt').textContent = 'Repetição 1 de 5'; requestAnimationFrame(gymLoop); return; }
+  const ok = GYM.x >= GYM.z[0] && GYM.x <= GYM.z[1]; GYM.rep++; if (ok) GYM.good++;
+  sfx(ok ? 'coin' : 'tap'); $('gymEmo').textContent = ok ? '💪' : '😮‍💨'; setTimeout(() => { if ($('gymEmo')) $('gymEmo').textContent = '🏋️'; }, 350);
+  if (GYM.rep < 5) { $('gymTxt').textContent = (ok ? 'Boa! ' : 'Quase! ') + 'Repetição ' + (GYM.rep + 1) + ' de 5'; gymZone(); return; }
+  GYM.on = false; gymFinish();
+}
+function gymFinish() {
+  const g = GYM.good, d = gameClock().dayN, both = partnerOnline() && PARTNER.m === 'town';
+  const msg = g === 5 ? 'Treino perfeito! O Marcos até aplaudiu.' : g >= 3 ? 'Mandou bem! ' + g + ' de 5 perfeitas.' : 'Treino feito! ' + g + ' de 5 perfeitas. Amanhã sai melhor.';
+  $('gymTxt').textContent = msg; $('gymGo').textContent = '💪 Treinar de novo';
+  if (GYM.prize) {
+    GYM.prize = false; patch({ hob: { [ME]: { ['gym_' + d]: 1 } }, st: { ['gym_' + ME]: gymCount(ME) + 1 } });
+    addXp(10 + g * 4); if (g === 5) earn(30);
+    if (both && !W.flags['gym2_' + d]) { patch({ love: (W.love || 0) + 1, flags: { ['gym2_' + d]: 1 } }); toast('💞 Treino a dois: +1 coração pro casal!'); }
+    ev('gym', { good: g });
+  }
+}
+MISSIONS.push(
+  { id: 'g_1', ch: 16, who: 'any', t: 'Primeiro treino', d: 'Abriu a Academia Força a Dois na vila, do lado da praça. Faça um treino com o Marcos.', on: 'gym', n: 1, lvl: 2, xp: 40, $: 30,
+    end: [['marcos', 'Aê! Primeiro treino de muitos. Volta amanhã que eu tô aqui, todo dia, menos domingo. Domingo é pelada.']] },
+  { id: 'g_2', ch: 16, who: 'pietro', t: 'Ciúme de academia', d: 'A Ana Julia contou que o Marcos vive elogiando o treino dela... Vá até a academia conversar com ele (com educação).', on: 'talk', it: 'marcos', n: 1, lvl: 3, xp: 70, $: 40, pre: 'g_1',
+    end: [['pietro', 'Marcos, aquele "mandou bem, Ana Julia!" ontem foi bem animado, hein.'], ['marcos', 'KKKKK Pietro! Eu namoro a Valentina, cara. E a sua esposa só fala de você no treino.'], ['marcos', 'Ela fez vinte agachamentos contando "Pi-e-tro, Pi-e-tro". Eu não aguento mais, leva ela pra treinar com você.'], ['pietro', '...Sério?'], ['narr', 'O Pietro saiu da academia rindo sozinho. E fingindo que não estava com ciúme nenhum.']] },
+  { id: 'g_3', ch: 16, who: 'coop', near: 1, t: 'Treino a dois', d: 'Treinem juntos na academia (os dois na vila). 3 treinos.', on: 'gym', n: 3, lvl: 3, xp: 200, $: 120, pre: 'g_2',
+    end: [['ana', 'Viu? Agora você treina comigo e não precisa ter ciúme de ninguém.'], ['pietro', 'Eu só treino pra aguentar te carregar no colo até em casa.'], ['ana', 'Então hoje você já pode começar.'], ['narr', 'E ele carregou. Até a porta. Ofegante, mas carregou.']] }
+);
+SHOPTALK.academia = ['marcos', 'Bora treinar!'];
+
+// ---------- segredos nas moitas (coisas de vocês dois) ----------
+const SECRETS = [
+  { id: 'oculos', e: '👓', n: 'Óculos reserva da Ana Julia', d: 'Escondidos aqui "pra quando os outros entortarem". Tem um bilhete colado: "NÃO estão tortos!"' },
+  { id: 'f1', e: '🏎️', n: 'Carrinho de F1 do Pietro', d: 'Ele jura que não foi ele que escondeu aqui. A Ana Julia jura que foi.' },
+  { id: 'meia', e: '🧦', n: 'A meia sumida', d: 'O Paçoca procurava isso fazia três dias. Agora é o tesouro oficial dele.' },
+  { id: 'bilhete', e: '💌', n: 'Bilhete do Neco', d: '"Piquituxa, se você achou isso, me deve um beijo. Assinado: Neco."' },
+  { id: 'brig', e: '🍫', n: 'Brigadeiro escondido', d: 'Alguém guardou pra mais tarde. O mais tarde chegou. (Foi pra mochila!)', fx: () => { if (IT.brigadeiro) invAdd('brigadeiro', 1); } },
+  { id: 'foto', e: '📸', n: 'Foto 3x4 dos dois', d: 'Os dois fazendo careta na cabine de fotos. A melhor foto da história.' },
+  { id: 'balao', e: '🎈', n: 'Balão de festa', d: 'Sobrou de um aniversário. Ainda dá pra ler, de caneta: "te amo mais".' },
+  { id: 'halter', e: '🏋️', n: 'Halter de 1 kg', d: 'Alguém desistiu do treino bem aqui. (Não foi a Ana Julia. Ou foi?)' },
+  { id: 'chave', e: '🗝️', n: 'Chavinha com coração', d: 'Uma chave pequenininha com um coração gravado. Abre alguma coisa... mas o quê?' },
+  { id: 'caixa', e: '📦', n: 'Caixinha trancada', d: 'Tem um cadeado em forma de coração. Sem a chave, não abre.' }
+];
+const SECRET_AT = { farm0: 'meia', farm1: 'f1', farm2: 'chave', farm3: 'oculos', farm4: 'bilhete', town0: 'foto', town1: 'brig', town3: 'balao', town5: 'halter', town7: 'caixa' };
+const BUSH_NOPE = ['Só folhas... e uma joaninha. 🐞', 'Nada aqui. Mas a moita agradece o carinho.', 'Um grilo pulou na sua cara. Nada além disso.', 'Tinha uma borboleta dormindo. Ela foi embora ofendida.'];
+function secretsN() { return SECRETS.filter(s => W.sec && W.sec[s.id]).length; }
+function bushAct(key) {
+  const sid = SECRET_AT[key], S = SECRETS.find(s => s.id === sid);
+  sfx('tap'); burst(player.x, player.y - 30, 'spark', 6);
+  if (!S) { toast(pick(BUSH_NOPE)); return; }
+  if (W.sec && W.sec[S.id]) { toast(S.e + ' Aqui foi onde acharam: ' + S.n); return; }
+  patch({ sec: { [S.id]: ME } }); addXp(15); earn(20); if (S.fx) S.fx();
+  const n = secretsN();
+  let extra = '';
+  if ((S.id === 'chave' && W.sec.caixa) || (S.id === 'caixa' && W.sec.chave)) extra = '<p>🗝️📦 <b>A chavinha abre a caixinha!</b> Dentro tem duas alianças de papel e um bilhete: <i>"Pra sempre começa todo dia."</i></p>';
+  if (n === SECRETS.length && !W.flags.secAll) { patch({ love: (W.love || 0) + 3, flags: { secAll: 1 } }); earn(300); extra += '<p>💞 <b>Vocês acharam todos os segredos!</b> +R$ 300 e +3 corações.</p>'; celebrate(); }
+  openModal('🔎 Segredo achado! (' + n + ' de ' + SECRETS.length + ')', `<div style="text-align:center;font-size:56px;line-height:1.1">${S.e}</div><h3 style="text-align:center;margin:6px 0">${esc(S.n)}</h3><p style="text-align:center">${esc(S.d)}</p>${extra}<p style="opacity:.75;font-size:13px;text-align:center">Tem mais segredos escondidos nas moitas do sítio e da vila.</p>`);
+}
+// liga as moitas do sítio e da vila (chamado depois de montar os mapas)
+function addLifeObjects() {
+  for (const id of ['farm', 'town']) {
+    let i = 0;
+    for (const o of MAPS[id].objs) {
+      if (o.label || !o.draw || !/drawBush\(g, tc\(x\)/.test(o.draw.toString())) continue;
+      const key = id + (i++); o.label = 'Mexer na moita'; o.r = 30; o.act = () => bushAct(key);
+    }
+  }
+}
+
+// ---------- guia da história: o que fazer depois do tutorial ----------
+let GUIDE = null;
+const GUIDE_LABEL = { church: /^Igreja/, fish: /^Pescar/, dock: /^Píer|^Gazebo/, volley: /^Quadra/, soccer: /^Quadra/, cook: /^Fogão/, gift: /^Caixa de correio/, tv: /^TV/, cinema: /^Cinema/, sleep: /^Cama$/, paint: /^Cavalete/, craft: /^Bancada/, sell: /^Caixa de vendas/, trip: /^Estação de viagens/, milk: /^Vaca/, eggs: /^Galinheiro/, expo: /^Galeria/, read: /^Ler um livro|^Estante de livros/, request: /^Quadro de pedidos/, decor: /^Casa & Decor/, adopt: /^Pet Shop/, clock: /^Relógio/, door: /^Porta misteriosa/, plant: /^Canteiro/, harvest: /^Canteiro/, weed: /^Cortar o mato/, pet: /^Casinha dos cachorros/, party: /^Sofá/, gym: /^Academia/, clue: /^Pegadas/ };
+function guideTarget(m) {
+  if (!m) return null;
+  if (m.on === 'talk' && m.it && NPCS[m.it]) { const N = NPCS[m.it]; return { map: N.map, x: tc(N.x), y: tc(N.y) }; }
+  let re = GUIDE_LABEL[m.on];
+  if (m.on === 'job') re = ME === 'ana' ? /^Mesa de advocacia/ : /^Computador/;
+  if (!re) return null;
+  for (const id of ['farm', 'town', 'house']) { const M = MAPS[id]; if (!M) continue; for (const o of M.objs) if (typeof o.label === 'string' && re.test(o.label)) { const d = o.dyn ? o.dyn() : o; return { map: id, x: d.x, y: d.y }; } }
+  return null;
+}
+function guideHop(to) {
+  if (!curMap || !to) return null; const from = curMap.id;
+  if (from === to.map) return { x: to.x, y: to.y, here: 1 };
+  const ex = (mapId, dest) => { const e = MAPS[mapId].exits.find(e => e.to === dest); return e ? { x: tc(e.x + ((e.w || 1) - 1) / 2), y: tc(e.y) } : null; };
+  const home = ['farm', 'town', 'house'];
+  if (!home.includes(from)) return null; // viajando: volta pela estação depois
+  if (!home.includes(to.map)) { const st = guideTarget({ on: 'trip' }); return from === 'farm' ? st : ex(from, 'farm'); }
+  if (from === 'house') return ex('house', 'farm');
+  if (from === 'town') return ex('town', 'farm');
+  return ex('farm', to.map);
+}
+function guideStart(id) {
+  const m = MISSIONS.find(x => x.id === id) || activeMissions().find(x => x.id === id); const T = guideTarget(m); if (!T) return;
+  GUIDE = { id, T }; closeModal(); toast('📍 Siga a seta rosa até: ' + m.t, 3500);
+}
+function drawGuideArrow(g) {
+  if (!GUIDE || !player || csOn || decoOn) return;
+  if (W.done[GUIDE.id]) { GUIDE = null; return; }
+  const p = guideHop(GUIDE.T); if (!p) return;
+  if (p.here && Math.hypot(p.x - player.x, p.y - player.y) < 44) { GUIDE = null; toast('Chegou! Toque em Usar.'); return; }
+  const t = performance.now() / 1000, Sc = ZOOM * DPR, sx = (p.x - cam.x) * Sc + cv.width / 2, sy = (p.y - 46 - cam.y) * Sc + cv.height / 2, mg = 60 * DPR;
+  g.save(); g.fillStyle = '#ff5c8a'; g.strokeStyle = '#5a0f2a'; g.lineWidth = 3;
+  if (sx > mg && sx < cv.width - mg && sy > mg && sy < cv.height - mg) {
+    const b = Math.abs(Math.sin(t * 4)) * 12 * DPR; g.translate(sx, sy - b); g.scale(DPR * 1.2, DPR * 1.2);
+    g.beginPath(); g.moveTo(0, 14); g.lineTo(-14, -4); g.lineTo(-6, -4); g.lineTo(-6, -20); g.lineTo(6, -20); g.lineTo(6, -4); g.lineTo(14, -4); g.closePath(); g.stroke(); g.fill();
+  } else {
+    const cx = cv.width / 2, cy = cv.height / 2, a = Math.atan2(sy - cy, sx - cx);
+    const k = Math.min((cv.width / 2 - mg) / Math.abs(Math.cos(a) || 1e-6), (cv.height / 2 - mg) / Math.abs(Math.sin(a) || 1e-6)) * .8;
+    g.translate(cx + Math.cos(a) * k, cy + Math.sin(a) * k); g.scale(DPR * 1.2, DPR * 1.2); g.rotate(a);
+    const b = Math.sin(t * 6) * 4; g.beginPath(); g.moveTo(18 + b, 0); g.lineTo(b, -14); g.lineTo(b, -6); g.lineTo(-16 + b, -6); g.lineTo(-16 + b, 6); g.lineTo(b, 6); g.lineTo(b, 14); g.closePath(); g.stroke(); g.fill();
+  }
+  g.restore();
+}
+function guideBtn(m) { return guideTarget(m) ? `<button class="guideB" data-guide="${esc(m.id)}" style="margin-top:6px;min-height:34px;padding:4px 12px;font-size:13.5px;background:#ff5c8a;color:#fff">📍 Me mostra o caminho</button>` : ''; }
+// explica, em palavras simples, o que destrava o próximo pedaço da história
+function storyHelpHtml() {
+  const act = activeMissions().filter(m => m.ch > 0 && missionMine(m));
+  const top = act.sort((a, b) => (a.who === 'coop') - (b.who === 'coop') || a.ch - b.ch)[0];
+  let h = '<div style="background:rgba(255,92,138,.14);border:2px solid rgba(255,92,138,.5);border-radius:14px;padding:10px 12px;margin-bottom:6px"><b>📖 Como seguir a história</b><br>';
+  if (top) {
+    h += `Agora: <b>${esc(top.t)}</b>. ${esc(top.d)}`;
+    if (top.who === 'coop' && !partnerOnline()) h += '<br>💞 Essa precisa dos dois online e perto um do outro. Mande o link do sítio online pro seu amor (Menu → 🌐 Online juntos).';
+    h += '<br>' + guideBtn(top);
+  } else {
+    const next = MISSIONS.filter(m => m.ch > 0 && !W.done[m.id] && (!m.after || W.after) && !(m.pre && !W.done[m.pre]) && !(m.pres && !m.pres.every(p => W.done[p]))).sort((a, b) => (a.lvl || 1) - (b.lvl || 1) || a.ch - b.ch)[0];
+    if (!next) h += 'Vocês viram toda a história até aqui! Continuem cuidando do sítio, viajando e achando os segredos nas moitas.';
+    else if (next.lvl && level() < next.lvl) h += `O próximo capítulo (<b>${esc(CHAPTERS[next.ch] || '')}</b>) começa no <b>nível ${next.lvl}</b>. Pra subir: plantem e colham, vendam na caixa de vendas, façam as encomendas do 📋 Quadro de pedidos na vila, as missões do dia e treinem na academia.`;
+    else if (next.month !== undefined && gameClock().m !== next.month) { const c = gameClock(); const mm = (next.month - c.m + 12) % 12; h += `A próxima parte (<b>${esc(next.t)}</b>) acontece em <b>${MONTHS[next.month]}</b> no calendário do jogo, daqui a uns ${mm} ${mm === 1 ? 'mês' : 'meses'} (cada mês do jogo dura 7 dias). Enquanto isso, aproveitem as outras missões.`; }
+    else h += `Próximo: <b>${esc(next.t)}</b>. ${esc(next.d)}`;
+  }
+  return h + '</div>';
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-guide]'); if (b) guideStart(b.dataset.guide); });
+
 // ===================== TUTORIAL GUIADO (bem passo a passo) =====================
 const TUT_INTRO = [
   ['🌻', 'Bem-vindo ao Sítio Sonho Nosso!', 'Esse é um jogo calmo: não tem como perder e nada é com pressa. Vá no seu tempo. Agora eu vou te mostrar tudo, bem devagarinho.'],
@@ -5811,7 +5995,7 @@ function tutAdvance() {
 function tutTick() { if (!TUT || !player || !curMap) return; const S = TUT_STEPS[TUT.i]; if (S.done && S.done()) tutAdvance(); }
 function endTutorial(skipped) {
   TUT = null; lsSet(tutKey(), 'ok'); tutCard(); document.querySelectorAll('.tutGlow').forEach(x => x.classList.remove('tutGlow'));
-  if (!skipped) { earn(100); addXp(20); celebrate(); say([['narr', 'Tutorial completo! Você ganhou R$ 100.'], ['narr', 'Agora é com você. Siga a faixinha amarela 🎯 no canto de cima: ela sempre mostra o próximo passo. E se esquecer alguma coisa, é só abrir Menu → Tutorial.']]); }
+  if (!skipped) { earn(100); addXp(20); celebrate(); say([['narr', 'Tutorial completo! Você ganhou R$ 100.'], ['narr', 'Agora é com você. Siga a faixinha amarela 🎯 no canto de cima: ela sempre mostra o próximo passo. E em 📜 Missões, o quadro "Como seguir a história" tem o botão 📍 que mostra o caminho com uma seta rosa. E se esquecer alguma coisa, é só abrir Menu → Tutorial.']]); }
 }
 // seta amarela que pula em cima do alvo (ou na borda da tela apontando pra ele)
 function drawTutArrow(g) {
@@ -5966,7 +6150,7 @@ function worldReady() {
 }
 function begin() {
   $('start').style.display = 'none'; paused = false;
-  if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); addNatureObjects(); DEST.forEach(buildDest); addPeopleObjects(); }
+  if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); addNatureObjects(); DEST.forEach(buildDest); addPeopleObjects(); addLifeObjects(); }
   furnInit(); furnSync(true);
   if (!W.flags.love0) patch({ love: (W.love || 0) + 1, flags: { love0: 1 } });
   if (!W.flags.colInit) { const c = {}; for (const ch of ['pietro', 'ana']) for (const k in (W.inv[ch] || {})) if (W.inv[ch][k] > 0 && IT[k]) c[k] = 1; patch({ col: c, flags: { colInit: 1 } }); }

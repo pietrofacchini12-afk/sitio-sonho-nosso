@@ -1,5 +1,14 @@
 // ===================== INTERFACE BÁSICA =====================
-function toast(s, ms = 2600) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = s; $('toasts').appendChild(d); setTimeout(() => d.remove(), ms); while ($('toasts').children.length > 4) $('toasts').firstChild.remove(); }
+// avisos no canto: no celular embaixo do quadro da esquerda, no PC embaixo do dinheiro (nunca no meio da tela)
+function placeToasts() {
+  const T = $('toasts'); if (!T) return;
+  let inGame = false; try { inGame = $('start').style.display === 'none' && !decoOn && !csOn; } catch (e) { }
+  if (!inGame) { T.removeAttribute('style'); T.classList.remove('side'); return; }
+  const a = isTouch ? $('hudL') : $('hudR'), r = a ? lrect(a) : null; if (!r || !r.width) return;
+  T.classList.add('side');
+  T.style.cssText = isTouch ? `top:${Math.round(r.bottom + 6)}px;left:${Math.round(r.left)}px;right:auto;bottom:auto;transform:none;align-items:flex-start` : `top:${Math.round(r.bottom + 8)}px;right:${Math.round(scrW() - r.right)}px;left:auto;bottom:auto;transform:none;align-items:flex-end`;
+}
+function toast(s, ms = 2600) { placeToasts(); const d = document.createElement('div'); d.className = 'toast'; d.textContent = s; $('toasts').appendChild(d); setTimeout(() => d.remove(), ms); const max = isTouch && scrH() < 500 ? 2 : 4; while ($('toasts').children.length > max) $('toasts').firstChild.remove(); }
 function refreshHud() {
   if (!W || !ME) return;
   $('money').textContent = 'R$ ' + money().toLocaleString('pt-BR');
@@ -108,10 +117,10 @@ function openMissions() {
   const tag = m => m.who === 'pietro' ? '<span class="tag p">Pietro</span>' : m.who === 'ana' ? '<span class="tag a">Ana Julia</span>' : m.who === 'coop' ? '<span class="tag c">Os dois juntos</span>' : '<span class="tag s">Qualquer um</span>';
   const groups = {};
   for (const m of list) (groups[m.ch] = groups[m.ch] || []).push(m);
-  let h = `<p style="margin-top:0">Missões com <span class="tag c">Os dois juntos</span> só contam com os dois online e perto. As outras cada um faz quando quiser: o progresso é do casal.</p>`;
+  let h = storyHelpHtml() + `<p style="margin-top:0">Missões com <span class="tag c">Os dois juntos</span> só contam com os dois online e perto. As outras cada um faz quando quiser: o progresso é do casal.</p>`;
   for (const ch of Object.keys(groups).sort((a, b) => (a == 0 ? 99 : a) - (b == 0 ? 99 : b))) {
     h += `<h3 style="margin:12px 0 6px">${ch == 0 ? 'Missões do dia (renovam todo dia)' : 'Capítulo ' + ch + ': ' + CHAPTERS[ch]}</h3>`;
-    for (const m of groups[ch]) { const p = W.prog[m.id] || 0; h += `<div class="ms"><h4>${esc(m.t)}</h4><div>${tag(m)}${m.month !== undefined ? '<span class="tag d">' + MONTHS[m.month] + '</span>' : ''}</div><div style="margin-top:4px">${esc(m.d)}</div><small>Progresso ${p}/${m.n || 1} · Recompensa: ${m.xp} XP${m.$ ? ' e R$ ' + m.$ : ''}</small></div>`; }
+    for (const m of groups[ch]) { const p = W.prog[m.id] || 0; h += `<div class="ms"><h4>${esc(m.t)}</h4><div>${tag(m)}${m.month !== undefined ? '<span class="tag d">' + MONTHS[m.month] + '</span>' : ''}</div><div style="margin-top:4px">${esc(m.d)}</div><small>Progresso ${p}/${m.n || 1} · Recompensa: ${m.xp} XP${m.$ ? ' e R$ ' + m.$ : ''}</small>${m.ch > 0 ? '<br>' + guideBtn(m) : ''}</div>`; }
   }
   const nextLocked = MISSIONS.filter(m => !W.done[m.id] && !m.after && m.lvl > level()).sort((a, b) => a.lvl - b.lvl)[0];
   if (nextLocked) h += `<p style="opacity:.8">Próximo capítulo libera no nível ${nextLocked.lvl}.</p>`;
