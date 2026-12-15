@@ -357,7 +357,7 @@ const CUTS = {
       { sp: 'pietro', txt: 'Boa noite, Piquituxa.', enter: () => { CS.scene.fp = 'happy'; }, upd: () => camTo(bx + 12, by + 40, 4.2, .04) },
       { sp: 'ana', txt: 'Boa noite, Neco. Me acorda se você sumir.', enter: () => { CS.scene.fa = 'blush'; }, upd: () => camTo(bx - 12, by + 40, 4.2, .04) },
       { big: '...', auto: 2.8, minT: 1, enter: () => { CS.scene.fp = CS.scene.fa = 'closed'; CS.fadeTo = 1; }, upd: () => camTo(bx, by + 44, 5, .01) },
-      { enter: () => { useScene(split); camSet(bx + 60, by + 60, 1.5); CS.fade = 1; CS.fadeTo = 0; }, sp: 'narr', txt: 'Dois quartos. Duas casas. Uma chamada de vídeo que ficou aberta a noite inteira.', upd: () => camTo(bx + 60, by + 60, 1.8, .01) },
+      { enter: () => { useScene(split); camSet(bx + 60, by + 60, 1.5); CS.fade = 1; CS.fadeTo = 0; }, sp: 'narr', txt: 'Dois quartos. Duas casas. Uma ligação que ficou aberta a noite inteira.', upd: () => camTo(bx + 60, by + 60, 1.8, .01) },
       { sp: 'narr', txt: 'Em ligação: 7 horas e 42 minutos. Eles dormiram juntos, cada um no seu travesseiro.', upd: () => camTo(bx - 40, by + 50, 3.2, .03) },
       { sp: 'narr', txt: 'E então, o sol.', auto: 4, upd: (st, dt) => { split.sun = Math.min(1, split.sun + dt * .3); camTo(bx + 60, by + 60, 1.8, .02); } },
       { sp: 'pietro', txt: '...Piquituxa? Você tá aí?', upd: (st, dt) => { split.sun = Math.min(1, split.sun + dt * .3); split.riseP = Math.min(1, split.riseP + dt * .8); camTo(bx - 40, by + 40, 3.6, .04); } },
