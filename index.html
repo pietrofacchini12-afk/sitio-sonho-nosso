@@ -6296,6 +6296,26 @@ function houseTourTick() {
 }
 { const _openDeco = openDeco; openDeco = function () { if (!gotMine('t:deco') && !csOn) { setGot('t:deco'); playCutscene('decoTour'); if (CS) CS.restore.push(() => setTimeout(() => _openDeco(), 300)); return; } return _openDeco(); }; }
 
+// ---------- gracinhas: falas curtas e engraçadas nos hobbies (estilo "Pietro tentou passar rímel") ----------
+const QUIPS = {
+  make: { pietro: ['Pietro testou o batom da Ana Julia. Ficou parecendo que comeu açaí.', 'Pietro fez o delineado. Um olho de gatinho, o outro de cachorro.', 'Pietro passou blush. Agora parece que correu uma maratona.'], ana: ['Ana Julia fez a make em 3 minutos. O Pietro ainda tá procurando a chave do carro.', 'Delineado perfeito de primeira. Talento ou bruxaria?'] },
+  churras: { pietro: ['Pietro virou a carne 47 vezes. Tá "selando".', 'Pietro de avental: "deixa comigo". A picanha agradece.', 'Pietro explicou o ponto da carne pra ninguém por 10 minutos.'], ana: ['Ana Julia roubou a primeira linguiça da grelha. Tradição é tradição.', 'Ana Julia: "tá pronto?" Pietro: "mais cinco minutinhos." (Spoiler: não eram cinco.)'] },
+  ler: { pietro: ['Pietro leu duas páginas e dormiu com o livro na cara.', 'Pietro leu o manual da geladeira inteiro. Por diversão.'], ana: ['Ana Julia chorou no capítulo 12. De novo. Ela já sabia o que ia acontecer.', 'Ana Julia sublinhou o livro inteiro. Tudo é importante.'] },
+  tv: { pietro: ['Pietro perdeu e disse que o controle tava com defeito.', 'Pietro: "só mais uma partida." Já são onze.'], ana: ['Ana Julia ganhou apertando todos os botões ao mesmo tempo. Funciona.', 'Ana Julia comemorou a vitória dançando na frente da TV.'] },
+  f1: { pietro: ['Pietro gritou com o piloto como se ele pudesse ouvir.', 'Pietro explicou a estratégia de pneus pro Paçoca. O Paçoca concordou.'], ana: ['Ana Julia torceu pro carro mais bonito. Ele ganhou. Pietro está em choque.', 'Ana Julia dormiu na volta 12 e acordou no pódio. Melhor jeito de ver F1.'] },
+  filme: { pietro: ['Pietro dormiu antes da abertura terminar.', 'Pietro adivinhou o final em 5 minutos e falou em voz alta. Foi expulso do sofá.'], ana: ['Ana Julia pausou o filme 9 vezes pra comentar.', 'Ana Julia comeu a pipoca toda antes do filme começar.'] },
+  sofa: { pietro: ['Pietro deitou "só cinco minutinhos". Acordou com o Paçoca em cima.', 'Pietro dormiu sentado e ainda jura que tava acordado.'], ana: ['Ana Julia se enrolou no cobertor igual um burrito.', 'Ana Julia pegou o lado bom do sofá. Pietro nem tentou.'] },
+  piano: { pietro: ['Pietro tocou "Parabéns pra você". Errado, mas com emoção.', 'Pietro tocou uma música. O Paçoca uivou junto, por solidariedade.'], ana: ['Ana Julia tocou uma música bonita. O Pietro fingiu que tinha cisco no olho.'] },
+  vitrola: { pietro: ['Pietro dançou sertanejo com passos de forró. Ninguém percebeu.', 'Pietro fez o passinho do TikTok. Errou todos com muita confiança.'], ana: ['Ana Julia cantou tão alto que a vizinhança inteira sabe a letra agora.'] },
+  banho: { pietro: ['Pietro cantou no chuveiro. O galo respondeu.', 'Pietro usou o xampu caro da Ana Julia. Ninguém pode saber.'], ana: ['Ana Julia ficou 40 minutos no banho. A caixa d\'água pediu socorro.'] },
+  aquario: { pietro: ['Pietro deu nome pros peixinhos: Hamilton, Senna e Verstappen.'], ana: ['Ana Julia jura que o peixinho laranja olha pra ela com carinho.'] },
+  balanco: { pietro: ['Pietro balançou tão alto que perdeu um chinelo.'], ana: ['Ana Julia pediu pra empurrar "mais alto!". Depois: "não, para, para!".'] },
+  igreja: { pietro: ['Pietro cantou o hino um tom acima. Com muita fé.'], ana: ['Ana Julia rezou pela família, pelos amigos e pra o Pietro parar de deixar a toalha na cama.'] },
+  abraco: { pietro: ['Abraço de urso. A Ana Julia ficou com os óculos na testa.'], ana: ['Abraço apertado. O Pietro fingiu que quebrou uma costela.'] },
+  beijo: { pietro: ['Beijinho! O Paçoca ficou com ciúme e se meteu no meio.'], ana: ['Beijinho na bochecha. O Pietro ficou vermelho igual tomate.'] }
+};
+{ const _hobby = hobby; hobby = function (k, txt, xp) { const q = QUIPS[k] && QUIPS[k][ME]; if (q && q.length && Math.random() < .6) txt = pick(q); return _hobby(k, txt, xp); }; }
+
 // ===================== TUTORIAL GUIADO (bem passo a passo) =====================
 const TUT_INTRO = [
   ['🌻', 'Bem-vindo ao Sítio Sonho Nosso!', 'Esse é um jogo calmo: não tem como perder e nada é com pressa. Vá no seu tempo. Agora eu vou te mostrar tudo, bem devagarinho.'],
