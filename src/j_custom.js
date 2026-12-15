@@ -17,11 +17,12 @@ function openCustom(mode) {
     <h4>Brincos</h4><div class="row"><button data-f="earr" data-v="1" class="${custLook.earr ? 'pri' : ''}">Com brincos</button><button data-f="earr" data-v="0" class="${custLook.earr ? '' : 'pri'}">Sem</button></div>
     <h4>Óculos</h4>${opts('gl', GLASSES)}${sw('glC', ['#2b1d16', '#111111', '#c99a2e', '#ff5c8a', '#3b82f6', '#e53935', '#ffffff'])}<h4>Tom de pele</h4>${sw('skin', SKINS)}`;
   } else {
-    ctl = `<div class="tabs"><button data-tab="t" class="on">Parte de cima</button><button data-tab="b">Parte de baixo</button><button data-tab="s">Sapatos</button><button data-tab="h">Chapéus e acessórios</button></div>
+    ctl = `<div class="tabs"><button data-tab="t" class="on">Parte de cima</button><button data-tab="b">Parte de baixo</button><button data-tab="s">Sapatos</button><button data-tab="h">Chapéus e acessórios</button><button data-tab="c">👗 Closet</button></div>
     <div data-pane="t"><h4>Peça</h4>${opts('top', TOPS, 'top')}<h4>Cor</h4>${sw('topC', CLOTHCOL)}<h4>Estampa</h4>${opts('pat', PATS)}<h4>Cor da estampa</h4>${sw('patC', CLOTHCOL)}</div>
     <div data-pane="b" hidden><h4>Peça</h4>${opts('bot', BOTS, 'bot')}<h4>Cor</h4>${sw('botC', CLOTHCOL)}</div>
     <div data-pane="s" hidden><h4>Sapato</h4>${opts('shoe', SHOES, 'shoe')}<h4>Cor</h4>${sw('shoeC', CLOTHCOL)}</div>
     <div data-pane="h" hidden><h4>Chapéu</h4>${opts('hat', HATS, 'hat')}<h4>Cor</h4>${sw('hatC', CLOTHCOL)}<h4>Óculos</h4>${opts('gl', GLASSES)}</div>
+    <div data-pane="c" hidden><p style="margin-top:0">Guarde os looks que você mais gosta e troque com um toque.</p><div class="row" id="clList"></div><div class="row" style="margin-top:8px"><input id="clName" maxlength="20" placeholder="Nome do look (ex: Domingo)" style="flex:1;min-width:120px;font:inherit;font-size:15px;padding:8px;border-radius:9px;border:0;color:#1b2a3a;background:#fff"><button id="clSave" class="pri">💾 Guardar este look</button></div></div>
     <p style="opacity:.8">Roupas novas na Boutique Brilho. Cabelo no Salão. Maquiagem no espelho do banheiro.</p>`;
   }
   const b = openModal(title, `<div id="cust"><div><canvas id="custPrev" width="260" height="346"></canvas><div class="row" style="justify-content:center;margin-top:6px"><button id="cRot">Girar</button></div></div><div>${ctl}<div class="row" style="margin-top:14px"><button class="pri" id="cOk">${mode === 'salon' ? 'Confirmar e pagar' : 'Vestir'}</button><button id="cNo">Cancelar</button></div><p id="cPrice"></p></div></div>`);
@@ -43,11 +44,31 @@ function openCustom(mode) {
     closeModal();
   };
   upd();
+  if ($('clList')) closetUI();
   const pc = $('custPrev'), g = pc.getContext('2d');
   const loop = () => { if ($('modal').style.display !== 'flex' || !document.body.contains(pc)) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 260, 346); g.setTransform(4.2, 0, 0, 4.2, 130, 300); drawChar(g, 0, 0, custLook, [0, 2, 3, 1][custDir], gtime, false, HEIGHT[ME]); custRAF = requestAnimationFrame(loop); };
   cancelAnimationFrame(custRAF); loop();
 }
 function openSalon() { openCustom('salon'); }
+// ---------- closet: looks guardados (a troca é de peça pra peça, nunca fica sem roupa) ----------
+const OUTFIT_F = ['top', 'topC', 'pat', 'patC', 'bot', 'botC', 'shoe', 'shoeC', 'hat', 'hatC', 'gl', 'glC'];
+function closetGet() { return lsGet('closet_' + ME, []); }
+function closetUI() {
+  const L = closetGet(), box = $('clList');
+  box.innerHTML = L.length ? L.map((o, i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(255,255,255,.08);border-radius:12px;padding:6px"><canvas data-ol="${i}" width="70" height="92" style="width:70px;height:92px"></canvas><button data-wear="${i}" class="pri" style="min-height:32px;padding:3px 10px;font-size:13px">${esc(o.n)}</button><button data-rm="${i}" style="min-height:26px;padding:1px 8px;font-size:12px">✕ tirar</button></div>`).join('') : '<p style="opacity:.75;margin:0">Nenhum look guardado ainda. Monte um look nas outras abas e guarde aqui.</p>';
+  box.querySelectorAll('canvas[data-ol]').forEach(c => { const o = L[+c.dataset.ol], g = c.getContext('2d'); g.setTransform(1.15, 0, 0, 1.15, 35, 84); drawChar(g, 0, 0, Object.assign({}, custLook, o.look), 0, 0, false, HEIGHT[ME]); });
+  box.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.wear) { const o = closetGet()[+b.dataset.wear]; if (o) { for (const f of OUTFIT_F) if (o.look[f] !== undefined) custLook[f] = o.look[f]; toast('Look "' + o.n + '" no espelho. Toque em Pronto pra vestir.'); } }
+    if (b.dataset.rm) { const L2 = closetGet(); L2.splice(+b.dataset.rm, 1); lsSet('closet_' + ME, L2); closetUI(); }
+  };
+  $('clSave').onclick = () => {
+    const L2 = closetGet(); if (L2.length >= 8) { toast('O closet tem espaço pra 8 looks. Tire um pra guardar outro.'); return; }
+    const look = {}; for (const f of OUTFIT_F) look[f] = custLook[f];
+    L2.push({ n: ($('clName').value || '').trim().slice(0, 20) || 'Look ' + (L2.length + 1), look }); lsSet('closet_' + ME, L2); $('clName').value = ''; closetUI(); toast('Look guardado no closet!');
+  };
+  $('clName').addEventListener('keydown', e => e.stopPropagation());
+}
 
 // ---------- pintura ----------
 let paintState = null;
@@ -131,7 +152,7 @@ function visitCity(C) {
 function openMenu() {
   const b = openModal('Menu', `<p style="margin-top:0">Você está jogando como <b>${esc(CH[ME].name)}</b>.</p>
   <div class="row"><button id="mSwap">Trocar de personagem</button><button id="mWed">Rever o casamento</button>${W.after ? '<button id="mEnd">Rever o despertar</button>' : ''}<button id="mCred">Créditos</button></div><div class="row" style="margin-top:6px"><button id="mUs" class="pri">💞 Nós dois</button><button id="mDeco">🛋 Decorar casa</button><button id="mJour">📖 Diário do Sonho</button><button id="mFr">♥ Amizades</button><button id="mAch">🏆 Conquistas</button><button id="mStreak">🎁 Presente diário</button><button id="mPass">🛂 Passaporte</button><button id="mCol">📚 Coleção</button><button id="mTut">Tutorial</button><button id="mHowOn">Como jogar juntos</button></div>
-  <div class="row" style="margin-top:6px;align-items:center"><button id="mMus">${MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'}</button><label style="display:flex;align-items:center;gap:6px">Volume <input id="mVol" type="range" min="0" max="100" value="${Math.round(MUS.vol * 100)}" style="width:120px"></label><button id="mFull">⛶ Tela cheia</button><button id="mSave">💾 Levar progresso</button><button id="mOnline" class="pri">🌐 Online juntos</button></div>
+  <div class="row" style="margin-top:6px;align-items:center"><button id="mMus">${MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'}</button><label style="display:flex;align-items:center;gap:6px">Volume <input id="mVol" type="range" min="0" max="100" value="${Math.round(MUS.vol * 100)}" style="width:120px"></label><button id="mFull">⛶ Tela cheia</button><button id="mSave">💾 Levar progresso</button><button id="mOnline" class="pri">🌐 Online juntos</button><button id="mWorlds">🌍 Mundos</button></div>
   <h3>Como jogar</h3>
   <p>Setas ou WASD andam (Shift corre). Espaço ou E usa. M abre missões, I a mochila. No celular: joystick e botão Usar (tocar na tela não faz andar). Dentro de casa, <b>🛋 Decorar</b> abre o modo de decorar: compre móveis, arraste, espelhe e guarde. Nas cenas, toque pra continuar ou use <b>⏭ Pular cena</b> no canto de cima.</p>
   <p>Pra ir longe: converse com os moradores todo dia e dê presentes (cada um tem 4 histórias de coração). Procure as páginas brilhantes do <b>Diário do Sonho</b> pelo mapa, entregue os pedidos do <b>Quadro de pedidos</b> da praça, pegue o <b>presente diário</b> e resgate as <b>conquistas</b>. À noite, o farol do lago traz peixes raros.</p>
@@ -146,7 +167,7 @@ function openMenu() {
   $('mTut').onclick = () => { closeModal(); startTutorial(true); };
   $('mMus').onclick = () => { musStart(); musSet(!MUS.on); $('mMus').textContent = MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'; };
   $('mVol').oninput = e => { musStart(); musSet(MUS.on, e.target.value / 100); };
-  $('mFull').onclick = () => goFullscreen(); $('mSave').onclick = () => openSaveMove(); $('mOnline').onclick = () => openOnlineMenu();
+  $('mFull').onclick = () => goFullscreen(); $('mSave').onclick = () => openSaveMove(); $('mOnline').onclick = () => openOnlineMenu(); if ($('mWorlds')) $('mWorlds').onclick = () => goWorlds();
   $('mUs').onclick = () => openUs(); $('mDeco').onclick = () => { if (curMap && curMap.id === 'house') { closeModal(); openDeco(); } else toast('Entre em casa pra decorar. O botão 🛋 Decorar aparece lá dentro.'); }; $('mJour').onclick = () => openJournal(); $('mFr').onclick = () => openFriends(); $('mAch').onclick = () => openAchievements(); $('mStreak').onclick = () => openStreak(); $('mPass').onclick = () => openPassport(); $('mCol').onclick = () => openAlbum();
   $('mHowOn').onclick = () => openModal('Como jogar juntos', `<p><b>1.</b> Quem tem o jogo clica em <b>Compartilhar</b> (canto da página) e convida o outro com permissão de <b>Editor</b>.</p><p><b>2.</b> Cada um abre o link no seu aparelho e escolhe o seu personagem.</p><p><b>3.</b> O ponto verde no canto mostra quando o outro está online. Aperte <b>T</b> (ou "Conversar") pra mandar mensagem, <b>1 a 8</b> pra emotes, e use <b>Chamar</b> / <b>Ir até</b> pra se encontrarem.</p><p>Plantas, dinheiro, missões, presentes e bilhetes ficam salvos pros dois, mesmo quando um está offline.</p>`);
 }

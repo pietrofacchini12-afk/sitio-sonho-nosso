@@ -99,6 +99,20 @@ html:not(.rot) #hudL b{font-size:15px}}
 #olStart .row button{width:auto;flex:0 0 auto;padding:0 16px}
 #olStart input{flex:1;min-width:0;font:inherit;font-size:16px;border:0;border-radius:11px;padding:10px 12px;color:#1b2a3a;user-select:text;-webkit-user-select:text}
 #olStart small{font-size:13px;opacity:.85;line-height:1.3}
+#olStart .wl{display:flex;flex-direction:column;gap:7px;width:100%;max-height:calc(46 * var(--vh));overflow-y:auto}
+#olStart .wc{display:flex;gap:6px;width:100%}
+#olStart .wplay{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 14px;min-height:56px;border:2px solid rgba(255,255,255,.25)}
+#olStart .wplay b{font-size:17px}
+#olStart .wplay small{font-size:12.5px;opacity:.85}
+#olStart .wico{width:52px;flex:0 0 52px;padding:0;font-size:19px;min-height:56px}
+#olStart .seg{display:flex;gap:6px;width:100%}
+#olStart .seg button{flex:1;font-size:14.5px;min-height:46px;opacity:.75;border:2px solid transparent}
+#olStart .seg button.sel{opacity:1;border-color:var(--acc);background:rgba(255,204,51,.22)}
+html.short #olStart .wl{max-height:calc(40 * var(--vh))}
+html.short #olStart .wplay{min-height:44px;padding:4px 12px}
+html.short #olStart .wplay b{font-size:15px}
+html.short #olStart .wico{min-height:44px}
+#olStart #cwName{flex:none;width:100%;box-sizing:border-box}
 #osBack{background:rgba(18,48,72,.7);font-size:14px;min-height:36px;padding:4px 14px}
 html.short #start{gap:8px;padding:8px}
 html.short #start h1{font-size:30px}
@@ -251,15 +265,11 @@ html.rot body{position:fixed;left:0;top:0;margin:0;transform-origin:0 0;transfor
  <h1>Sítio Sonho Nosso</h1>
  <p id="startSub">Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?</p>
  <div id="olStart">
-  <button id="osNew" class="pri">🌐 Criar nosso sítio online</button>
-  <button id="osHave">🔗 Já tenho o link do sítio</button>
-  <div class="row" id="osJoinBox" hidden><input id="osIn" placeholder="Cole aqui o link ou o código" autocomplete="off"><button id="osJoin" class="pri">Entrar</button></div>
-  <button id="osSolo" class="lnk">Jogar sozinho neste aparelho</button>
  </div>
  <div id="who">
   <button id="wP"><canvas width="120" height="150"></canvas><b>Pietro</b><small>engenheiro</small></button>
   <button id="wA"><canvas width="120" height="150"></canvas><b>Ana Julia</b><small>advogada</small></button>
  </div>
  <p id="startNote" style="font-size:15px;opacity:.9">Carregando o mundo…</p>
- <button id="osBack" hidden>🌐 Jogar online juntos</button>
+ <button id="osBack" hidden>🌍 Trocar de mundo</button>
 </div>

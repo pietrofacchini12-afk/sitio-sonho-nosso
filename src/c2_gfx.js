@@ -95,8 +95,9 @@ function lookLayers(L, face) {
   add('body/bodies/' + (f ? 'female' : 'male'), 10, 'body', skin);
   add(shoeLayer(L.shoe, f), 15, 'cloth', L.shoeC);
   const dress = (L.top === 'vestido' || L.top === 'noiva') && f;
-  if (!dress) add(botLayer(L.bot, f), 20, 'cloth', L.botC);
-  const tops = topLayers(L.top, f);
+  // nunca fica só de roupa íntima: se a peça não existir, entra uma calça / camiseta no lugar
+  if (!dress) { const bk = botLayer(L.bot, f); add(bk && CHAR_IDX.idx[bk] ? bk : 'legs/pants/' + (f ? 'thin' : 'male'), 20, 'cloth', L.botC || '#1e3a8a'); }
+  let tops = topLayers(L.top, f).filter(k => CHAR_IDX.idx[k]); if (!tops.length) tops = ['torso/clothes/shortsleeve/tshirt/' + (f ? 'female' : 'male')];
   tops.forEach((k, i) => add(k, i ? 55 : (k.startsWith('dress') ? 30 : 35), 'cloth', i ? (L.top === 'macacao' ? L.botC : shade(L.topC, -.35)) : L.topC));
   if (L.top === 'terno' && !f) ly.push({ key: 'neck/tie/bowtie/adult', z: 90, mat: 'cloth', col: '#111827' });
   const old = L.old;

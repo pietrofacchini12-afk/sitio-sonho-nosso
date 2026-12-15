@@ -99,6 +99,20 @@ html:not(.rot) #hudL b{font-size:15px}}
 #olStart .row button{width:auto;flex:0 0 auto;padding:0 16px}
 #olStart input{flex:1;min-width:0;font:inherit;font-size:16px;border:0;border-radius:11px;padding:10px 12px;color:#1b2a3a;user-select:text;-webkit-user-select:text}
 #olStart small{font-size:13px;opacity:.85;line-height:1.3}
+#olStart .wl{display:flex;flex-direction:column;gap:7px;width:100%;max-height:calc(46 * var(--vh));overflow-y:auto}
+#olStart .wc{display:flex;gap:6px;width:100%}
+#olStart .wplay{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 14px;min-height:56px;border:2px solid rgba(255,255,255,.25)}
+#olStart .wplay b{font-size:17px}
+#olStart .wplay small{font-size:12.5px;opacity:.85}
+#olStart .wico{width:52px;flex:0 0 52px;padding:0;font-size:19px;min-height:56px}
+#olStart .seg{display:flex;gap:6px;width:100%}
+#olStart .seg button{flex:1;font-size:14.5px;min-height:46px;opacity:.75;border:2px solid transparent}
+#olStart .seg button.sel{opacity:1;border-color:var(--acc);background:rgba(255,204,51,.22)}
+html.short #olStart .wl{max-height:calc(40 * var(--vh))}
+html.short #olStart .wplay{min-height:44px;padding:4px 12px}
+html.short #olStart .wplay b{font-size:15px}
+html.short #olStart .wico{min-height:44px}
+#olStart #cwName{flex:none;width:100%;box-sizing:border-box}
 #osBack{background:rgba(18,48,72,.7);font-size:14px;min-height:36px;padding:4px 14px}
 html.short #start{gap:8px;padding:8px}
 html.short #start h1{font-size:30px}
@@ -251,17 +265,13 @@ html.rot body{position:fixed;left:0;top:0;margin:0;transform-origin:0 0;transfor
  <h1>Sítio Sonho Nosso</h1>
  <p id="startSub">Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?</p>
  <div id="olStart">
-  <button id="osNew" class="pri">🌐 Criar nosso sítio online</button>
-  <button id="osHave">🔗 Já tenho o link do sítio</button>
-  <div class="row" id="osJoinBox" hidden><input id="osIn" placeholder="Cole aqui o link ou o código" autocomplete="off"><button id="osJoin" class="pri">Entrar</button></div>
-  <button id="osSolo" class="lnk">Jogar sozinho neste aparelho</button>
  </div>
  <div id="who">
   <button id="wP"><canvas width="120" height="150"></canvas><b>Pietro</b><small>engenheiro</small></button>
   <button id="wA"><canvas width="120" height="150"></canvas><b>Ana Julia</b><small>advogada</small></button>
  </div>
  <p id="startNote" style="font-size:15px;opacity:.9">Carregando o mundo…</p>
- <button id="osBack" hidden>🌐 Jogar online juntos</button>
+ <button id="osBack" hidden>🌍 Trocar de mundo</button>
 </div>
 <script>
 {
@@ -634,8 +644,12 @@ let GIFTS = [];           // {id,from,to,item,note,t,opened}
 let DB = null, ROOM = null, ONLINE = false, FBROOM = null;
 let PARTNER = null;       // presença do outro {c,m,x,y,d,mv,t}
 const LS = (() => { try { const k = '__t'; localStorage.setItem(k, 1); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
-function lsGet(k, d) { try { const v = LS && LS.getItem('ssn_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
-function lsSet(k, v) { try { LS && LS.setItem('ssn_' + k, JSON.stringify(v)); } catch (e) { } }
+// mundos (estilo Minecraft): cada mundo guarda o próprio progresso. O mundo 'main' é o jogo salvo de antes (chaves sem prefixo).
+let CUR_WORLD = null;
+const WORLD_KEYS = /^(world|world_bak|paintings|gifts|chatlog)$|^(owned_|seenWedding_|tutg_|pos_|chatSeen_|olSeen_)/;
+function lsKey(k) { return CUR_WORLD && CUR_WORLD !== 'main' && WORLD_KEYS.test(k) ? 'ssn_w' + CUR_WORLD + '_' + k : 'ssn_' + k; }
+function lsGet(k, d) { try { const v = LS && LS.getItem(lsKey(k)); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { LS && LS.setItem(lsKey(k), JSON.stringify(v)); } catch (e) { } }
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
 function isObj(o) { return o && typeof o === 'object' && !Array.isArray(o); }
 function deepMerge(a, b) { for (const k in b) { if (isObj(b[k]) && isObj(a[k])) deepMerge(a[k], b[k]); else a[k] = isObj(b[k]) ? clone(b[k]) : b[k]; } return a; }
@@ -721,10 +735,10 @@ async function connect() {
     W = lsGet('world', null) || newWorld(); normalizeWorld();
     PAINTINGS = lsGet('paintings', []); GIFTS = lsGet('gifts', []);
     for (const c of ['pietro', 'ana']) { LOOKS[c] = Object.assign(clone(DEFLOOK[c]), migrateLook(c, lsGet('look_' + c, {}))); OWNED[c] = lsGet('owned_' + c, {}); }
-    $('partner').textContent = (typeof FB_CFG !== 'undefined' && FB_CFG && lsGet('sitio', null)) ? 'Sem conexão com o sítio online (salvando aqui por enquanto)' : 'Modo sozinho (salvo neste navegador)';
+    $('partner').textContent = (typeof FB_CFG !== 'undefined' && FB_CFG && sitioKey()) ? 'Sem conexão com o sítio online (salvando aqui por enquanto)' : 'Modo sozinho (salvo neste navegador)';
     worldReady();
   };
-  const timer = setTimeout(fallback, FB_CFG && lsGet('sitio', null) ? 20000 : 12000);
+  const timer = setTimeout(fallback, FB_CFG && sitioKey() ? 20000 : 12000);
   try {
     const sk = typeof sitioKey === 'function' ? sitioKey() : null;
     let db = null;
@@ -914,8 +928,9 @@ function lookLayers(L, face) {
   add('body/bodies/' + (f ? 'female' : 'male'), 10, 'body', skin);
   add(shoeLayer(L.shoe, f), 15, 'cloth', L.shoeC);
   const dress = (L.top === 'vestido' || L.top === 'noiva') && f;
-  if (!dress) add(botLayer(L.bot, f), 20, 'cloth', L.botC);
-  const tops = topLayers(L.top, f);
+  // nunca fica só de roupa íntima: se a peça não existir, entra uma calça / camiseta no lugar
+  if (!dress) { const bk = botLayer(L.bot, f); add(bk && CHAR_IDX.idx[bk] ? bk : 'legs/pants/' + (f ? 'thin' : 'male'), 20, 'cloth', L.botC || '#1e3a8a'); }
+  let tops = topLayers(L.top, f).filter(k => CHAR_IDX.idx[k]); if (!tops.length) tops = ['torso/clothes/shortsleeve/tshirt/' + (f ? 'female' : 'male')];
   tops.forEach((k, i) => add(k, i ? 55 : (k.startsWith('dress') ? 30 : 35), 'cloth', i ? (L.top === 'macacao' ? L.botC : shade(L.topC, -.35)) : L.topC));
   if (L.top === 'terno' && !f) ly.push({ key: 'neck/tie/bowtie/adult', z: 90, mat: 'cloth', col: '#111827' });
   const old = L.old;
@@ -2206,7 +2221,7 @@ function openMissions() {
   for (const m of list) (groups[m.ch] = groups[m.ch] || []).push(m);
   let h = storyHelpHtml() + `<p style="margin-top:0">Missões com <span class="tag c">Os dois juntos</span> só contam com os dois online e perto. As outras cada um faz quando quiser: o progresso é do casal.</p>`;
   for (const ch of Object.keys(groups).sort((a, b) => (a == 0 ? 99 : a) - (b == 0 ? 99 : b))) {
-    h += `<h3 style="margin:12px 0 6px">${ch == 0 ? 'Missões do dia (renovam todo dia)' : 'Capítulo ' + ch + ': ' + CHAPTERS[ch]}</h3>`;
+    h += `<h3 style="margin:12px 0 6px">${ch == 0 ? 'Missões do dia (renovam todo dia)' : ch >= 15 ? '⭐ Missões secundárias: ' + CHAPTERS[ch] : 'Capítulo ' + ch + ': ' + CHAPTERS[ch]}</h3>`;
     for (const m of groups[ch]) { const p = W.prog[m.id] || 0; h += `<div class="ms"><h4>${esc(m.t)}</h4><div>${tag(m)}${m.month !== undefined ? '<span class="tag d">' + MONTHS[m.month] + '</span>' : ''}</div><div style="margin-top:4px">${esc(m.d)}</div><small>Progresso ${p}/${m.n || 1} · Recompensa: ${m.xp} XP${m.$ ? ' e R$ ' + m.$ : ''}</small>${m.ch > 0 ? '<br>' + guideBtn(m) : ''}</div>`; }
   }
   const nextLocked = MISSIONS.filter(m => !W.done[m.id] && !m.after && m.lvl > level()).sort((a, b) => a.lvl - b.lvl)[0];
@@ -2664,11 +2679,12 @@ function openCustom(mode) {
     <h4>Brincos</h4><div class="row"><button data-f="earr" data-v="1" class="${custLook.earr ? 'pri' : ''}">Com brincos</button><button data-f="earr" data-v="0" class="${custLook.earr ? '' : 'pri'}">Sem</button></div>
     <h4>Óculos</h4>${opts('gl', GLASSES)}${sw('glC', ['#2b1d16', '#111111', '#c99a2e', '#ff5c8a', '#3b82f6', '#e53935', '#ffffff'])}<h4>Tom de pele</h4>${sw('skin', SKINS)}`;
   } else {
-    ctl = `<div class="tabs"><button data-tab="t" class="on">Parte de cima</button><button data-tab="b">Parte de baixo</button><button data-tab="s">Sapatos</button><button data-tab="h">Chapéus e acessórios</button></div>
+    ctl = `<div class="tabs"><button data-tab="t" class="on">Parte de cima</button><button data-tab="b">Parte de baixo</button><button data-tab="s">Sapatos</button><button data-tab="h">Chapéus e acessórios</button><button data-tab="c">👗 Closet</button></div>
     <div data-pane="t"><h4>Peça</h4>${opts('top', TOPS, 'top')}<h4>Cor</h4>${sw('topC', CLOTHCOL)}<h4>Estampa</h4>${opts('pat', PATS)}<h4>Cor da estampa</h4>${sw('patC', CLOTHCOL)}</div>
     <div data-pane="b" hidden><h4>Peça</h4>${opts('bot', BOTS, 'bot')}<h4>Cor</h4>${sw('botC', CLOTHCOL)}</div>
     <div data-pane="s" hidden><h4>Sapato</h4>${opts('shoe', SHOES, 'shoe')}<h4>Cor</h4>${sw('shoeC', CLOTHCOL)}</div>
     <div data-pane="h" hidden><h4>Chapéu</h4>${opts('hat', HATS, 'hat')}<h4>Cor</h4>${sw('hatC', CLOTHCOL)}<h4>Óculos</h4>${opts('gl', GLASSES)}</div>
+    <div data-pane="c" hidden><p style="margin-top:0">Guarde os looks que você mais gosta e troque com um toque.</p><div class="row" id="clList"></div><div class="row" style="margin-top:8px"><input id="clName" maxlength="20" placeholder="Nome do look (ex: Domingo)" style="flex:1;min-width:120px;font:inherit;font-size:15px;padding:8px;border-radius:9px;border:0;color:#1b2a3a;background:#fff"><button id="clSave" class="pri">💾 Guardar este look</button></div></div>
     <p style="opacity:.8">Roupas novas na Boutique Brilho. Cabelo no Salão. Maquiagem no espelho do banheiro.</p>`;
   }
   const b = openModal(title, `<div id="cust"><div><canvas id="custPrev" width="260" height="346"></canvas><div class="row" style="justify-content:center;margin-top:6px"><button id="cRot">Girar</button></div></div><div>${ctl}<div class="row" style="margin-top:14px"><button class="pri" id="cOk">${mode === 'salon' ? 'Confirmar e pagar' : 'Vestir'}</button><button id="cNo">Cancelar</button></div><p id="cPrice"></p></div></div>`);
@@ -2690,11 +2706,31 @@ function openCustom(mode) {
     closeModal();
   };
   upd();
+  if ($('clList')) closetUI();
   const pc = $('custPrev'), g = pc.getContext('2d');
   const loop = () => { if ($('modal').style.display !== 'flex' || !document.body.contains(pc)) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 260, 346); g.setTransform(4.2, 0, 0, 4.2, 130, 300); drawChar(g, 0, 0, custLook, [0, 2, 3, 1][custDir], gtime, false, HEIGHT[ME]); custRAF = requestAnimationFrame(loop); };
   cancelAnimationFrame(custRAF); loop();
 }
 function openSalon() { openCustom('salon'); }
+// ---------- closet: looks guardados (a troca é de peça pra peça, nunca fica sem roupa) ----------
+const OUTFIT_F = ['top', 'topC', 'pat', 'patC', 'bot', 'botC', 'shoe', 'shoeC', 'hat', 'hatC', 'gl', 'glC'];
+function closetGet() { return lsGet('closet_' + ME, []); }
+function closetUI() {
+  const L = closetGet(), box = $('clList');
+  box.innerHTML = L.length ? L.map((o, i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(255,255,255,.08);border-radius:12px;padding:6px"><canvas data-ol="${i}" width="70" height="92" style="width:70px;height:92px"></canvas><button data-wear="${i}" class="pri" style="min-height:32px;padding:3px 10px;font-size:13px">${esc(o.n)}</button><button data-rm="${i}" style="min-height:26px;padding:1px 8px;font-size:12px">✕ tirar</button></div>`).join('') : '<p style="opacity:.75;margin:0">Nenhum look guardado ainda. Monte um look nas outras abas e guarde aqui.</p>';
+  box.querySelectorAll('canvas[data-ol]').forEach(c => { const o = L[+c.dataset.ol], g = c.getContext('2d'); g.setTransform(1.15, 0, 0, 1.15, 35, 84); drawChar(g, 0, 0, Object.assign({}, custLook, o.look), 0, 0, false, HEIGHT[ME]); });
+  box.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.wear) { const o = closetGet()[+b.dataset.wear]; if (o) { for (const f of OUTFIT_F) if (o.look[f] !== undefined) custLook[f] = o.look[f]; toast('Look "' + o.n + '" no espelho. Toque em Pronto pra vestir.'); } }
+    if (b.dataset.rm) { const L2 = closetGet(); L2.splice(+b.dataset.rm, 1); lsSet('closet_' + ME, L2); closetUI(); }
+  };
+  $('clSave').onclick = () => {
+    const L2 = closetGet(); if (L2.length >= 8) { toast('O closet tem espaço pra 8 looks. Tire um pra guardar outro.'); return; }
+    const look = {}; for (const f of OUTFIT_F) look[f] = custLook[f];
+    L2.push({ n: ($('clName').value || '').trim().slice(0, 20) || 'Look ' + (L2.length + 1), look }); lsSet('closet_' + ME, L2); $('clName').value = ''; closetUI(); toast('Look guardado no closet!');
+  };
+  $('clName').addEventListener('keydown', e => e.stopPropagation());
+}
 
 // ---------- pintura ----------
 let paintState = null;
@@ -2778,7 +2814,7 @@ function visitCity(C) {
 function openMenu() {
   const b = openModal('Menu', `<p style="margin-top:0">Você está jogando como <b>${esc(CH[ME].name)}</b>.</p>
   <div class="row"><button id="mSwap">Trocar de personagem</button><button id="mWed">Rever o casamento</button>${W.after ? '<button id="mEnd">Rever o despertar</button>' : ''}<button id="mCred">Créditos</button></div><div class="row" style="margin-top:6px"><button id="mUs" class="pri">💞 Nós dois</button><button id="mDeco">🛋 Decorar casa</button><button id="mJour">📖 Diário do Sonho</button><button id="mFr">♥ Amizades</button><button id="mAch">🏆 Conquistas</button><button id="mStreak">🎁 Presente diário</button><button id="mPass">🛂 Passaporte</button><button id="mCol">📚 Coleção</button><button id="mTut">Tutorial</button><button id="mHowOn">Como jogar juntos</button></div>
-  <div class="row" style="margin-top:6px;align-items:center"><button id="mMus">${MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'}</button><label style="display:flex;align-items:center;gap:6px">Volume <input id="mVol" type="range" min="0" max="100" value="${Math.round(MUS.vol * 100)}" style="width:120px"></label><button id="mFull">⛶ Tela cheia</button><button id="mSave">💾 Levar progresso</button><button id="mOnline" class="pri">🌐 Online juntos</button></div>
+  <div class="row" style="margin-top:6px;align-items:center"><button id="mMus">${MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'}</button><label style="display:flex;align-items:center;gap:6px">Volume <input id="mVol" type="range" min="0" max="100" value="${Math.round(MUS.vol * 100)}" style="width:120px"></label><button id="mFull">⛶ Tela cheia</button><button id="mSave">💾 Levar progresso</button><button id="mOnline" class="pri">🌐 Online juntos</button><button id="mWorlds">🌍 Mundos</button></div>
   <h3>Como jogar</h3>
   <p>Setas ou WASD andam (Shift corre). Espaço ou E usa. M abre missões, I a mochila. No celular: joystick e botão Usar (tocar na tela não faz andar). Dentro de casa, <b>🛋 Decorar</b> abre o modo de decorar: compre móveis, arraste, espelhe e guarde. Nas cenas, toque pra continuar ou use <b>⏭ Pular cena</b> no canto de cima.</p>
   <p>Pra ir longe: converse com os moradores todo dia e dê presentes (cada um tem 4 histórias de coração). Procure as páginas brilhantes do <b>Diário do Sonho</b> pelo mapa, entregue os pedidos do <b>Quadro de pedidos</b> da praça, pegue o <b>presente diário</b> e resgate as <b>conquistas</b>. À noite, o farol do lago traz peixes raros.</p>
@@ -2793,7 +2829,7 @@ function openMenu() {
   $('mTut').onclick = () => { closeModal(); startTutorial(true); };
   $('mMus').onclick = () => { musStart(); musSet(!MUS.on); $('mMus').textContent = MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'; };
   $('mVol').oninput = e => { musStart(); musSet(MUS.on, e.target.value / 100); };
-  $('mFull').onclick = () => goFullscreen(); $('mSave').onclick = () => openSaveMove(); $('mOnline').onclick = () => openOnlineMenu();
+  $('mFull').onclick = () => goFullscreen(); $('mSave').onclick = () => openSaveMove(); $('mOnline').onclick = () => openOnlineMenu(); if ($('mWorlds')) $('mWorlds').onclick = () => goWorlds();
   $('mUs').onclick = () => openUs(); $('mDeco').onclick = () => { if (curMap && curMap.id === 'house') { closeModal(); openDeco(); } else toast('Entre em casa pra decorar. O botão 🛋 Decorar aparece lá dentro.'); }; $('mJour').onclick = () => openJournal(); $('mFr').onclick = () => openFriends(); $('mAch').onclick = () => openAchievements(); $('mStreak').onclick = () => openStreak(); $('mPass').onclick = () => openPassport(); $('mCol').onclick = () => openAlbum();
   $('mHowOn').onclick = () => openModal('Como jogar juntos', `<p><b>1.</b> Quem tem o jogo clica em <b>Compartilhar</b> (canto da página) e convida o outro com permissão de <b>Editor</b>.</p><p><b>2.</b> Cada um abre o link no seu aparelho e escolhe o seu personagem.</p><p><b>3.</b> O ponto verde no canto mostra quando o outro está online. Aperte <b>T</b> (ou "Conversar") pra mandar mensagem, <b>1 a 8</b> pra emotes, e use <b>Chamar</b> / <b>Ir até</b> pra se encontrarem.</p><p>Plantas, dinheiro, missões, presentes e bilhetes ficam salvos pros dois, mesmo quando um está offline.</p>`);
 }
@@ -5660,8 +5696,12 @@ const FB_CFG = { apiKey: 'AIzaSyCVRt3q5kl0Wwlsl-TxPKvmBtTcUFqyzEY', authDomain: 
 const FB_V = '10.14.1';
 function sitioKey() {
   const m = (location.hash || '').match(/[#&]s=([a-z0-9-]{24,64})/i);
-  if (m) { lsSet('sitio', m[1].toLowerCase()); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } }
-  return lsGet('sitio', null);
+  if (m) {
+    const key = m[1].toLowerCase(); const w = worldAdd({ id: 'o' + key.replace(/^sonho-/, ''), name: 'Sítio de vocês', type: 'online', key });
+    CUR_WORLD = w.id; lsSet('curWorld', w.id); LINK_JOIN = true;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+  }
+  const w = curWorldObj(); return w && w.type === 'online' ? w.key : null;
 }
 function newSitioKey() { const a = new Uint8Array(18); crypto.getRandomValues(a); return 'sonho-' + [...a].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); }
 function sitioLink(k) { return location.origin + location.pathname + '#s=' + k; }
@@ -5696,84 +5736,161 @@ function fbRoom(rt, key) {
     on: (t, f) => { (H[t] = H[t] || []).push(f); }, onPeers: f => { peersCb = f; f({ peers: last }); },
   };
 }
-// cria o sítio online a partir do progresso deste aparelho
-async function createSitioOnline(fromStart) {
+// ---------- lista de mundos deste aparelho ----------
+let LINK_JOIN = false, WORLD_STARTED = false;
+function worldsList() {
+  let L = lsGet('worlds', null);
+  if (!Array.isArray(L)) { // primeira vez com mundos: o jogo salvo de antes vira o mundo "Nosso sítio"
+    L = []; const old = LS && (LS.getItem('ssn_world') || LS.getItem('ssn_seenWedding_pietro') || LS.getItem('ssn_seenWedding_ana'));
+    if (old) L.push({ id: 'main', name: 'Nosso sítio', type: 'local', t: Date.now(), last: Date.now() });
+    const k = LS && LS.getItem('ssn_sitio'); const key = k ? JSON.parse(k) : null;
+    if (key) L.push({ id: 'main_ol', name: 'Nosso sítio online', type: 'online', key, t: Date.now(), last: Date.now() + 1 });
+    lsSet('worlds', L);
+  }
+  return L;
+}
+function worldsSave(L) { lsSet('worlds', L); }
+function worldAdd(w) { const L = worldsList(); let e = L.find(x => x.id === w.id); if (!e) { e = Object.assign({ t: Date.now(), last: Date.now() }, w); L.push(e); worldsSave(L); } return e; }
+function curWorldObj() { return CUR_WORLD ? worldsList().find(w => w.id === CUR_WORLD) || null : null; }
+function worldTouch(id) { const L = worldsList(), w = L.find(x => x.id === id); if (w) { w.last = Date.now(); worldsSave(L); } }
+function worldRename(id, name) { const L = worldsList(), w = L.find(x => x.id === id); if (w && name && w.name !== name) { w.name = name; worldsSave(L); } }
+function worldDelete(id) {
+  const L = worldsList().filter(w => w.id !== id); worldsSave(L);
+  if (!LS) return; const pre = id === 'main' ? null : 'ssn_w' + id + '_';
+  for (let i = LS.length - 1; i >= 0; i--) { const k = LS.key(i); if (!k) continue; if (pre ? k.startsWith(pre) : (k.startsWith('ssn_') && WORLD_KEYS.test(k.slice(4)))) LS.removeItem(k); }
+}
+// o mundo carregou: guarda o nome do mundo dentro dele (assim quem entra pelo link vê o mesmo nome)
+function worldLoaded() {
+  const w = curWorldObj(); if (!w || !W) return;
+  if (W.wname && W.wname !== w.name && w.type === 'online') worldRename(w.id, W.wname);
+  else if (!W.wname && w.name) patch({ wname: w.name });
+}
+// cria um mundo novo e vazio (começa do começo: casamento, tutorial, tudo)
+function newLocalId() { const a = new Uint8Array(6); crypto.getRandomValues(a); return 'w' + [...a].map(b => (b % 36).toString(36)).join(''); }
+function createWorld(name, online) {
+  name = String(name || '').trim().slice(0, 28) || 'Mundo novo';
+  if (online) { const key = newSitioKey(); return worldAdd({ id: 'o' + key.replace(/^sonho-/, ''), name, type: 'online', key }); }
+  return worldAdd({ id: newLocalId(), name, type: 'local' });
+}
+// leva o mundo atual (deste aparelho) pro online, com todo o progresso
+async function createSitioOnline() {
   const F = await fbInit(); if (!F) { toast('O online ainda não foi configurado.'); return null; }
   const key = newSitioKey(), db = fbDb(F.fs, key);
-  toast('Criando o sítio online…', 4000);
+  toast('Levando o mundo pro online…', 4000);
   try {
     await db.doc('game/world').set(clone(W));
     for (const c of ['pietro', 'ana']) await db.doc('chars/' + c).set({ look: LOOKS[c] || {}, owned: OWNED[c] || {} });
     for (const p of PAINTINGS.slice(0, 40)) await db.collection('paintings').doc(p.id).set(p);
     for (const g of GIFTS.slice(0, 40)) await db.collection('gifts').doc(g.id).set(g);
-    lsSet('sitio', key); lsSet('olSolo', 0); if (fromStart) return key; openOnlineMenu(true); return key;
-  } catch (e) { console.warn(e); toast('Não deu pra criar agora. Confira a internet e tente de novo.'); return null; }
+    const L = worldsList(), w = L.find(x => x.id === CUR_WORLD) || worldAdd({ id: CUR_WORLD || 'main', name: 'Nosso sítio', type: 'local' });
+    const e = L.find(x => x.id === w.id) || w; e.type = 'online'; e.key = key; worldsSave(L.includes(e) ? L : L.concat(e));
+    return key;
+  } catch (e) { console.warn(e); toast('Não deu pra levar agora. Confira a internet e tente de novo.'); return null; }
 }
 function joinSitio(txt) {
-  const m = String(txt || '').match(/sonho-[a-z0-9]{18,40}/i); if (!m) { toast('Não achei o código do sítio nesse texto.'); return; }
-  lsSet('sitio', m[0].toLowerCase()); toast('Entrando no sítio de vocês…'); setTimeout(() => location.reload(), 700);
+  const m = String(txt || '').match(/sonho-[a-z0-9]{18,40}/i); if (!m) { toast('Não achei o código do mundo nesse texto.'); return; }
+  toast('Entrando no mundo de vocês…'); location.hash = 's=' + m[0].toLowerCase(); setTimeout(() => location.reload(), 500);
 }
-function leaveSitio() { lsSet('sitio', null); lsSet('olSolo', 1); toast('Voltando pro jogo salvo neste aparelho…'); setTimeout(() => location.reload(), 700); }
-function openOnlineMenu(justCreated) {
-  const key = lsGet('sitio', null), inClaude = !!(window.claude && window.claude.use) && !FB;
+function goWorlds() { try { flush(); } catch (e) { } toast('Abrindo os mundos…'); setTimeout(() => { location.hash = ''; location.reload(); }, 400); }
+function copyLink(link) { (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Link copiado!')).catch(() => { try { const i = document.createElement('input'); i.value = link; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); toast('Link copiado!'); } catch (e) { toast('Segure no link pra copiar.'); } }); }
+function shareLink(link) { if (navigator.share) navigator.share({ title: 'Sítio Sonho Nosso', text: 'Vem jogar comigo no nosso mundo 💞', url: link }).catch(() => { }); else copyLink(link); }
+function openOnlineMenu() {
+  const inClaude = !!(window.claude && window.claude.use) && !FB;
   if (inClaude && DB) { openModal('Jogar online juntos', '<p>Este link do Claude já é online: o progresso fica na nuvem pros dois.</p>'); return; }
-  if (!FB_CFG) { openModal('Jogar online juntos', '<p>O online pelo link do celular está quase pronto: falta só ligar o banco de dados do casal. Enquanto isso, o jogo salva neste aparelho.</p>'); return; }
+  if (!FB_CFG) { openModal('Jogar online juntos', '<p>O online ainda não está ligado neste link.</p>'); return; }
+  const w = curWorldObj(), key = w && w.type === 'online' ? w.key : null;
   if (key) {
     const link = sitioLink(key);
-    const b = openModal('Jogar online juntos', `${justCreated ? '<p><b>Sítio online criado!</b> Seu progresso foi junto.</p>' : ''}<p>${DB ? '🟢 Vocês estão no sítio online: tudo fica salvo na nuvem pros dois, no mesmo horário.' : '🟡 Este aparelho tem o código, mas ainda não conectou. Confira a internet.'}</p>
-    <p><b>Pra jogar junto:</b> mande este link pro seu amor e abra nele (no celular dela, abra no Safari; se usar o app da Tela de Início, cole o link em Menu → 🌐 Online → Entrar).</p>
-    <input id="olLink" readonly value="${esc(link)}" style="width:100%;font:inherit;font-size:13px;padding:8px;border-radius:9px;border:0;color:#1b2a3a;user-select:text;-webkit-user-select:text">
-    <div class="row"><button id="olCopy" class="pri">📋 Copiar link</button>${justCreated ? '<button id="olGo">Abrir o sítio online</button>' : ''}<button id="olLeave">Sair do online</button></div>
-    <p style="opacity:.75;font-size:13px">Esse link é a chave do sítio de vocês. Mande só pra quem joga com você.</p>`);
-    $('olCopy').onclick = () => { const i = $('olLink'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Link copiado!')).catch(() => { try { document.execCommand('copy'); toast('Link copiado!'); } catch (e) { toast('Segure no link pra copiar.'); } }); };
-    if ($('olGo')) $('olGo').onclick = () => location.reload();
-    let lv = 0; $('olLeave').onclick = () => { if (performance.now() - lv > 4000) { lv = performance.now(); toast('Toque de novo em Sair pra voltar ao jogo salvo só neste aparelho.', 4000); return; } leaveSitio(); };
+    openModal('Jogar online juntos', `<p><b>${esc(w.name)}</b> é um mundo online. ${DB ? '🟢 Conectado: tudo fica salvo na nuvem pros dois, no mesmo horário.' : '🟡 Ainda não conectou. Confira a internet.'}</p>
+    <p><b>Pra jogar junto:</b> mande este link pro seu amor. Quem abre o link entra neste mesmo mundo.</p>
+    <input id="olLink" readonly value="${esc(link)}" style="width:100%;font:inherit;font-size:13px;padding:8px;border-radius:9px;border:0;color:#1b2a3a;background:#fff;user-select:text;-webkit-user-select:text">
+    <div class="row"><button id="olCopy" class="pri">📋 Copiar link</button><button id="olShare">📤 Mandar</button><button id="olWorlds">🌍 Mundos</button></div>
+    <p style="opacity:.75;font-size:13px">Esse link é a chave do mundo de vocês. Mande só pra quem joga com você.</p>`);
+    $('olCopy').onclick = () => copyLink(link); $('olShare').onclick = () => shareLink(link); $('olWorlds').onclick = () => goWorlds();
     return;
   }
-  const b = openModal('Jogar online juntos', `<p>Hoje este aparelho salva o jogo só aqui. No online, os dois jogam no <b>mesmo sítio</b>, no mesmo horário, e um vê o outro andando.</p>
-  <div class="row"><button id="olNew" class="pri">🌐 Criar nosso sítio online</button></div>
-  <p style="opacity:.8;font-size:13px">Use no aparelho que tem o progresso que vocês querem manter. Ele vai junto pro online.</p>
-  <h3>Já tem o link?</h3>
-  <input id="olIn" placeholder="Cole aqui o link ou o código do sítio" style="width:100%;font:inherit;font-size:14px;padding:8px;border-radius:9px;border:0;color:#1b2a3a;user-select:text;-webkit-user-select:text">
-  <div class="row"><button id="olJoin">Entrar no sítio</button></div>
-  <p style="opacity:.75;font-size:13px">O progresso deste aparelho não é apagado: se sair do online, ele volta.</p>`);
-  $('olNew').onclick = () => createSitioOnline();
-  $('olJoin').onclick = () => joinSitio($('olIn').value);
+  openModal('Jogar online juntos', `<p>${w ? '<b>' + esc(w.name) + '</b>' : 'Este mundo'} está salvo <b>só neste aparelho</b>.</p>
+  <div class="row"><button id="olNew" class="pri">🌐 Levar este mundo pro online</button></div>
+  <p style="opacity:.8;font-size:13px">O progresso vai junto e vocês ganham um link pra jogar os dois no mesmo mundo.</p>
+  <div class="row"><button id="olWorlds">🌍 Criar outro mundo ou trocar</button></div>`);
+  $('olNew').onclick = async () => { const k = await createSitioOnline(); if (k) { closeModal(); toast('Mundo online! Abrindo…'); setTimeout(() => location.reload(), 900); } };
+  $('olWorlds').onclick = () => goWorlds();
 }
 
-// ---------- tela inicial: primeiro o online (criar / entrar com o link / sozinho), depois quem está jogando ----------
+// ---------- tela inicial: escolher o mundo (ou criar), depois quem está jogando ----------
 function olAvailable() { return !!FB_CFG && !(window.claude && window.claude.use); }
 function olStartOn() { return $('olStart').style.display === 'flex'; }
-function startOnlineStep(show) {
-  const key = sitioKey(); // também lê o #s= do link
-  const want = show !== undefined ? show : (olAvailable() && !key && !lsGet('olSolo', 0));
-  $('olStart').style.display = want ? 'flex' : 'none'; $('start').classList.toggle('olstep', want);
-  $('who').style.display = want ? 'none' : 'flex';
-  $('osBack').hidden = want || !olAvailable() || !!key;
-  $('startSub').textContent = want ? 'Um sonho de dois, numa fazenda em 2030. Bora jogar juntos, cada um no seu aparelho?' : (key && olAvailable() ? '🌐 Sítio online de vocês. Quem está jogando agora?' : 'Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?');
-  return want;
+function fmtDay(t) { try { return new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }); } catch (e) { return ''; } }
+// chamado pelo showStart: decide se mostra a lista de mundos ou já entra
+function startOnlineStep() {
+  if (WORLD_STARTED) { showWho(); return; }
+  if (!olAvailable()) { startWorld(null); return; }
+  const qw = new URLSearchParams(location.search).get('w'); if (qw && /^[a-z0-9_]{1,20}$/.test(qw)) { worldAdd({ id: qw, name: 'Nosso sítio', type: 'local' }); startWorld(qw); return; }
+  sitioKey(); // lê o link (#s=…): quem abre o link entra direto no mundo
+  if (LINK_JOIN && CUR_WORLD) { startWorld(CUR_WORLD); return; }
+  renderWorlds();
 }
-function startShareStep(key) {
-  const link = sitioLink(key), box = $('olStart');
-  box.innerHTML = `<small><b>Sítio online criado!</b> O progresso deste aparelho foi junto.<br>Agora mande o link pro seu amor e abra ele no aparelho dela.</small>
+function showWho() {
+  $('olStart').style.display = 'none'; $('start').classList.remove('olstep'); $('who').style.display = 'flex';
+  const w = curWorldObj(); $('osBack').hidden = !olAvailable();
+  $('startSub').textContent = w ? (w.type === 'online' ? '🌐 ' : '💾 ') + w.name + ' · Quem está jogando agora?' : 'Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?';
+}
+function startWorld(id) {
+  if (WORLD_STARTED) return; WORLD_STARTED = true;
+  CUR_WORLD = id; if (id) { lsSet('curWorld', id); worldTouch(id); }
+  showWho(); $('startNote').textContent = 'Carregando o mundo…';
+  connect();
+}
+function renderWorlds() {
+  const box = $('olStart'), L = worldsList().slice().sort((a, b) => (b.last || 0) - (a.last || 0));
+  $('start').classList.add('olstep'); $('who').style.display = 'none'; $('osBack').hidden = true; box.style.display = 'flex';
+  $('startSub').textContent = L.length ? 'Escolha o mundo pra jogar, ou crie um novo.' : 'Um sonho de dois, numa fazenda em 2030. Crie o mundo de vocês!';
+  box.innerHTML = `<div class="wl">${L.map(w => `<div class="wc"><button class="wplay" data-w="${esc(w.id)}"><b>${esc(w.name)}</b><small>${w.type === 'online' ? '🌐 Online, jogam os dois' : '💾 Só neste aparelho'} · jogado ${fmtDay(w.last)}</small></button>${w.type === 'online' ? `<button class="wico" data-share="${esc(w.id)}" title="Mandar o link">🔗</button>` : ''}<button class="wico" data-del="${esc(w.id)}" title="Apagar">🗑</button></div>`).join('')}</div>
+   <button id="osNew" class="pri">➕ Criar mundo novo</button>
+   <button id="osHave">🔗 Entrar com o link do meu amor</button>
+   <div class="row" id="osJoinBox" hidden><input id="osIn" placeholder="Cole aqui o link ou o código" autocomplete="off"><button id="osJoin" class="pri">Entrar</button></div>`;
+  let delArm = null, delT = 0;
+  box.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.w) { startWorld(b.dataset.w); return; }
+    if (b.dataset.share) { const w = worldsList().find(x => x.id === b.dataset.share); if (w) shareLink(sitioLink(w.key)); return; }
+    if (b.dataset.del) {
+      const id = b.dataset.del, w = worldsList().find(x => x.id === id);
+      if (delArm !== id || performance.now() - delT > 4000) { delArm = id; delT = performance.now(); toast(w && w.type === 'online' ? 'Toque de novo no 🗑 pra tirar da lista (o mundo online continua existindo pelo link).' : 'Toque de novo no 🗑 pra APAGAR este mundo pra sempre.', 4000); return; }
+      worldDelete(id); toast('Mundo apagado.'); renderWorlds(); return;
+    }
+    if (b.id === 'osNew') { renderCreate(); return; }
+    if (b.id === 'osHave') { $('osJoinBox').hidden = false; if (!isTouch) $('osIn').focus(); return; }
+    if (b.id === 'osJoin') { joinSitio($('osIn').value); return; }
+  };
+  $('osIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') joinSitio($('osIn').value); });
+}
+function renderCreate() {
+  const box = $('olStart'), n = worldsList().length + 1; let online = true;
+  $('startSub').textContent = 'Mundo novo: começa do começo, com o casamento e tudo.';
+  box.innerHTML = `<input id="cwName" maxlength="28" value="${n > 1 ? 'Sítio ' + n : 'Nosso sítio'}" placeholder="Nome do mundo" autocomplete="off">
+   <div class="seg"><button id="cwOn" class="sel">🌐 Online (jogar juntos)</button><button id="cwOff">💾 Só neste aparelho</button></div>
+   <small id="cwHint"></small>
+   <button id="cwGo" class="pri">Criar mundo ▶</button>
+   <button id="cwBack" class="lnk">Voltar pros mundos</button>`;
+  const hint = () => { $('cwOn').classList.toggle('sel', online); $('cwOff').classList.toggle('sel', !online); $('cwHint').textContent = online ? 'Gera um link: quem você mandar entra neste mesmo mundo, com o mesmo horário.' : 'Fica salvo só aqui. Dá pra levar pro online depois, pelo Menu.'; };
+  hint();
+  $('cwName').addEventListener('keydown', e => e.stopPropagation());
+  $('cwOn').onclick = () => { online = true; hint(); }; $('cwOff').onclick = () => { online = false; hint(); };
+  $('cwBack').onclick = () => renderWorlds();
+  $('cwGo').onclick = () => { const w = createWorld($('cwName').value, online); if (w.type === 'online') renderShare(w); else startWorld(w.id); };
+}
+function renderShare(w) {
+  const link = sitioLink(w.key), box = $('olStart');
+  $('startSub').textContent = '🌐 ' + w.name + ' criado!';
+  box.innerHTML = `<small>Mande o link pro seu amor. Quem abrir entra neste mundo novo, e vocês começam a história juntos do começo.</small>
   <div class="row"><input id="osLink" readonly value="${esc(link)}"><button id="osCopy">📋 Copiar</button></div>
-  ${navigator.share ? '<button id="osShare">📤 Mandar o link</button>' : ''}
+  <button id="osShare">📤 Mandar o link</button>
   <button id="osGo" class="pri">Começar ▶</button>`;
-  $('osCopy').onclick = () => { $('osLink').select(); (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Link copiado!')).catch(() => { try { document.execCommand('copy'); toast('Link copiado!'); } catch (e) { toast('Segure no link pra copiar.'); } }); };
-  if ($('osShare')) $('osShare').onclick = () => navigator.share({ title: 'Sítio Sonho Nosso', text: 'Vem jogar comigo no nosso sítio 💞', url: link }).catch(() => { });
-  $('osGo').onclick = () => { location.hash = 's=' + key; location.reload(); };
+  $('osCopy').onclick = () => copyLink(link); $('osShare').onclick = () => shareLink(link);
+  $('osGo').onclick = () => startWorld(w.id);
 }
-$('osNew').onclick = async () => {
-  if (!worldIsReady) { toast('Só um instante, carregando o jogo…'); return; }
-  const b = $('osNew'); if (b.disabled) return; b.disabled = true; b.textContent = 'Criando o sítio de vocês…';
-  const key = await createSitioOnline(true);
-  if (key) startShareStep(key); else { b.disabled = false; b.textContent = '🌐 Criar nosso sítio online'; }
-};
-$('osHave').onclick = () => { $('osJoinBox').hidden = false; if (!isTouch) $('osIn').focus(); };
-$('osJoin').onclick = () => joinSitio($('osIn').value);
-$('osIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') joinSitio($('osIn').value); });
-$('osSolo').onclick = () => { lsSet('olSolo', 1); startOnlineStep(false); if (ME && worldIsReady && ART.ok) begin(); };
-$('osBack').onclick = () => startOnlineStep(true);
+$('osBack').onclick = () => goWorlds();
 
 // ===================== VIDA REAL: academia, segredos nas moitas, guia da história =====================
 
@@ -5863,6 +5980,7 @@ function bushAct(key) {
 }
 // liga as moitas do sítio e da vila (chamado depois de montar os mapas)
 function addLifeObjects() {
+  addStandObject();
   for (const id of ['farm', 'town']) {
     let i = 0;
     for (const o of MAPS[id].objs) {
@@ -5874,14 +5992,14 @@ function addLifeObjects() {
 
 // ---------- guia da história: o que fazer depois do tutorial ----------
 let GUIDE = null;
-const GUIDE_LABEL = { church: /^Igreja/, fish: /^Pescar/, dock: /^Píer|^Gazebo/, volley: /^Quadra/, soccer: /^Quadra/, cook: /^Fogão/, gift: /^Caixa de correio/, tv: /^TV/, cinema: /^Cinema/, sleep: /^Cama$/, paint: /^Cavalete/, craft: /^Bancada/, sell: /^Caixa de vendas/, trip: /^Estação de viagens/, milk: /^Vaca/, eggs: /^Galinheiro/, expo: /^Galeria/, read: /^Ler um livro|^Estante de livros/, request: /^Quadro de pedidos/, decor: /^Casa & Decor/, adopt: /^Pet Shop/, clock: /^Relógio/, door: /^Porta misteriosa/, plant: /^Canteiro/, harvest: /^Canteiro/, weed: /^Cortar o mato/, pet: /^Casinha dos cachorros/, party: /^Sofá/, gym: /^Academia/, clue: /^Pegadas/ };
+const GUIDE_LABEL = { church: /^Igreja/, fish: /^Pescar/, dock: /^Píer|^Gazebo/, volley: /^Quadra/, soccer: /^Quadra/, cook: /^Fogão/, gift: /^Caixa de correio/, tv: /^TV/, cinema: /^Cinema/, sleep: /^Cama$/, paint: /^Cavalete/, craft: /^Bancada/, sell: /^Caixa de vendas/, trip: /^Estação de viagens/, milk: /^Vaca/, eggs: /^Galinheiro/, expo: /^Galeria/, read: /^Ler um livro|^Estante de livros/, request: /^Quadro de pedidos/, decor: /^Casa & Decor/, adopt: /^Pet Shop/, clock: /^Relógio/, door: /^Porta misteriosa/, plant: /^Canteiro/, harvest: /^Canteiro/, weed: /^Cortar o mato/, pet: /^Casinha dos cachorros/, party: /^Sofá/, gym: /^Academia/, stand: /^Barraquinha/, clue: /^Pegadas/ };
 function guideTarget(m) {
   if (!m) return null;
   if (m.on === 'talk' && m.it && NPCS[m.it]) { const N = NPCS[m.it]; return { map: N.map, x: tc(N.x), y: tc(N.y) }; }
   let re = GUIDE_LABEL[m.on];
   if (m.on === 'job') re = ME === 'ana' ? /^Mesa de advocacia/ : /^Computador/;
   if (!re) return null;
-  for (const id of ['farm', 'town', 'house']) { const M = MAPS[id]; if (!M) continue; for (const o of M.objs) if (typeof o.label === 'string' && re.test(o.label)) { const d = o.dyn ? o.dyn() : o; return { map: id, x: d.x, y: d.y }; } }
+  for (const id of ['farm', 'town', 'house']) { const M = MAPS[id]; if (!M) continue; for (const o of M.objs) { let lb = o.label; try { if (typeof lb === 'function') lb = lb(W); } catch (e) { lb = ''; } if (typeof lb === 'string' && re.test(lb)) { const d = o.dyn ? o.dyn() : o; return { map: id, x: d.x, y: d.y }; } } }
   return null;
 }
 function guideHop(to) {
@@ -5937,6 +6055,91 @@ function storyHelpHtml() {
   return h + '</div>';
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-guide]'); if (b) guideStart(b.dataset.guide); });
+
+// ---------- missões secundárias ----------
+Object.assign(CHAPTERS, { 17: 'Favores na vila' });
+const SIDE = (id, o) => Object.assign({ id, ch: 17, who: 'any' }, o);
+MISSIONS.push(
+  SIDE('s_cida', { t: 'Ovos pra fornada da Cida', d: 'A Dona Cida vai fazer bolo pra vila inteira. Tenha 6 ovos na mochila.', lvl: 2, xp: 60, $: 80, chk: () => invN('ovo') >= 6, fx: () => invAdd('ovo', -6),
+    end: [['cida', 'Seis ovos fresquinhos! Amanhã tem bolo, e o primeiro pedaço é de vocês dois.']] }),
+  SIDE('s_ze', { t: 'Lanche especial do Seu Zé', d: 'O Seu Zé quer um lanche com produto do sítio. Tenha 5 tomates e 3 alfaces na mochila.', lvl: 2, xp: 70, $: 90, chk: () => invN('tomate') >= 5 && invN('alface') >= 3, fx: () => { invAdd('tomate', -5); invAdd('alface', -3); },
+    end: [['ze', 'Vou chamar de "X-Sítio". Quem pedir, eu falo que foi o casal mais bonito da vila que plantou.']] }),
+  SIDE('s_hana', { t: 'Peixe fresco pro Sushi Hana', d: 'A Hana precisa de peixe pro balcão. Tenha 3 peixes na mochila (pesque no lago).', lvl: 3, xp: 80, $: 110, chk: () => invN('peixe') >= 3, fx: () => invAdd('peixe', -3),
+    end: [['hana', 'Perfeito! Vou guardar uma mesa pra dois perto da janela. Por conta da casa.']] }),
+  SIDE('s_neide', { t: 'Rosas pra floricultura', d: 'A Dona Neide tem um casamento pra decorar. Tenha 4 rosas na mochila.', lvl: 3, xp: 80, $: 120, chk: () => invN('rosa') >= 4, fx: () => invAdd('rosa', -4),
+    end: [['neide', 'Rosas do sítio de vocês num casamento... dá sorte, sabia? Amor puxa amor.']] }),
+  SIDE('s_gym6', { t: 'Treino das 6 da manhã', d: 'Faça um treino na academia bem cedinho (entre 5h e 9h no relógio do jogo).', on: 'gym', n: 1, hours: [5, 9], lvl: 3, pre: 'g_1', xp: 70, $: 50,
+    end: [['marcos', 'Às seis da manhã?! Respeito. O Tico ainda tá dormindo, eu ainda tô dormindo, e você aqui.']] }),
+  SIDE('s_cotinha', { t: 'Chá da tarde com a Dona Cotinha', d: 'A Dona Cotinha adoraria um bolo pro chá. Tenha 1 bolo na mochila (cozinhe no fogão de casa).', lvl: 4, pre: 'h_ct1', xp: 90, $: 100, chk: () => invN('bolo') >= 1, fx: () => invAdd('bolo', -1),
+    end: [['cotinha', 'Bolo feito em casa... igual o que o meu Joaquim fazia, todo torto e todo gostoso.'], ['cotinha', 'Cuidem um do outro nas coisas pequenas. É nelas que o amor mora.']] }),
+  SIDE('s_rafa', { t: 'Lenha pro quartel', d: 'O Rafael precisa de lenha pro treinamento dos bombeiros. Tenha 10 madeiras na mochila.', lvl: 4, pre: 'h_rb1', xp: 90, $: 130, chk: () => invN('madeira') >= 10, fx: () => invAdd('madeira', -10),
+    end: [['rafa', 'Valeu! Agora me fala: a Bia gosta mais de girassol ou de rosa? Pergunto por um amigo. O amigo sou eu.']] }),
+  SIDE('s_stand', { t: 'Barraquinha aberta!', d: 'Coloque alguma coisa à venda na barraquinha da estrada, no sítio, e espere alguém comprar.', on: 'stand', n: 1, lvl: 2, xp: 60, $: 40,
+    end: [['narr', 'Primeira venda da barraquinha! A vila inteira já sabe que no sítio de vocês tem coisa boa.']] })
+);
+
+// ---------- barraquinha da estrada (estilo Hay Day: põe à venda e os moradores compram com o tempo) ----------
+const STAND_SLOTS = 4, STAND_BUYERS = ['Dona Cida', 'Seu Zé', 'Hana', 'Dona Neide', 'Marcos', 'Valentina', 'Dona Cotinha', 'Seu Jorge', 'Rafael', 'Beatriz', 'Lúcia', 'Padre Antônio'];
+function standSlots() { return (W && W.stand) || {}; }
+function standReady() { const S = standSlots(), t = Date.now(); return Object.values(S).filter(s => s && s.k && s.at <= t).length; }
+function standSellable() { const inv = (W.inv && W.inv[ME]) || {}; return Object.keys(inv).filter(k => inv[k] > 0 && IT[k] && IT[k].p > 0); }
+function openStand() {
+  const S = standSlots(), t = Date.now();
+  let h = '<p style="margin-top:0">Coloque produtos à venda. Os moradores passam pela estrada e compram com o tempo (no relógio de verdade). Preço justo vende rápido; preço alto demora.</p><div class="grid">';
+  for (let i = 0; i < STAND_SLOTS; i++) {
+    const s = S['s' + i];
+    if (!s || !s.k) { h += `<div class="it" style="justify-content:center"><b>Banca ${i + 1}</b><button data-put="${i}" class="pri">➕ Colocar à venda</button></div>`; continue; }
+    const it = IT[s.k] || { n: s.k };
+    if (s.at <= t) h += `<div class="it"><b>${esc(it.n)} ×${s.n}</b><small>✅ ${esc(s.who || 'Alguém')} comprou!</small><button data-get="${i}" class="pri">💰 Pegar R$ ${s.p}</button></div>`;
+    else { const m = Math.max(1, Math.ceil((s.at - t) / 60000)); h += `<div class="it"><b>${esc(it.n)} ×${s.n}</b><small>R$ ${s.p} · vendendo... (uns ${m} min)</small><button data-back="${i}">↩ Tirar da banca</button></div>`; }
+  }
+  h += '</div>';
+  const b = openModal('🧺 Barraquinha da estrada', h);
+  b.onclick = e => {
+    const x = e.target.closest('button'); if (!x) return;
+    if (x.dataset.put) standPick(+x.dataset.put);
+    if (x.dataset.get) { const s = standSlots()['s' + x.dataset.get]; if (s && s.k && s.at <= Date.now()) { patch({ stand: { ['s' + x.dataset.get]: { k: '' } } }); earn(s.p); addXp(Math.max(2, Math.round(s.p / 20))); sfx('coin'); ev('stand', {}); openStand(); } }
+    if (x.dataset.back) { const s = standSlots()['s' + x.dataset.back]; if (s && s.k) { patch({ stand: { ['s' + x.dataset.back]: { k: '' } } }); invAdd(s.k, s.n); toast('Voltou pra mochila.'); openStand(); } }
+  };
+}
+function standPick(slot) {
+  const ks = standSellable();
+  if (!ks.length) { toast('A mochila está vazia. Colha, pesque ou cozinhe alguma coisa primeiro.'); return; }
+  let k = ks[0], n = 1, mult = 1;
+  const b = openModal('🧺 O que vender?', `<div class="row" id="spItems">${ks.map(x => `<button data-k="${x}">${esc(IT[x].n)} (${invN(x)})</button>`).join('')}</div>
+   <h4>Quantidade: <span id="spN">1</span></h4><input id="spQ" type="range" min="1" max="10" value="1" style="width:100%">
+   <h4>Preço: <span id="spP"></span></h4><div class="row"><button data-m="0.9">Barato</button><button data-m="1" class="pri">Justo</button><button data-m="1.3">Caro</button><button data-m="1.6">Muito caro</button></div>
+   <div class="row" style="margin-top:12px"><button id="spGo" class="pri">Colocar na banca</button><button id="spNo">Voltar</button></div>`);
+  const price = () => Math.max(1, Math.round(IT[k].p * n * mult));
+  const upd = () => { const mx = Math.min(10, invN(k)); $('spQ').max = mx; if (n > mx) n = mx; $('spQ').value = n; $('spN').textContent = n; $('spP').textContent = 'R$ ' + price(); b.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('pri', x.dataset.k === k)); };
+  b.onclick = e => {
+    const x = e.target.closest('button'); if (!x) return;
+    if (x.dataset.k) { k = x.dataset.k; upd(); }
+    if (x.dataset.m) { mult = +x.dataset.m; b.querySelectorAll('[data-m]').forEach(y => y.classList.toggle('pri', y === x)); upd(); }
+  };
+  $('spQ').oninput = () => { n = +$('spQ').value; upd(); };
+  $('spNo').onclick = () => openStand();
+  $('spGo').onclick = () => {
+    if (invN(k) < n) { toast('Não tem tudo isso na mochila.'); return; }
+    const mins = mult <= 1 ? 1 + Math.random() * 2 : mult <= 1.3 ? 3 + Math.random() * 3 : 6 + Math.random() * 6;
+    invAdd(k, -n); patch({ stand: { ['s' + slot]: { k, n, p: price(), at: Date.now() + Math.round(mins * 60000), who: pick(STAND_BUYERS), by: ME } } });
+    toast('Na banca! Volte daqui a pouco pra ver se vendeu.'); openStand();
+  };
+  upd();
+}
+function drawStand(g, x, y, t) {
+  softShadow(g, x, y + 2, 30, 6, .18);
+  g.fillStyle = '#8a5a2b'; g.fillRect(x - 28, y - 26, 4, 26); g.fillRect(x + 24, y - 26, 4, 26);
+  g.fillStyle = '#b07a45'; g.fillRect(x - 30, y - 12, 60, 12); g.fillStyle = '#7a5134'; g.fillRect(x - 30, y - 12, 60, 3);
+  for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#fff' : '#e53935'; g.beginPath(); g.moveTo(x - 32 + i * 11, y - 40); g.lineTo(x - 21 + i * 11, y - 40); g.lineTo(x - 21 + i * 11, y - 30); g.quadraticCurveTo(x - 26.5 + i * 11, y - 25, x - 32 + i * 11, y - 30); g.closePath(); g.fill(); }
+  const S = standSlots(); let k = 0; for (const s of Object.values(S)) if (s && s.k) { const c = (IT[s.k] && IT[s.k].c) || '#ffcc33'; g.fillStyle = c; circ(g, x - 18 + k * 12, y - 15, 4); g.fill(); k++; }
+  if (standReady()) { const b = Math.sin(t * 5) * 2; g.fillStyle = '#ffcc33'; g.strokeStyle = '#7a5300'; g.lineWidth = 1.5; circ(g, x, y - 52 + b, 7); g.fill(); g.stroke(); g.fillStyle = '#7a5300'; g.font = '700 9px Fredoka'; g.textAlign = 'center'; g.fillText('R$', x, y - 49 + b); }
+}
+function addStandObject() {
+  const m = MAPS.farm, x = tc(8), y = tc(11) + 2;
+  addObj(m, { x, y, box: [56, 10], label: () => standReady() ? 'Barraquinha: tem venda pra pegar!' : 'Barraquinha da estrada', act: () => openStand(), r: 34, draw: (g, t) => drawStand(g, x, y, t) });
+}
+function __lore() { return { MISSIONS, CHAPTERS }; }
 
 // ===================== TUTORIAL GUIADO (bem passo a passo) =====================
 const TUT_INTRO = [
@@ -6143,7 +6346,7 @@ function choose(c) {
 }
 $('wP').onclick = () => choose('pietro'); $('wA').onclick = () => choose('ana');
 function worldReady() {
-  worldIsReady = true;
+  worldIsReady = true; try { worldLoaded(); } catch (e) { }
   if (ART.ok) $('startNote').textContent = DB ? 'Mundo compartilhado carregado. O que um fizer, o outro vê.' : 'Modo sozinho: o progresso fica salvo neste navegador.';
   if (ME && $('start').style.display === 'none') return;
   if (ME && ART.ok && !olStartOn()) begin();
@@ -6159,7 +6362,7 @@ function begin() {
   curMap = MAPS.farm; player.x = MAPS.farm.spawn.x + (ME === 'ana' ? -24 : 24); player.y = MAPS.farm.spawn.y; player.dir = 0; restorePos();
   snapCam(); placeDogs(); placeNPCs(); refreshHud(); sendPresence(true);
   dogCount = Object.keys(W.dogs).length;
-  const seen = lsGet('seenWedding_' + ME, 0), sk = DB ? lsGet('sitio', null) : null, olFirst = sk && !lsGet('olSeen_' + sk + '_' + ME, 0);
+  const seen = lsGet('seenWedding_' + ME, 0), sk = DB ? sitioKey() : null, olFirst = sk && !lsGet('olSeen_' + sk + '_' + ME, 0);
   if (olFirst) { lsSet('olSeen_' + sk + '_' + ME, 1); setTimeout(() => playCutscene('wedding'), 400); } // primeira vez no sítio online: a história começa de novo, juntos
   else if (!seen && !W.after) setTimeout(() => playCutscene('wedding'), 400);
   else setTimeout(() => toast('Bem-vindo de volta, ' + CH[ME].name + '!'), 600);
@@ -6179,7 +6382,7 @@ loadArt(p => { if (!worldIsReady || !ART.ok) $('startNote').textContent = 'Carre
   .then(() => { $('startNote').textContent = worldIsReady ? (DB ? 'Mundo compartilhado carregado. O que um fizer, o outro vê.' : 'Modo sozinho: o progresso fica salvo neste navegador.') : 'Carregando o mundo… só um instante.'; if (ME && worldIsReady && $('start').style.display !== 'none' && !olStartOn()) begin(); })
   .catch(e => { $('startNote').textContent = 'Não consegui carregar a arte. Recarregue a página. (' + e.message + ')'; });
 if (ME) $('startNote').textContent = 'Carregando o mundo…';
-connect();
+// connect() agora roda quando o mundo é escolhido (startWorld)
 addEventListener('pagehide', () => { clearTimeout(wTimer); flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(wTimer); flush(); } });
 requestAnimationFrame(frame);

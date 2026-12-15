@@ -86,6 +86,7 @@ function bushAct(key) {
 }
 // liga as moitas do sítio e da vila (chamado depois de montar os mapas)
 function addLifeObjects() {
+  addStandObject();
   for (const id of ['farm', 'town']) {
     let i = 0;
     for (const o of MAPS[id].objs) {
@@ -97,14 +98,14 @@ function addLifeObjects() {
 
 // ---------- guia da história: o que fazer depois do tutorial ----------
 let GUIDE = null;
-const GUIDE_LABEL = { church: /^Igreja/, fish: /^Pescar/, dock: /^Píer|^Gazebo/, volley: /^Quadra/, soccer: /^Quadra/, cook: /^Fogão/, gift: /^Caixa de correio/, tv: /^TV/, cinema: /^Cinema/, sleep: /^Cama$/, paint: /^Cavalete/, craft: /^Bancada/, sell: /^Caixa de vendas/, trip: /^Estação de viagens/, milk: /^Vaca/, eggs: /^Galinheiro/, expo: /^Galeria/, read: /^Ler um livro|^Estante de livros/, request: /^Quadro de pedidos/, decor: /^Casa & Decor/, adopt: /^Pet Shop/, clock: /^Relógio/, door: /^Porta misteriosa/, plant: /^Canteiro/, harvest: /^Canteiro/, weed: /^Cortar o mato/, pet: /^Casinha dos cachorros/, party: /^Sofá/, gym: /^Academia/, clue: /^Pegadas/ };
+const GUIDE_LABEL = { church: /^Igreja/, fish: /^Pescar/, dock: /^Píer|^Gazebo/, volley: /^Quadra/, soccer: /^Quadra/, cook: /^Fogão/, gift: /^Caixa de correio/, tv: /^TV/, cinema: /^Cinema/, sleep: /^Cama$/, paint: /^Cavalete/, craft: /^Bancada/, sell: /^Caixa de vendas/, trip: /^Estação de viagens/, milk: /^Vaca/, eggs: /^Galinheiro/, expo: /^Galeria/, read: /^Ler um livro|^Estante de livros/, request: /^Quadro de pedidos/, decor: /^Casa & Decor/, adopt: /^Pet Shop/, clock: /^Relógio/, door: /^Porta misteriosa/, plant: /^Canteiro/, harvest: /^Canteiro/, weed: /^Cortar o mato/, pet: /^Casinha dos cachorros/, party: /^Sofá/, gym: /^Academia/, stand: /^Barraquinha/, clue: /^Pegadas/ };
 function guideTarget(m) {
   if (!m) return null;
   if (m.on === 'talk' && m.it && NPCS[m.it]) { const N = NPCS[m.it]; return { map: N.map, x: tc(N.x), y: tc(N.y) }; }
   let re = GUIDE_LABEL[m.on];
   if (m.on === 'job') re = ME === 'ana' ? /^Mesa de advocacia/ : /^Computador/;
   if (!re) return null;
-  for (const id of ['farm', 'town', 'house']) { const M = MAPS[id]; if (!M) continue; for (const o of M.objs) if (typeof o.label === 'string' && re.test(o.label)) { const d = o.dyn ? o.dyn() : o; return { map: id, x: d.x, y: d.y }; } }
+  for (const id of ['farm', 'town', 'house']) { const M = MAPS[id]; if (!M) continue; for (const o of M.objs) { let lb = o.label; try { if (typeof lb === 'function') lb = lb(W); } catch (e) { lb = ''; } if (typeof lb === 'string' && re.test(lb)) { const d = o.dyn ? o.dyn() : o; return { map: id, x: d.x, y: d.y }; } } }
   return null;
 }
 function guideHop(to) {
@@ -160,3 +161,88 @@ function storyHelpHtml() {
   return h + '</div>';
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-guide]'); if (b) guideStart(b.dataset.guide); });
+
+// ---------- missões secundárias ----------
+Object.assign(CHAPTERS, { 17: 'Favores na vila' });
+const SIDE = (id, o) => Object.assign({ id, ch: 17, who: 'any' }, o);
+MISSIONS.push(
+  SIDE('s_cida', { t: 'Ovos pra fornada da Cida', d: 'A Dona Cida vai fazer bolo pra vila inteira. Tenha 6 ovos na mochila.', lvl: 2, xp: 60, $: 80, chk: () => invN('ovo') >= 6, fx: () => invAdd('ovo', -6),
+    end: [['cida', 'Seis ovos fresquinhos! Amanhã tem bolo, e o primeiro pedaço é de vocês dois.']] }),
+  SIDE('s_ze', { t: 'Lanche especial do Seu Zé', d: 'O Seu Zé quer um lanche com produto do sítio. Tenha 5 tomates e 3 alfaces na mochila.', lvl: 2, xp: 70, $: 90, chk: () => invN('tomate') >= 5 && invN('alface') >= 3, fx: () => { invAdd('tomate', -5); invAdd('alface', -3); },
+    end: [['ze', 'Vou chamar de "X-Sítio". Quem pedir, eu falo que foi o casal mais bonito da vila que plantou.']] }),
+  SIDE('s_hana', { t: 'Peixe fresco pro Sushi Hana', d: 'A Hana precisa de peixe pro balcão. Tenha 3 peixes na mochila (pesque no lago).', lvl: 3, xp: 80, $: 110, chk: () => invN('peixe') >= 3, fx: () => invAdd('peixe', -3),
+    end: [['hana', 'Perfeito! Vou guardar uma mesa pra dois perto da janela. Por conta da casa.']] }),
+  SIDE('s_neide', { t: 'Rosas pra floricultura', d: 'A Dona Neide tem um casamento pra decorar. Tenha 4 rosas na mochila.', lvl: 3, xp: 80, $: 120, chk: () => invN('rosa') >= 4, fx: () => invAdd('rosa', -4),
+    end: [['neide', 'Rosas do sítio de vocês num casamento... dá sorte, sabia? Amor puxa amor.']] }),
+  SIDE('s_gym6', { t: 'Treino das 6 da manhã', d: 'Faça um treino na academia bem cedinho (entre 5h e 9h no relógio do jogo).', on: 'gym', n: 1, hours: [5, 9], lvl: 3, pre: 'g_1', xp: 70, $: 50,
+    end: [['marcos', 'Às seis da manhã?! Respeito. O Tico ainda tá dormindo, eu ainda tô dormindo, e você aqui.']] }),
+  SIDE('s_cotinha', { t: 'Chá da tarde com a Dona Cotinha', d: 'A Dona Cotinha adoraria um bolo pro chá. Tenha 1 bolo na mochila (cozinhe no fogão de casa).', lvl: 4, pre: 'h_ct1', xp: 90, $: 100, chk: () => invN('bolo') >= 1, fx: () => invAdd('bolo', -1),
+    end: [['cotinha', 'Bolo feito em casa... igual o que o meu Joaquim fazia, todo torto e todo gostoso.'], ['cotinha', 'Cuidem um do outro nas coisas pequenas. É nelas que o amor mora.']] }),
+  SIDE('s_rafa', { t: 'Lenha pro quartel', d: 'O Rafael precisa de lenha pro treinamento dos bombeiros. Tenha 10 madeiras na mochila.', lvl: 4, pre: 'h_rb1', xp: 90, $: 130, chk: () => invN('madeira') >= 10, fx: () => invAdd('madeira', -10),
+    end: [['rafa', 'Valeu! Agora me fala: a Bia gosta mais de girassol ou de rosa? Pergunto por um amigo. O amigo sou eu.']] }),
+  SIDE('s_stand', { t: 'Barraquinha aberta!', d: 'Coloque alguma coisa à venda na barraquinha da estrada, no sítio, e espere alguém comprar.', on: 'stand', n: 1, lvl: 2, xp: 60, $: 40,
+    end: [['narr', 'Primeira venda da barraquinha! A vila inteira já sabe que no sítio de vocês tem coisa boa.']] })
+);
+
+// ---------- barraquinha da estrada (estilo Hay Day: põe à venda e os moradores compram com o tempo) ----------
+const STAND_SLOTS = 4, STAND_BUYERS = ['Dona Cida', 'Seu Zé', 'Hana', 'Dona Neide', 'Marcos', 'Valentina', 'Dona Cotinha', 'Seu Jorge', 'Rafael', 'Beatriz', 'Lúcia', 'Padre Antônio'];
+function standSlots() { return (W && W.stand) || {}; }
+function standReady() { const S = standSlots(), t = Date.now(); return Object.values(S).filter(s => s && s.k && s.at <= t).length; }
+function standSellable() { const inv = (W.inv && W.inv[ME]) || {}; return Object.keys(inv).filter(k => inv[k] > 0 && IT[k] && IT[k].p > 0); }
+function openStand() {
+  const S = standSlots(), t = Date.now();
+  let h = '<p style="margin-top:0">Coloque produtos à venda. Os moradores passam pela estrada e compram com o tempo (no relógio de verdade). Preço justo vende rápido; preço alto demora.</p><div class="grid">';
+  for (let i = 0; i < STAND_SLOTS; i++) {
+    const s = S['s' + i];
+    if (!s || !s.k) { h += `<div class="it" style="justify-content:center"><b>Banca ${i + 1}</b><button data-put="${i}" class="pri">➕ Colocar à venda</button></div>`; continue; }
+    const it = IT[s.k] || { n: s.k };
+    if (s.at <= t) h += `<div class="it"><b>${esc(it.n)} ×${s.n}</b><small>✅ ${esc(s.who || 'Alguém')} comprou!</small><button data-get="${i}" class="pri">💰 Pegar R$ ${s.p}</button></div>`;
+    else { const m = Math.max(1, Math.ceil((s.at - t) / 60000)); h += `<div class="it"><b>${esc(it.n)} ×${s.n}</b><small>R$ ${s.p} · vendendo... (uns ${m} min)</small><button data-back="${i}">↩ Tirar da banca</button></div>`; }
+  }
+  h += '</div>';
+  const b = openModal('🧺 Barraquinha da estrada', h);
+  b.onclick = e => {
+    const x = e.target.closest('button'); if (!x) return;
+    if (x.dataset.put) standPick(+x.dataset.put);
+    if (x.dataset.get) { const s = standSlots()['s' + x.dataset.get]; if (s && s.k && s.at <= Date.now()) { patch({ stand: { ['s' + x.dataset.get]: { k: '' } } }); earn(s.p); addXp(Math.max(2, Math.round(s.p / 20))); sfx('coin'); ev('stand', {}); openStand(); } }
+    if (x.dataset.back) { const s = standSlots()['s' + x.dataset.back]; if (s && s.k) { patch({ stand: { ['s' + x.dataset.back]: { k: '' } } }); invAdd(s.k, s.n); toast('Voltou pra mochila.'); openStand(); } }
+  };
+}
+function standPick(slot) {
+  const ks = standSellable();
+  if (!ks.length) { toast('A mochila está vazia. Colha, pesque ou cozinhe alguma coisa primeiro.'); return; }
+  let k = ks[0], n = 1, mult = 1;
+  const b = openModal('🧺 O que vender?', `<div class="row" id="spItems">${ks.map(x => `<button data-k="${x}">${esc(IT[x].n)} (${invN(x)})</button>`).join('')}</div>
+   <h4>Quantidade: <span id="spN">1</span></h4><input id="spQ" type="range" min="1" max="10" value="1" style="width:100%">
+   <h4>Preço: <span id="spP"></span></h4><div class="row"><button data-m="0.9">Barato</button><button data-m="1" class="pri">Justo</button><button data-m="1.3">Caro</button><button data-m="1.6">Muito caro</button></div>
+   <div class="row" style="margin-top:12px"><button id="spGo" class="pri">Colocar na banca</button><button id="spNo">Voltar</button></div>`);
+  const price = () => Math.max(1, Math.round(IT[k].p * n * mult));
+  const upd = () => { const mx = Math.min(10, invN(k)); $('spQ').max = mx; if (n > mx) n = mx; $('spQ').value = n; $('spN').textContent = n; $('spP').textContent = 'R$ ' + price(); b.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('pri', x.dataset.k === k)); };
+  b.onclick = e => {
+    const x = e.target.closest('button'); if (!x) return;
+    if (x.dataset.k) { k = x.dataset.k; upd(); }
+    if (x.dataset.m) { mult = +x.dataset.m; b.querySelectorAll('[data-m]').forEach(y => y.classList.toggle('pri', y === x)); upd(); }
+  };
+  $('spQ').oninput = () => { n = +$('spQ').value; upd(); };
+  $('spNo').onclick = () => openStand();
+  $('spGo').onclick = () => {
+    if (invN(k) < n) { toast('Não tem tudo isso na mochila.'); return; }
+    const mins = mult <= 1 ? 1 + Math.random() * 2 : mult <= 1.3 ? 3 + Math.random() * 3 : 6 + Math.random() * 6;
+    invAdd(k, -n); patch({ stand: { ['s' + slot]: { k, n, p: price(), at: Date.now() + Math.round(mins * 60000), who: pick(STAND_BUYERS), by: ME } } });
+    toast('Na banca! Volte daqui a pouco pra ver se vendeu.'); openStand();
+  };
+  upd();
+}
+function drawStand(g, x, y, t) {
+  softShadow(g, x, y + 2, 30, 6, .18);
+  g.fillStyle = '#8a5a2b'; g.fillRect(x - 28, y - 26, 4, 26); g.fillRect(x + 24, y - 26, 4, 26);
+  g.fillStyle = '#b07a45'; g.fillRect(x - 30, y - 12, 60, 12); g.fillStyle = '#7a5134'; g.fillRect(x - 30, y - 12, 60, 3);
+  for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#fff' : '#e53935'; g.beginPath(); g.moveTo(x - 32 + i * 11, y - 40); g.lineTo(x - 21 + i * 11, y - 40); g.lineTo(x - 21 + i * 11, y - 30); g.quadraticCurveTo(x - 26.5 + i * 11, y - 25, x - 32 + i * 11, y - 30); g.closePath(); g.fill(); }
+  const S = standSlots(); let k = 0; for (const s of Object.values(S)) if (s && s.k) { const c = (IT[s.k] && IT[s.k].c) || '#ffcc33'; g.fillStyle = c; circ(g, x - 18 + k * 12, y - 15, 4); g.fill(); k++; }
+  if (standReady()) { const b = Math.sin(t * 5) * 2; g.fillStyle = '#ffcc33'; g.strokeStyle = '#7a5300'; g.lineWidth = 1.5; circ(g, x, y - 52 + b, 7); g.fill(); g.stroke(); g.fillStyle = '#7a5300'; g.font = '700 9px Fredoka'; g.textAlign = 'center'; g.fillText('R$', x, y - 49 + b); }
+}
+function addStandObject() {
+  const m = MAPS.farm, x = tc(8), y = tc(11) + 2;
+  addObj(m, { x, y, box: [56, 10], label: () => standReady() ? 'Barraquinha: tem venda pra pegar!' : 'Barraquinha da estrada', act: () => openStand(), r: 34, draw: (g, t) => drawStand(g, x, y, t) });
+}
+function __lore() { return { MISSIONS, CHAPTERS }; }
