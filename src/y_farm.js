@@ -139,7 +139,7 @@ function drawFactory(g, x, y, t) {
   if (isNight()) { g.fillStyle = 'rgba(255,214,120,.3)'; g.fillRect(x - 12, y - 30, 14, 12); }
 }
 function addFarmGrowthObjects() {
-  const m = MAPS.farm;
+  const m = MAPS.farm; addVisitBubble();
   // canteiros do terreno do leste
   for (let r = 0; r < EAST.h; r++) for (let c = 0; c < EAST.w; c++) {
     const i = EAST.first + r * EAST.w + c, px = EAST.x + c, py = EAST.y + r;
@@ -174,3 +174,67 @@ MISSIONS.push(
   { id: 'fz_maquina', ch: 28, who: 'any', t: 'Fábrica de sonhos', d: 'Compre uma máquina na Padaria & Máquinas (Laticínios, Sucos ou Doces).', on: 'build', it: ['laticinios', 'sucos', 'doces'], n: 1, lvl: 12, pre: 'fz_padaria', xp: 250, $: 0,
     end: [['pietro', 'Engenheiro feliz é engenheiro com máquina nova.'], ['ana', 'Só não vai desmontar pra "ver como funciona".'], ['pietro', '...só um pouquinho.']] }
 );
+
+// ---------- visitas: com o tempo, moradores vêm até o sítio pedir coisas ----------
+const VISITORS = {
+  cida: { want: ['ovo', 'leite', 'trigo', 'milho'], hi: 'Ai, meus filhos, acabou tudo na fornada de hoje! Vocês me salvam?', bye: 'Deus abençoe esse sítio! Amanhã tem bolo pros dois.' },
+  ze: { want: ['tomate', 'alface', 'milho', 'pao'], hi: 'O X-Sítio tá vendendo igual água! Preciso de reforço.', bye: 'Valeu! Vou botar no cardápio: "ingredientes do casal mais bonito da vila".' },
+  hana: { want: ['peixe', 'arroz', 'alface'], hi: 'Hoje o sushi tá lotado. Vocês têm o que eu preciso?', bye: 'Arigatô! Mesa pra dois perto da janela, sempre que quiserem.' },
+  neide: { want: ['rosa', 'girassol', 'mel'], hi: 'Tem um noivado na vila e eu fiquei sem flor! Podem me ajudar?', bye: 'O Bento ia adorar ver vocês assim, cuidando de todo mundo.' },
+  lucia: { want: ['morango', 'mel', 'ovo'], hi: 'Inventei uma máscara de cabelo de morango e mel. Confia. Me ajuda?', bye: 'Ana Julia, passa no salão que eu testo em você primeiro! ...Pietro, você não.' },
+  marcos: { want: ['ovo', 'leite', 'melancia'], hi: 'Fala, casal! Meu shake pós-treino precisa de coisa boa do sítio.', bye: 'Valeu! Agora sim: bíceps de produtor rural.' },
+  vale: { want: ['girassol', 'morango', 'uva'], hi: 'Vou fazer um piquenique com o Marcos e quero tudo do sítio de vocês!', bye: 'Vocês são os melhores padrinhos do mundo. Já falei isso? Vou falar de novo.' },
+  padre: { want: ['uva', 'pao', 'trigo'], hi: 'Paz e bem! A quermesse é domingo e a barraca da paróquia tá vazia...', bye: 'Que Deus multiplique a colheita de vocês. E a paciência do Pietro no trânsito.' },
+  tico: { want: ['milho', 'morango', 'melancia'], hi: 'Oi! Minha mãe falou que se eu pedir com educação vocês ajudam. Por favor?', bye: 'Obrigado! Quando eu crescer eu quero um sítio igual o de vocês!' }
+};
+function visitOn() { return !!(W && W.visit && W.visit.npc && now() < W.visit.until); }
+function visitAvail(k) { if (CROPS[k]) return CROPS[k].lvl <= level(); if (k === 'mel') return W.flags && (W.flags.bees || level() >= 6); if (k === 'peixe') return level() >= 2; return true; }
+function visitMake() {
+  const ids = Object.keys(VISITORS).filter(id => NPCS[id] && VISITORS[id].want.some(visitAvail)); if (!ids.length) return;
+  const npc = pick(ids), V = VISITORS[npc], ks = V.want.filter(visitAvail).sort(() => Math.random() - .5).slice(0, level() >= 8 ? 2 : 1);
+  const need = {}; let val = 0; for (const k of ks) { const n = Math.max(1, Math.min(8, Math.round((2 + level() / 3) * (IT[k].p > 40 ? .5 : 1) * (.7 + Math.random() * .6)))); need[k] = n; val += IT[k].p * n; }
+  patch({ visit: { npc, need, $: Math.round(val * 1.6 / 5) * 5 + 20, xp: 20 + Math.round(val / 10), t: now(), until: now() + 25 * 60000 }, visitLast: now() });
+  toast('🚶 ' + NPCS[npc].n + ' veio até o sítio pedir uma coisa! Tá na frente da casa.', 5000); sfx('gift');
+}
+function visitTick() {
+  if (!W || !player || csOn || level() < 2 || (typeof TUT !== 'undefined' && TUT)) return;
+  if (W.visit && W.visit.npc && now() >= W.visit.until) { patch({ visit: { npc: '' } }); if (curMap.id === 'farm') placeNPCs(); return; }
+  if (!visitOn() && now() - (W.visitLast || 0) > 8 * 60000 && Math.random() < .2) { visitMake(); if (curMap.id === 'farm') placeNPCs(); }
+}
+setInterval(() => { try { visitTick(); } catch (e) { } }, 15000);
+function openVisit() {
+  const v = W.visit, V = VISITORS[v.npc], N = NPCS[v.npc]; if (!visitOn() || !V) return;
+  const ok = Object.entries(v.need).every(([k, n]) => invN(k) >= n);
+  say([[v.npc, V.hi]], () => {
+    const h = `<p style="margin-top:0"><b>${esc(N.n)}</b> precisa de:</p><p>${Object.entries(v.need).map(([k, n]) => `<span style="${invN(k) >= n ? 'color:#16a34a' : 'color:#dc2626'}">${esc(IT[k].n)} ${invN(k)}/${n}</span> <small style="opacity:.7">(${srcHint(k)})</small>`).join('<br>')}</p><p>Paga: <b>R$ ${v.$}</b> · +${v.xp} XP · +1 💞</p><p style="opacity:.7;font-size:13px">Fica aqui mais uns ${Math.max(1, Math.round((v.until - now()) / 60000))} min.</p><div class="row"><button class="pri" id="vGive" ${ok ? '' : 'disabled'}>Entregar</button><button id="vNo">Agora não</button></div>`;
+    const b = openModal('🚶 Pedido de ' + N.n, h);
+    $('vNo').onclick = () => closeModal();
+    $('vGive').onclick = () => { if (!visitOn() || !Object.entries(v.need).every(([k, n]) => invN(k) >= n)) return; for (const [k, n] of Object.entries(v.need)) invAdd(k, -n); const npc = v.npc; patch({ visit: { npc: '' }, love: (W.love || 0) + 1 }); earn(v.$); addXp(v.xp); sfx('coin'); closeModal(); ev('visit', { it: npc }); say([[npc, VISITORS[npc].bye]]); placeNPCs(); };
+  });
+}
+{ const _place = placeNPCs; placeNPCs = function () { _place(); if (curMap && curMap.id === 'farm' && visitOn() && NPCS[W.visit.npc]) { const x = tc(25), y = tc(11) + 6; npcs.push({ id: W.visit.npc, visitor: 1, x, y, hx: x, hy: y, dir: 0, moving: false, wait: 2, tx: 0, ty: 0 }); } }; }
+{ const _talk = talkNPC; talkNPC = function (id, n) { if (n && n.visitor) { n.talking = true; n.dir = player.y < n.y ? 3 : 0; openVisit(); setTimeout(() => { n.talking = false; }, 4000); return; } return _talk(id, n); }; }
+function addVisitBubble() { const m = MAPS.farm; addObj(m, { x: 0, y: 0, noBox: 1, noCs: 1, cond: () => visitOn() && curMap.id === 'farm', dyn: () => { const n = npcs.find(q => q.visitor); return n ? { x: n.x, y: n.y + 2 } : { x: 0, y: 0 }; }, draw: (g, t) => { const n = npcs.find(q => q.visitor); if (!n) return; const y = n.y - 70 + Math.sin(t * 4) * 2; g.fillStyle = '#ffcc33'; circ(g, n.x, y, 9); g.fill(); g.fillStyle = '#5a3a00'; g.font = '700 13px Fredoka'; g.textAlign = 'center'; g.fillText('!', n.x, y + 5); } }); }
+Object.assign(CHAPTERS, { 29: 'Bons vizinhos' });
+MISSIONS.push({ id: 'vz_1', ch: 29, who: 'any', t: 'Bons vizinhos', d: 'Atenda 3 pedidos de moradores que vierem até o sítio (eles aparecem na frente da casa, com um "!").', on: 'visit', n: 3, lvl: 2, xp: 150, $: 150,
+  end: [['ana', 'Neco, a vila inteira vem pedir coisa pra gente agora.'], ['pietro', 'É o preço da fama. Somos os fazendeiros mais amados da Vila Aurora.'], ['ana', 'Ou os únicos.'], ['pietro', 'Detalhe.']] });
+
+// ---------- tour rápido da vila depois do casamento ----------
+function townSpot(re) { const M = MAPS.town; for (const o of M.objs) { let lb = o.label; try { if (typeof lb === 'function') lb = lb(W); } catch (e) { lb = ''; } if (typeof lb === 'string' && re.test(lb)) return [o.x, o.y]; } return null; }
+CUTS.vilaTour = function () {
+  const T = MAPS.town, [cx, cy] = townSpot(/^Fonte da praça/) || [tc(26), tc(20)]; const { P, A } = coupleActors(cx, cy + 40, { dir: 0 });
+  const sc = mapScene(T, [P, A], { bg: '#2f6a3a' });
+  const stop = (re, sp, txt, z = 2) => { const at = townSpot(re); return { sp, txt, minT: .6, enter: () => { const [x, y] = at || [cx, cy]; P.x = x + 22; A.x = x - 22; P.y = A.y = y + 40; P.dir = A.dir = 0; CS.target = [x, y - 30, z]; }, upd: () => { const t = CS.target; camTo(t[0], t[1], t[2], .06); } }; };
+  return [
+    { enter: () => { useScene(sc); camSet(cx, cy, .9); CS.fade = 1; CS.fadeTo = 0; }, big: 'Bem-vindos à Vila Aurora', auto: 2.5, minT: 1 },
+    stop(/^Fonte da praça/, 'narr', 'A praça, o coração da vila. Do sítio, é só descer a estrada lá de baixo.', 1.6),
+    stop(/^Mercado da Cida/, 'ana', 'O mercado da Dona Cida: sementes, pão, carne e o que faltar pra cozinha.'),
+    stop(/^Lanchonete do Zé/, 'pietro', 'A lanchonete do Seu Zé! Lanche pronto, e ele compra coisa do sítio também.'),
+    stop(/^Quadro de pedidos/, 'narr', 'O Quadro de pedidos: a vila pede, vocês entregam e ganham dinheiro e XP.'),
+    stop(/^Floricultura/, 'ana', 'A floricultura da Dona Neide. Sementes de flor e buquê pra presentear.'),
+    stop(/^Igreja/, 'pietro', 'A igreja onde a gente casou. Missa a dois dá mais XP.'),
+    stop(/^Quadra/, 'ana', 'A quadra: vôlei pra mim, pênalti pro Neco.'),
+    stop(/^Academia/, 'pietro', 'E a academia. Treinar junto dá coração pro casal.'),
+    { sp: 'narr', txt: 'Ainda tem salão, boutique, pet shop, sushi, cinema e galeria. Pra rever: Menu → 🏘 Tour da vila.', minT: .6, upd: () => camTo(cx, cy, 1, .05) }
+  ];
+};

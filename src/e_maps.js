@@ -225,7 +225,7 @@ function buildFarm() {
   m.exits.push({ x: 21, y: 9, w: 3, to: 'house', tx: 6, ty: 17, dir: 3 }); // porta larga: com o analógico é fácil errar por meio bloco
   m.lights.push([19 * TS, 7 * TS], [26 * TS, 7 * TS]);
   // caixa de correio
-  addObj(m, { x: tc(20) + 4, y: tc(10) + 6, box: [10, 6], label: 'Caixa de correio', act: () => openMailbox(), draw: (g, t) => drawMailbox(g, tc(20) + 4, tc(10) + 6, t, GIFTS.some(x => x.to === ME && !x.opened)) });
+  addObj(m, { x: tc(20) + 4, y: tc(10) + 6, box: [10, 6], label: 'Caixa de correio', act: () => openMailbox(), draw: (g, t) => drawMailbox(g, tc(20) + 4, tc(10) + 6, t, GIFTS.some(giftUnread)) });
   // caixa de vendas
   addObj(m, { x: tc(15), y: tc(13) + 8, box: [24, 12], label: 'Caixa de vendas', act: () => openSell(), draw: (g, t) => drawSellBox(g, tc(15), tc(13) + 8, t) });
   // casinha do cachorro

@@ -10,7 +10,7 @@ let PARTNER = null;       // presença do outro {c,m,x,y,d,mv,t}
 const LS = (() => { try { const k = '__t'; localStorage.setItem(k, 1); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
 // mundos (estilo Minecraft): cada mundo guarda o próprio progresso. O mundo 'main' é o jogo salvo de antes (chaves sem prefixo).
 let CUR_WORLD = null;
-const WORLD_KEYS = /^(world|world_bak|paintings|gifts|chatlog|meLock)$|^(owned_|seenWedding_|tutg_|pos_|chatSeen_|olSeen_)/;
+const WORLD_KEYS = /^(world|world_bak|paintings|gifts|giftsOpened|chatlog|meLock)$|^(owned_|seenWedding_|tutg_|pos_|chatSeen_|olSeen_)/;
 function lsKey(k) { return CUR_WORLD && CUR_WORLD !== 'main' && WORLD_KEYS.test(k) ? 'ssn_w' + CUR_WORLD + '_' + k : 'ssn_' + k; }
 function lsGet(k, d) { try { const v = LS && LS.getItem(lsKey(k)); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function lsSet(k, v) { try { LS && LS.setItem(lsKey(k), JSON.stringify(v)); } catch (e) { } }
@@ -191,7 +191,8 @@ async function sendGift(g) {
   else { GIFTS.unshift(g); lsSet('gifts', GIFTS); }
   return true;
 }
+function giftUnread(g) { return g.to === ME && !g.opened && !(lsGet('giftsOpened', {})[g.id]); }
 async function openGift(g) {
-  g.opened = 1;
+  g.opened = 1; { const o = lsGet('giftsOpened', {}); o[g.id] = 1; lsSet('giftsOpened', o); }
   if (DB) { try { await DB.collection('gifts').doc(g.id).update({ opened: 1 }); } catch (e) { } } else lsSet('gifts', GIFTS);
 }

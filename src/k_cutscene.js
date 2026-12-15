@@ -53,7 +53,8 @@ function endCutscene() {
     earn(1000); toast('5 anos depois... o sítio está ainda mais lindo. O sonho continua, infinito.', 6000);
     for (const k in staticCache) delete staticCache[k]; goMap('farm', 22, 11, 0);
   }
-  if (c.id === 'wedding') { lsSet('seenWedding_' + ME, 1); if (!tutDone()) setTimeout(() => startTutorial(), 600); }
+  if (c.id === 'wedding') { lsSet('seenWedding_' + ME, 1); if (!c.replay && !gotMine('t:vila')) { setGot('t:vila'); setTimeout(() => playCutscene('vilaTour'), 500); } else if (!tutDone()) setTimeout(() => startTutorial(), 600); }
+  if (c.id === 'vilaTour' && !c.replay && !tutDone()) setTimeout(() => startTutorial(), 600);
   sendPresence(true);
 }
 

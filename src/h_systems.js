@@ -73,12 +73,12 @@ function writeNote() {
   $('bsend').onclick = async () => { const note = $('bn').value.trim().slice(0, 200); if (!note) return; const ok = await sendGift({ from: ME, to: o, item: 'bilhete', note, t: now(), opened: 0 }); if (ok) { addXp(8); sfx('gift'); toast('Bilhete enviado!'); ev('gift', { it: 'bilhete', to: o }); closeModal(); } };
 }
 function openMailbox() {
-  const mine = GIFTS.filter(g => g.to === ME).slice(0, 30);
+  const all = GIFTS.filter(g => g.to === ME), mine = [...all.filter(giftUnread), ...all.filter(g => !giftUnread(g)).slice(0, 30)];
   let h = `<div class="row"><button class="pri" id="mbNote">Escrever bilhete pra ${esc(CH[CH[ME].other].name)}</button></div>`;
-  h += mine.length ? mine.map(g => `<div class="ms ${g.opened ? 'done' : ''}"><div class="row"><canvas data-ic="${IT[g.item] ? g.item : 'bilhete'}"></canvas><div><b>${esc(IT[g.item] ? IT[g.item].n : 'Presente')}</b> de ${esc(CH[g.from] ? CH[g.from].name : '?')}<br>${g.note ? '<i>"' + esc(g.note) + '"</i>' : ''}</div></div>${g.opened ? '' : `<button data-o="${esc(g.id)}" style="margin-top:6px">Abrir</button>`}</div>`).join('') : '<p>Nada na caixa ainda.</p>';
+  h += mine.length ? mine.map(g => `<div class="ms ${!giftUnread(g) ? 'done' : ''}"><div class="row"><canvas data-ic="${IT[g.item] ? g.item : 'bilhete'}"></canvas><div><b>${esc(IT[g.item] ? IT[g.item].n : 'Presente')}</b> de ${esc(CH[g.from] ? CH[g.from].name : '?')}<br>${g.note ? '<i>"' + esc(g.note) + '"</i>' : ''}</div></div>${!giftUnread(g) ? '' : `<button data-o="${esc(g.id)}" style="margin-top:6px">Abrir</button>`}</div>`).join('') : '<p>Nada na caixa ainda.</p>';
   const b = openModal('Caixa de correio', h); paintIcons(b);
   $('mbNote').onclick = writeNote;
-  b.querySelectorAll('[data-o]').forEach(x => x.onclick = async () => { const g = GIFTS.find(q => q.id === x.dataset.o); if (!g || g.opened) return; await openGift(g); if (g.item !== 'bilhete' && IT[g.item]) invAdd(g.item, 1); addXp(LOVES[ME].includes(g.item) ? 10 : 4); sfx('gift'); burst(player.x, player.y - 40, 'heart', 12); say([[ME, g.item === 'bilhete' ? 'Um bilhete do ' + (ME === 'ana' ? 'Neco' : 'da Piquituxa') + '... "' + (g.note || '') + '"' : (LOVES[ME].includes(g.item) ? 'AAAH, ' + IT[g.item].n + '! Eu amo!' : 'Que fofo, ' + IT[g.item].n + '!') + (g.note ? ' E tem bilhete: "' + g.note + '"' : '')]]); closeModal(); });
+  b.querySelectorAll('[data-o]').forEach(x => x.onclick = async () => { const g = GIFTS.find(q => q.id === x.dataset.o); if (!g || !giftUnread(g)) return; await openGift(g); if (g.item !== 'bilhete' && IT[g.item]) invAdd(g.item, 1); addXp(LOVES[ME].includes(g.item) ? 10 : 4); sfx('gift'); burst(player.x, player.y - 40, 'heart', 12); say([[ME, g.item === 'bilhete' ? 'Um bilhete do ' + (ME === 'ana' ? 'Neco' : 'da Piquituxa') + '... "' + (g.note || '') + '"' : (LOVES[ME].includes(g.item) ? 'AAAH, ' + IT[g.item].n + '! Eu amo!' : 'Que fofo, ' + IT[g.item].n + '!') + (g.note ? ' E tem bilhete: "' + g.note + '"' : '')]]); closeModal(); });
 }
 
 // ---------- vendas ----------

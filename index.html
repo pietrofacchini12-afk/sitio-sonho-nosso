@@ -646,7 +646,7 @@ let PARTNER = null;       // presença do outro {c,m,x,y,d,mv,t}
 const LS = (() => { try { const k = '__t'; localStorage.setItem(k, 1); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
 // mundos (estilo Minecraft): cada mundo guarda o próprio progresso. O mundo 'main' é o jogo salvo de antes (chaves sem prefixo).
 let CUR_WORLD = null;
-const WORLD_KEYS = /^(world|world_bak|paintings|gifts|chatlog|meLock)$|^(owned_|seenWedding_|tutg_|pos_|chatSeen_|olSeen_)/;
+const WORLD_KEYS = /^(world|world_bak|paintings|gifts|giftsOpened|chatlog|meLock)$|^(owned_|seenWedding_|tutg_|pos_|chatSeen_|olSeen_)/;
 function lsKey(k) { return CUR_WORLD && CUR_WORLD !== 'main' && WORLD_KEYS.test(k) ? 'ssn_w' + CUR_WORLD + '_' + k : 'ssn_' + k; }
 function lsGet(k, d) { try { const v = LS && LS.getItem(lsKey(k)); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function lsSet(k, v) { try { LS && LS.setItem(lsKey(k), JSON.stringify(v)); } catch (e) { } }
@@ -827,8 +827,9 @@ async function sendGift(g) {
   else { GIFTS.unshift(g); lsSet('gifts', GIFTS); }
   return true;
 }
+function giftUnread(g) { return g.to === ME && !g.opened && !(lsGet('giftsOpened', {})[g.id]); }
 async function openGift(g) {
-  g.opened = 1;
+  g.opened = 1; { const o = lsGet('giftsOpened', {}); o[g.id] = 1; lsSet('giftsOpened', o); }
   if (DB) { try { await DB.collection('gifts').doc(g.id).update({ opened: 1 }); } catch (e) { } } else lsSet('gifts', GIFTS);
 }
 
@@ -1569,7 +1570,7 @@ function buildFarm() {
   m.exits.push({ x: 21, y: 9, w: 3, to: 'house', tx: 6, ty: 17, dir: 3 }); // porta larga: com o analógico é fácil errar por meio bloco
   m.lights.push([19 * TS, 7 * TS], [26 * TS, 7 * TS]);
   // caixa de correio
-  addObj(m, { x: tc(20) + 4, y: tc(10) + 6, box: [10, 6], label: 'Caixa de correio', act: () => openMailbox(), draw: (g, t) => drawMailbox(g, tc(20) + 4, tc(10) + 6, t, GIFTS.some(x => x.to === ME && !x.opened)) });
+  addObj(m, { x: tc(20) + 4, y: tc(10) + 6, box: [10, 6], label: 'Caixa de correio', act: () => openMailbox(), draw: (g, t) => drawMailbox(g, tc(20) + 4, tc(10) + 6, t, GIFTS.some(giftUnread)) });
   // caixa de vendas
   addObj(m, { x: tc(15), y: tc(13) + 8, box: [24, 12], label: 'Caixa de vendas', act: () => openSell(), draw: (g, t) => drawSellBox(g, tc(15), tc(13) + 8, t) });
   // casinha do cachorro
@@ -2306,12 +2307,12 @@ function writeNote() {
   $('bsend').onclick = async () => { const note = $('bn').value.trim().slice(0, 200); if (!note) return; const ok = await sendGift({ from: ME, to: o, item: 'bilhete', note, t: now(), opened: 0 }); if (ok) { addXp(8); sfx('gift'); toast('Bilhete enviado!'); ev('gift', { it: 'bilhete', to: o }); closeModal(); } };
 }
 function openMailbox() {
-  const mine = GIFTS.filter(g => g.to === ME).slice(0, 30);
+  const all = GIFTS.filter(g => g.to === ME), mine = [...all.filter(giftUnread), ...all.filter(g => !giftUnread(g)).slice(0, 30)];
   let h = `<div class="row"><button class="pri" id="mbNote">Escrever bilhete pra ${esc(CH[CH[ME].other].name)}</button></div>`;
-  h += mine.length ? mine.map(g => `<div class="ms ${g.opened ? 'done' : ''}"><div class="row"><canvas data-ic="${IT[g.item] ? g.item : 'bilhete'}"></canvas><div><b>${esc(IT[g.item] ? IT[g.item].n : 'Presente')}</b> de ${esc(CH[g.from] ? CH[g.from].name : '?')}<br>${g.note ? '<i>"' + esc(g.note) + '"</i>' : ''}</div></div>${g.opened ? '' : `<button data-o="${esc(g.id)}" style="margin-top:6px">Abrir</button>`}</div>`).join('') : '<p>Nada na caixa ainda.</p>';
+  h += mine.length ? mine.map(g => `<div class="ms ${!giftUnread(g) ? 'done' : ''}"><div class="row"><canvas data-ic="${IT[g.item] ? g.item : 'bilhete'}"></canvas><div><b>${esc(IT[g.item] ? IT[g.item].n : 'Presente')}</b> de ${esc(CH[g.from] ? CH[g.from].name : '?')}<br>${g.note ? '<i>"' + esc(g.note) + '"</i>' : ''}</div></div>${!giftUnread(g) ? '' : `<button data-o="${esc(g.id)}" style="margin-top:6px">Abrir</button>`}</div>`).join('') : '<p>Nada na caixa ainda.</p>';
   const b = openModal('Caixa de correio', h); paintIcons(b);
   $('mbNote').onclick = writeNote;
-  b.querySelectorAll('[data-o]').forEach(x => x.onclick = async () => { const g = GIFTS.find(q => q.id === x.dataset.o); if (!g || g.opened) return; await openGift(g); if (g.item !== 'bilhete' && IT[g.item]) invAdd(g.item, 1); addXp(LOVES[ME].includes(g.item) ? 10 : 4); sfx('gift'); burst(player.x, player.y - 40, 'heart', 12); say([[ME, g.item === 'bilhete' ? 'Um bilhete do ' + (ME === 'ana' ? 'Neco' : 'da Piquituxa') + '... "' + (g.note || '') + '"' : (LOVES[ME].includes(g.item) ? 'AAAH, ' + IT[g.item].n + '! Eu amo!' : 'Que fofo, ' + IT[g.item].n + '!') + (g.note ? ' E tem bilhete: "' + g.note + '"' : '')]]); closeModal(); });
+  b.querySelectorAll('[data-o]').forEach(x => x.onclick = async () => { const g = GIFTS.find(q => q.id === x.dataset.o); if (!g || !giftUnread(g)) return; await openGift(g); if (g.item !== 'bilhete' && IT[g.item]) invAdd(g.item, 1); addXp(LOVES[ME].includes(g.item) ? 10 : 4); sfx('gift'); burst(player.x, player.y - 40, 'heart', 12); say([[ME, g.item === 'bilhete' ? 'Um bilhete do ' + (ME === 'ana' ? 'Neco' : 'da Piquituxa') + '... "' + (g.note || '') + '"' : (LOVES[ME].includes(g.item) ? 'AAAH, ' + IT[g.item].n + '! Eu amo!' : 'Que fofo, ' + IT[g.item].n + '!') + (g.note ? ' E tem bilhete: "' + g.note + '"' : '')]]); closeModal(); });
 }
 
 // ---------- vendas ----------
@@ -2814,7 +2815,7 @@ function visitCity(C) {
 // ---------- menu ----------
 function openMenu() {
   const b = openModal('Menu', `<p style="margin-top:0">Você está jogando como <b>${esc(CH[ME].name)}</b>.</p>
-  <div class="row"><button id="mSwap">${curWorldObj() && curWorldObj().type === 'online' ? '🔒 Personagem fixo' : 'Trocar de personagem'}</button><button id="mWed">Rever o casamento</button><button id="mTour">🏠 Tour da casa</button><button id="mDecoT">🛋 Como decorar</button>${W.after ? '<button id="mEnd">Rever o despertar</button>' : ''}<button id="mCred">Créditos</button></div><div class="row" style="margin-top:6px"><button id="mUs" class="pri">💞 Nós dois</button><button id="mDeco">🛋 Decorar casa</button><button id="mJour">📖 Diário do Sonho</button><button id="mFr">♥ Amizades</button><button id="mAch">🏆 Conquistas</button><button id="mStreak">🎁 Presente diário</button><button id="mPass">🛂 Passaporte</button><button id="mCol">📚 Coleção</button><button id="mTut">Tutorial</button><button id="mHowOn">Como jogar juntos</button></div>
+  <div class="row"><button id="mSwap">${curWorldObj() && curWorldObj().type === 'online' ? '🔒 Personagem fixo' : 'Trocar de personagem'}</button><button id="mWed">Rever o casamento</button><button id="mTour">🏠 Tour da casa</button><button id="mVila">🏘 Tour da vila</button><button id="mDecoT">🛋 Como decorar</button>${W.after ? '<button id="mEnd">Rever o despertar</button>' : ''}<button id="mCred">Créditos</button></div><div class="row" style="margin-top:6px"><button id="mUs" class="pri">💞 Nós dois</button><button id="mDeco">🛋 Decorar casa</button><button id="mJour">📖 Diário do Sonho</button><button id="mFr">♥ Amizades</button><button id="mAch">🏆 Conquistas</button><button id="mStreak">🎁 Presente diário</button><button id="mPass">🛂 Passaporte</button><button id="mCol">📚 Coleção</button><button id="mTut">Tutorial</button><button id="mHowOn">Como jogar juntos</button></div>
   <div class="row" style="margin-top:6px;align-items:center"><button id="mMus">${MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'}</button><label style="display:flex;align-items:center;gap:6px">Volume <input id="mVol" type="range" min="0" max="100" value="${Math.round(MUS.vol * 100)}" style="width:120px"></label><button id="mFull">⛶ Tela cheia</button><button id="mSave">💾 Levar progresso</button><button id="mOnline" class="pri">🌐 Online juntos</button><button id="mWorlds">🌍 Mundos</button></div>
   <h3>Como jogar</h3>
   <p>Setas ou WASD andam (Shift corre). Espaço ou E usa. M abre missões, I a mochila. No celular: joystick e botão Usar (tocar na tela não faz andar). Dentro de casa, <b>🛋 Decorar</b> abre o modo de decorar: compre móveis, arraste, espelhe e guarde. Nas cenas, toque pra continuar ou use <b>⏭ Pular cena</b> no canto de cima.</p>
@@ -2831,7 +2832,7 @@ function openMenu() {
   $('mMus').onclick = () => { musStart(); musSet(!MUS.on); $('mMus').textContent = MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'; };
   $('mVol').oninput = e => { musStart(); musSet(MUS.on, e.target.value / 100); };
   $('mFull').onclick = () => goFullscreen(); $('mSave').onclick = () => openSaveMove(); $('mOnline').onclick = () => openOnlineMenu(); if ($('mWorlds')) $('mWorlds').onclick = () => goWorlds();
-  $('mUs').onclick = () => openUs(); $('mTour').onclick = () => { closeModal(); playCutscene('casaTour', true); }; $('mDecoT').onclick = () => { closeModal(); playCutscene('decoTour', true); }; $('mDeco').onclick = () => { if (curMap && curMap.id === 'house') { closeModal(); openDeco(); } else toast('Entre em casa pra decorar. O botão 🛋 Decorar aparece lá dentro.'); }; $('mJour').onclick = () => openJournal(); $('mFr').onclick = () => openFriends(); $('mAch').onclick = () => openAchievements(); $('mStreak').onclick = () => openStreak(); $('mPass').onclick = () => openPassport(); $('mCol').onclick = () => openAlbum();
+  $('mUs').onclick = () => openUs(); $('mVila').onclick = () => { closeModal(); playCutscene('vilaTour', true); }; $('mTour').onclick = () => { closeModal(); playCutscene('casaTour', true); }; $('mDecoT').onclick = () => { closeModal(); playCutscene('decoTour', true); }; $('mDeco').onclick = () => { if (curMap && curMap.id === 'house') { closeModal(); openDeco(); } else toast('Entre em casa pra decorar. O botão 🛋 Decorar aparece lá dentro.'); }; $('mJour').onclick = () => openJournal(); $('mFr').onclick = () => openFriends(); $('mAch').onclick = () => openAchievements(); $('mStreak').onclick = () => openStreak(); $('mPass').onclick = () => openPassport(); $('mCol').onclick = () => openAlbum();
   $('mHowOn').onclick = () => openModal('Como jogar juntos', `<p><b>1.</b> Quem tem o jogo clica em <b>Compartilhar</b> (canto da página) e convida o outro com permissão de <b>Editor</b>.</p><p><b>2.</b> Cada um abre o link no seu aparelho e escolhe o seu personagem.</p><p><b>3.</b> O ponto verde no canto mostra quando o outro está online. Aperte <b>T</b> (ou "Conversar") pra mandar mensagem, <b>1 a 8</b> pra emotes, e use <b>Chamar</b> / <b>Ir até</b> pra se encontrarem.</p><p>Plantas, dinheiro, missões, presentes e bilhetes ficam salvos pros dois, mesmo quando um está offline.</p>`);
 }
 
@@ -2890,7 +2891,8 @@ function endCutscene() {
     earn(1000); toast('5 anos depois... o sítio está ainda mais lindo. O sonho continua, infinito.', 6000);
     for (const k in staticCache) delete staticCache[k]; goMap('farm', 22, 11, 0);
   }
-  if (c.id === 'wedding') { lsSet('seenWedding_' + ME, 1); if (!tutDone()) setTimeout(() => startTutorial(), 600); }
+  if (c.id === 'wedding') { lsSet('seenWedding_' + ME, 1); if (!c.replay && !gotMine('t:vila')) { setGot('t:vila'); setTimeout(() => playCutscene('vilaTour'), 500); } else if (!tutDone()) setTimeout(() => startTutorial(), 600); }
+  if (c.id === 'vilaTour' && !c.replay && !tutDone()) setTimeout(() => startTutorial(), 600);
   sendPresence(true);
 }
 
@@ -6457,7 +6459,7 @@ function drawFactory(g, x, y, t) {
   if (isNight()) { g.fillStyle = 'rgba(255,214,120,.3)'; g.fillRect(x - 12, y - 30, 14, 12); }
 }
 function addFarmGrowthObjects() {
-  const m = MAPS.farm;
+  const m = MAPS.farm; addVisitBubble();
   // canteiros do terreno do leste
   for (let r = 0; r < EAST.h; r++) for (let c = 0; c < EAST.w; c++) {
     const i = EAST.first + r * EAST.w + c, px = EAST.x + c, py = EAST.y + r;
@@ -6492,6 +6494,70 @@ MISSIONS.push(
   { id: 'fz_maquina', ch: 28, who: 'any', t: 'Fábrica de sonhos', d: 'Compre uma máquina na Padaria & Máquinas (Laticínios, Sucos ou Doces).', on: 'build', it: ['laticinios', 'sucos', 'doces'], n: 1, lvl: 12, pre: 'fz_padaria', xp: 250, $: 0,
     end: [['pietro', 'Engenheiro feliz é engenheiro com máquina nova.'], ['ana', 'Só não vai desmontar pra "ver como funciona".'], ['pietro', '...só um pouquinho.']] }
 );
+
+// ---------- visitas: com o tempo, moradores vêm até o sítio pedir coisas ----------
+const VISITORS = {
+  cida: { want: ['ovo', 'leite', 'trigo', 'milho'], hi: 'Ai, meus filhos, acabou tudo na fornada de hoje! Vocês me salvam?', bye: 'Deus abençoe esse sítio! Amanhã tem bolo pros dois.' },
+  ze: { want: ['tomate', 'alface', 'milho', 'pao'], hi: 'O X-Sítio tá vendendo igual água! Preciso de reforço.', bye: 'Valeu! Vou botar no cardápio: "ingredientes do casal mais bonito da vila".' },
+  hana: { want: ['peixe', 'arroz', 'alface'], hi: 'Hoje o sushi tá lotado. Vocês têm o que eu preciso?', bye: 'Arigatô! Mesa pra dois perto da janela, sempre que quiserem.' },
+  neide: { want: ['rosa', 'girassol', 'mel'], hi: 'Tem um noivado na vila e eu fiquei sem flor! Podem me ajudar?', bye: 'O Bento ia adorar ver vocês assim, cuidando de todo mundo.' },
+  lucia: { want: ['morango', 'mel', 'ovo'], hi: 'Inventei uma máscara de cabelo de morango e mel. Confia. Me ajuda?', bye: 'Ana Julia, passa no salão que eu testo em você primeiro! ...Pietro, você não.' },
+  marcos: { want: ['ovo', 'leite', 'melancia'], hi: 'Fala, casal! Meu shake pós-treino precisa de coisa boa do sítio.', bye: 'Valeu! Agora sim: bíceps de produtor rural.' },
+  vale: { want: ['girassol', 'morango', 'uva'], hi: 'Vou fazer um piquenique com o Marcos e quero tudo do sítio de vocês!', bye: 'Vocês são os melhores padrinhos do mundo. Já falei isso? Vou falar de novo.' },
+  padre: { want: ['uva', 'pao', 'trigo'], hi: 'Paz e bem! A quermesse é domingo e a barraca da paróquia tá vazia...', bye: 'Que Deus multiplique a colheita de vocês. E a paciência do Pietro no trânsito.' },
+  tico: { want: ['milho', 'morango', 'melancia'], hi: 'Oi! Minha mãe falou que se eu pedir com educação vocês ajudam. Por favor?', bye: 'Obrigado! Quando eu crescer eu quero um sítio igual o de vocês!' }
+};
+function visitOn() { return !!(W && W.visit && W.visit.npc && now() < W.visit.until); }
+function visitAvail(k) { if (CROPS[k]) return CROPS[k].lvl <= level(); if (k === 'mel') return W.flags && (W.flags.bees || level() >= 6); if (k === 'peixe') return level() >= 2; return true; }
+function visitMake() {
+  const ids = Object.keys(VISITORS).filter(id => NPCS[id] && VISITORS[id].want.some(visitAvail)); if (!ids.length) return;
+  const npc = pick(ids), V = VISITORS[npc], ks = V.want.filter(visitAvail).sort(() => Math.random() - .5).slice(0, level() >= 8 ? 2 : 1);
+  const need = {}; let val = 0; for (const k of ks) { const n = Math.max(1, Math.min(8, Math.round((2 + level() / 3) * (IT[k].p > 40 ? .5 : 1) * (.7 + Math.random() * .6)))); need[k] = n; val += IT[k].p * n; }
+  patch({ visit: { npc, need, $: Math.round(val * 1.6 / 5) * 5 + 20, xp: 20 + Math.round(val / 10), t: now(), until: now() + 25 * 60000 }, visitLast: now() });
+  toast('🚶 ' + NPCS[npc].n + ' veio até o sítio pedir uma coisa! Tá na frente da casa.', 5000); sfx('gift');
+}
+function visitTick() {
+  if (!W || !player || csOn || level() < 2 || (typeof TUT !== 'undefined' && TUT)) return;
+  if (W.visit && W.visit.npc && now() >= W.visit.until) { patch({ visit: { npc: '' } }); if (curMap.id === 'farm') placeNPCs(); return; }
+  if (!visitOn() && now() - (W.visitLast || 0) > 8 * 60000 && Math.random() < .2) { visitMake(); if (curMap.id === 'farm') placeNPCs(); }
+}
+setInterval(() => { try { visitTick(); } catch (e) { } }, 15000);
+function openVisit() {
+  const v = W.visit, V = VISITORS[v.npc], N = NPCS[v.npc]; if (!visitOn() || !V) return;
+  const ok = Object.entries(v.need).every(([k, n]) => invN(k) >= n);
+  say([[v.npc, V.hi]], () => {
+    const h = `<p style="margin-top:0"><b>${esc(N.n)}</b> precisa de:</p><p>${Object.entries(v.need).map(([k, n]) => `<span style="${invN(k) >= n ? 'color:#16a34a' : 'color:#dc2626'}">${esc(IT[k].n)} ${invN(k)}/${n}</span> <small style="opacity:.7">(${srcHint(k)})</small>`).join('<br>')}</p><p>Paga: <b>R$ ${v.$}</b> · +${v.xp} XP · +1 💞</p><p style="opacity:.7;font-size:13px">Fica aqui mais uns ${Math.max(1, Math.round((v.until - now()) / 60000))} min.</p><div class="row"><button class="pri" id="vGive" ${ok ? '' : 'disabled'}>Entregar</button><button id="vNo">Agora não</button></div>`;
+    const b = openModal('🚶 Pedido de ' + N.n, h);
+    $('vNo').onclick = () => closeModal();
+    $('vGive').onclick = () => { if (!visitOn() || !Object.entries(v.need).every(([k, n]) => invN(k) >= n)) return; for (const [k, n] of Object.entries(v.need)) invAdd(k, -n); const npc = v.npc; patch({ visit: { npc: '' }, love: (W.love || 0) + 1 }); earn(v.$); addXp(v.xp); sfx('coin'); closeModal(); ev('visit', { it: npc }); say([[npc, VISITORS[npc].bye]]); placeNPCs(); };
+  });
+}
+{ const _place = placeNPCs; placeNPCs = function () { _place(); if (curMap && curMap.id === 'farm' && visitOn() && NPCS[W.visit.npc]) { const x = tc(25), y = tc(11) + 6; npcs.push({ id: W.visit.npc, visitor: 1, x, y, hx: x, hy: y, dir: 0, moving: false, wait: 2, tx: 0, ty: 0 }); } }; }
+{ const _talk = talkNPC; talkNPC = function (id, n) { if (n && n.visitor) { n.talking = true; n.dir = player.y < n.y ? 3 : 0; openVisit(); setTimeout(() => { n.talking = false; }, 4000); return; } return _talk(id, n); }; }
+function addVisitBubble() { const m = MAPS.farm; addObj(m, { x: 0, y: 0, noBox: 1, noCs: 1, cond: () => visitOn() && curMap.id === 'farm', dyn: () => { const n = npcs.find(q => q.visitor); return n ? { x: n.x, y: n.y + 2 } : { x: 0, y: 0 }; }, draw: (g, t) => { const n = npcs.find(q => q.visitor); if (!n) return; const y = n.y - 70 + Math.sin(t * 4) * 2; g.fillStyle = '#ffcc33'; circ(g, n.x, y, 9); g.fill(); g.fillStyle = '#5a3a00'; g.font = '700 13px Fredoka'; g.textAlign = 'center'; g.fillText('!', n.x, y + 5); } }); }
+Object.assign(CHAPTERS, { 29: 'Bons vizinhos' });
+MISSIONS.push({ id: 'vz_1', ch: 29, who: 'any', t: 'Bons vizinhos', d: 'Atenda 3 pedidos de moradores que vierem até o sítio (eles aparecem na frente da casa, com um "!").', on: 'visit', n: 3, lvl: 2, xp: 150, $: 150,
+  end: [['ana', 'Neco, a vila inteira vem pedir coisa pra gente agora.'], ['pietro', 'É o preço da fama. Somos os fazendeiros mais amados da Vila Aurora.'], ['ana', 'Ou os únicos.'], ['pietro', 'Detalhe.']] });
+
+// ---------- tour rápido da vila depois do casamento ----------
+function townSpot(re) { const M = MAPS.town; for (const o of M.objs) { let lb = o.label; try { if (typeof lb === 'function') lb = lb(W); } catch (e) { lb = ''; } if (typeof lb === 'string' && re.test(lb)) return [o.x, o.y]; } return null; }
+CUTS.vilaTour = function () {
+  const T = MAPS.town, [cx, cy] = townSpot(/^Fonte da praça/) || [tc(26), tc(20)]; const { P, A } = coupleActors(cx, cy + 40, { dir: 0 });
+  const sc = mapScene(T, [P, A], { bg: '#2f6a3a' });
+  const stop = (re, sp, txt, z = 2) => { const at = townSpot(re); return { sp, txt, minT: .6, enter: () => { const [x, y] = at || [cx, cy]; P.x = x + 22; A.x = x - 22; P.y = A.y = y + 40; P.dir = A.dir = 0; CS.target = [x, y - 30, z]; }, upd: () => { const t = CS.target; camTo(t[0], t[1], t[2], .06); } }; };
+  return [
+    { enter: () => { useScene(sc); camSet(cx, cy, .9); CS.fade = 1; CS.fadeTo = 0; }, big: 'Bem-vindos à Vila Aurora', auto: 2.5, minT: 1 },
+    stop(/^Fonte da praça/, 'narr', 'A praça, o coração da vila. Do sítio, é só descer a estrada lá de baixo.', 1.6),
+    stop(/^Mercado da Cida/, 'ana', 'O mercado da Dona Cida: sementes, pão, carne e o que faltar pra cozinha.'),
+    stop(/^Lanchonete do Zé/, 'pietro', 'A lanchonete do Seu Zé! Lanche pronto, e ele compra coisa do sítio também.'),
+    stop(/^Quadro de pedidos/, 'narr', 'O Quadro de pedidos: a vila pede, vocês entregam e ganham dinheiro e XP.'),
+    stop(/^Floricultura/, 'ana', 'A floricultura da Dona Neide. Sementes de flor e buquê pra presentear.'),
+    stop(/^Igreja/, 'pietro', 'A igreja onde a gente casou. Missa a dois dá mais XP.'),
+    stop(/^Quadra/, 'ana', 'A quadra: vôlei pra mim, pênalti pro Neco.'),
+    stop(/^Academia/, 'pietro', 'E a academia. Treinar junto dá coração pro casal.'),
+    { sp: 'narr', txt: 'Ainda tem salão, boutique, pet shop, sushi, cinema e galeria. Pra rever: Menu → 🏘 Tour da vila.', minT: .6, upd: () => camTo(cx, cy, 1, .05) }
+  ];
+};
 
 // ===================== TUTORIAL GUIADO (bem passo a passo) =====================
 const TUT_INTRO = [
