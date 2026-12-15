@@ -361,13 +361,13 @@ function drawStove(g, x, y, t) {
 }
 function drawPlot(g, i, x, y, t) {
   const p = W.plots['p' + i], N = plotsUnlocked(); const locked = i >= N;
-  if (locked) { if (hash(i, 3) < .5) spr(g, 'grassS', x + (hash(i, 7) - .5) * 14, y + 8, .5, 1, .7); if (i === N) { g.fillStyle = 'rgba(40,24,10,.7)'; g.font = '700 8px Fredoka'; g.textAlign = 'center'; g.fillText('nível ' + plotLevel(i), x, y + 3); } return; }
+  if (locked) { if (hash(i, 3) < .5) spr(g, 'grassS', x + (hash(i, 7) - .5) * 14, y + 8, .5, 1, .7); if (i === N) { g.fillStyle = 'rgba(40,24,10,.7)'; g.font = '700 8px Fredoka'; g.textAlign = 'center'; g.fillText(plotLockText(i), x, y + 3); } return; }
   const c = i % 9, r = Math.floor(i / 9), ok = j => j >= 0 && j < N;
   const sx = 32, sy = 32;
   const wet = p && p.c && p.w, ox = wet ? 160 : 0, oy = winterArt() && !wet ? 128 : 0;
   g.imageSmoothingEnabled = false;
   g.drawImage(ART.im.tilled_soil, sx + ox, sy + oy, 32, 32, Math.round(x - 16), Math.round(y - 16), 32, 32);
 }
-function drawPlotCrop(g, i, x, y, t) { const p = W.plots['p' + i]; if (!p || !p.c || i >= plotsUnlocked()) return; const C = CROPS[p.c]; const prog = Math.min(1, (now() - p.t) / (C.t * cropSpeed() * 1000)); drawCrop(g, x, y + 8, p.c, prog, t); }
-function plotsUnlocked() { if (!W) return 12; if (W.after) return 54; return Math.min(54, 12 + (level() - 1) * 4); }
+function drawPlotCrop(g, i, x, y, t) { const p = W.plots['p' + i]; if (!p || !p.c || !plotOpen(i)) return; const C = CROPS[p.c]; const prog = Math.min(1, (now() - p.t) / (C.t * cropSpeed() * 1000)); drawCrop(g, x, y + 8, p.c, prog, t); }
+function plotsUnlocked_v11() { if (!W) return 12; if (W.after) return 54; return Math.min(54, 12 + (level() - 1) * 4); }
 function plotLevel(i) { return Math.ceil((i - 12 + 1) / 4) + 1; }

@@ -5,7 +5,7 @@ function paintIcons(root) { root.querySelectorAll('canvas[data-ic]').forEach(c =
 // ---------- horta ----------
 function plotAct(i) {
   const p = W.plots['p' + i];
-  if (i >= plotsUnlocked()) { toast('Esse canteiro libera no nível ' + plotLevel(i) + '.'); return; }
+  if (!plotOpen(i)) { plotLockMsg(i); return; }
   if (p && p.c) {
     const C = CROPS[p.c], left = C.t * cropSpeed() - (now() - p.t) / 1000;
     if (left > 0) { toast(IT[p.c].n + ': pronto em ' + fmtT(left)); return; }
@@ -24,7 +24,7 @@ function plotAct(i) {
   const b = openModal('Plantar no canteiro', `<p style="margin-top:0">Escolha a semente. Dica: segure o botão "Plantar em todos" pra encher os canteiros vazios.</p><div class="grid">${have.map(k => itemBtn(k, seedN(k) + ' sementes', `<small>Cresce em ${fmtT(CROPS[k].t)}</small><div class="row"><button class="pri" data-p="${k}">Plantar</button><button data-all="${k}">Plantar em todos</button></div>`)).join('')}</div>`);
   paintIcons(b);
   b.querySelectorAll('[data-p]').forEach(x => x.onclick = () => { plant(i, x.dataset.p); closeModal(); });
-  b.querySelectorAll('[data-all]').forEach(x => x.onclick = () => { const k = x.dataset.all; let c = 0; for (let j = 0; j < plotsUnlocked() && seedN(k) > 0; j++) { const q = W.plots['p' + j]; if (!q || !q.c) { plant(j, k, true); c++; } } toast('Plantou ' + c + ' de ' + IT[k].n); closeModal(); });
+  b.querySelectorAll('[data-all]').forEach(x => x.onclick = () => { const k = x.dataset.all; const c = plantAllOpen(k); toast('Plantou ' + c + ' de ' + IT[k].n); closeModal(); });
 }
 function plant(i, k, quiet) { seedAdd(k, -1); patch({ plots: { ['p' + i]: { c: k, t: now(), by: ME } } }); if (!quiet) sfx('plant'); ev('plant', { it: k }); }
 

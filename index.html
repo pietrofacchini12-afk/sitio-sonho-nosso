@@ -1705,15 +1705,15 @@ function drawStove(g, x, y, t) {
 }
 function drawPlot(g, i, x, y, t) {
   const p = W.plots['p' + i], N = plotsUnlocked(); const locked = i >= N;
-  if (locked) { if (hash(i, 3) < .5) spr(g, 'grassS', x + (hash(i, 7) - .5) * 14, y + 8, .5, 1, .7); if (i === N) { g.fillStyle = 'rgba(40,24,10,.7)'; g.font = '700 8px Fredoka'; g.textAlign = 'center'; g.fillText('nível ' + plotLevel(i), x, y + 3); } return; }
+  if (locked) { if (hash(i, 3) < .5) spr(g, 'grassS', x + (hash(i, 7) - .5) * 14, y + 8, .5, 1, .7); if (i === N) { g.fillStyle = 'rgba(40,24,10,.7)'; g.font = '700 8px Fredoka'; g.textAlign = 'center'; g.fillText(plotLockText(i), x, y + 3); } return; }
   const c = i % 9, r = Math.floor(i / 9), ok = j => j >= 0 && j < N;
   const sx = 32, sy = 32;
   const wet = p && p.c && p.w, ox = wet ? 160 : 0, oy = winterArt() && !wet ? 128 : 0;
   g.imageSmoothingEnabled = false;
   g.drawImage(ART.im.tilled_soil, sx + ox, sy + oy, 32, 32, Math.round(x - 16), Math.round(y - 16), 32, 32);
 }
-function drawPlotCrop(g, i, x, y, t) { const p = W.plots['p' + i]; if (!p || !p.c || i >= plotsUnlocked()) return; const C = CROPS[p.c]; const prog = Math.min(1, (now() - p.t) / (C.t * cropSpeed() * 1000)); drawCrop(g, x, y + 8, p.c, prog, t); }
-function plotsUnlocked() { if (!W) return 12; if (W.after) return 54; return Math.min(54, 12 + (level() - 1) * 4); }
+function drawPlotCrop(g, i, x, y, t) { const p = W.plots['p' + i]; if (!p || !p.c || !plotOpen(i)) return; const C = CROPS[p.c]; const prog = Math.min(1, (now() - p.t) / (C.t * cropSpeed() * 1000)); drawCrop(g, x, y + 8, p.c, prog, t); }
+function plotsUnlocked_v11() { if (!W) return 12; if (W.after) return 54; return Math.min(54, 12 + (level() - 1) * 4); }
 function plotLevel(i) { return Math.ceil((i - 12 + 1) / 4) + 1; }
 
 // ===================== MOTOR: TELA, JOGADOR, NPCs, LUZ =====================
@@ -2222,7 +2222,7 @@ function openMissions() {
   for (const m of list) (groups[m.ch] = groups[m.ch] || []).push(m);
   let h = storyHelpHtml() + `<p style="margin-top:0">Missões com <span class="tag c">Os dois juntos</span> só contam com os dois online e perto. As outras cada um faz quando quiser: o progresso é do casal.</p>`;
   for (const ch of Object.keys(groups).sort((a, b) => (a == 0 ? 99 : a) - (b == 0 ? 99 : b))) {
-    h += `<h3 style="margin:12px 0 6px">${ch == 0 ? 'Missões do dia (renovam todo dia)' : ch >= 18 ? '📖 Historinha: ' + CHAPTERS[ch] : ch >= 15 ? '⭐ Missões secundárias: ' + CHAPTERS[ch] : 'Capítulo ' + ch + ': ' + CHAPTERS[ch]}</h3>`;
+    h += `<h3 style="margin:12px 0 6px">${ch == 0 ? 'Missões do dia (renovam todo dia)' : ch >= 18 && ch < 28 ? '📖 Historinha: ' + CHAPTERS[ch] : ch >= 15 ? '⭐ Missões secundárias: ' + CHAPTERS[ch] : 'Capítulo ' + ch + ': ' + CHAPTERS[ch]}</h3>`;
     for (const m of groups[ch]) { const p = W.prog[m.id] || 0; h += `<div class="ms"><h4>${esc(m.t)}</h4><div>${tag(m)}${m.month !== undefined ? '<span class="tag d">' + MONTHS[m.month] + '</span>' : ''}</div><div style="margin-top:4px">${esc(m.d)}</div><small>Progresso ${p}/${m.n || 1} · Recompensa: ${m.xp} XP${m.$ ? ' e R$ ' + m.$ : ''}</small>${m.ch > 0 ? '<br>' + guideBtn(m) : ''}</div>`; }
   }
   const nextLocked = MISSIONS.filter(m => !W.done[m.id] && !m.after && m.lvl > level()).sort((a, b) => a.lvl - b.lvl)[0];
@@ -2238,7 +2238,7 @@ function paintIcons(root) { root.querySelectorAll('canvas[data-ic]').forEach(c =
 // ---------- horta ----------
 function plotAct(i) {
   const p = W.plots['p' + i];
-  if (i >= plotsUnlocked()) { toast('Esse canteiro libera no nível ' + plotLevel(i) + '.'); return; }
+  if (!plotOpen(i)) { plotLockMsg(i); return; }
   if (p && p.c) {
     const C = CROPS[p.c], left = C.t * cropSpeed() - (now() - p.t) / 1000;
     if (left > 0) { toast(IT[p.c].n + ': pronto em ' + fmtT(left)); return; }
@@ -2257,7 +2257,7 @@ function plotAct(i) {
   const b = openModal('Plantar no canteiro', `<p style="margin-top:0">Escolha a semente. Dica: segure o botão "Plantar em todos" pra encher os canteiros vazios.</p><div class="grid">${have.map(k => itemBtn(k, seedN(k) + ' sementes', `<small>Cresce em ${fmtT(CROPS[k].t)}</small><div class="row"><button class="pri" data-p="${k}">Plantar</button><button data-all="${k}">Plantar em todos</button></div>`)).join('')}</div>`);
   paintIcons(b);
   b.querySelectorAll('[data-p]').forEach(x => x.onclick = () => { plant(i, x.dataset.p); closeModal(); });
-  b.querySelectorAll('[data-all]').forEach(x => x.onclick = () => { const k = x.dataset.all; let c = 0; for (let j = 0; j < plotsUnlocked() && seedN(k) > 0; j++) { const q = W.plots['p' + j]; if (!q || !q.c) { plant(j, k, true); c++; } } toast('Plantou ' + c + ' de ' + IT[k].n); closeModal(); });
+  b.querySelectorAll('[data-all]').forEach(x => x.onclick = () => { const k = x.dataset.all; const c = plantAllOpen(k); toast('Plantou ' + c + ' de ' + IT[k].n); closeModal(); });
 }
 function plant(i, k, quiet) { seedAdd(k, -1); patch({ plots: { ['p' + i]: { c: k, t: now(), by: ME } } }); if (!quiet) sfx('plant'); ev('plant', { it: k }); }
 
@@ -6316,6 +6316,183 @@ const QUIPS = {
 };
 { const _hobby = hobby; hobby = function (k, txt, xp) { const q = QUIPS[k] && QUIPS[k][ME]; if (q && q.length && Math.random() < .6) txt = pick(q); return _hobby(k, txt, xp); }; }
 
+// ===================== O SÍTIO CRESCE: terrenos, padaria e máquinas (estilo Hay Day) =====================
+
+// ---------- terrenos à venda ----------
+const LAND = {
+  t1: { n: 'Fundo da horta', d: '+27 canteiros: as três últimas fileiras da horta.', lvl: 6, cost: 2500, sign: [9, 17] },
+  t2: { n: 'Terreno do leste', d: '+21 canteiros novos, do outro lado da estrada, perto do lago.', lvl: 10, cost: 6000, sign: [34, 16] }
+};
+const EAST = { x: 31, y: 15, w: 7, h: 3, first: 54 }; // canteiros 54..74
+function landOwned(id) { return !!(W && W.land && W.land[id]); }
+function plotsUnlocked() { if (!W) return 12; if (W.after || landOwned('t1')) return 54; return Math.min(27, 12 + (level() - 1) * 4); }
+function plotOpen(i) { return i < 54 ? i < plotsUnlocked() : landOwned('t2') && i < EAST.first + EAST.w * EAST.h; }
+function plotLockText(i) {
+  if (i >= 54) return 'à venda';
+  if (i >= 27 && !landOwned('t1') && !W.after) return level() >= LAND.t1.lvl ? 'à venda' : 'nível ' + LAND.t1.lvl;
+  return 'nível ' + plotLevel(i);
+}
+function plotLockMsg(i) {
+  if (i >= 54 || (i >= 27 && !landOwned('t1') && !W.after)) { openLand(); return; }
+  toast('Esse canteiro libera no nível ' + plotLevel(i) + '.');
+}
+function openPlots() { const L = []; for (let j = 0; j < plotsUnlocked(); j++) L.push(j); if (landOwned('t2')) for (let j = 0; j < EAST.w * EAST.h; j++) L.push(EAST.first + j); return L; }
+function landInit() {
+  if (!W || W.flags.landInit) return;
+  // quem já tinha mais de 27 canteiros (pelo nível ou plantado) ganha o fundo da horta de presente
+  const old = Math.min(54, 12 + (level() - 1) * 4); let used = false; for (let j = 27; j < 54; j++) if (W.plots['p' + j] && W.plots['p' + j].c) used = true;
+  patch({ flags: { landInit: 1 }, ...((old > 27 || used) ? { land: { t1: 'presente' } } : {}) });
+}
+function openLand(focus) {
+  let h = '<p style="margin-top:0">O sítio tá ficando bonito! Quando a fazenda cresce, dá pra comprar terreno e plantar mais.</p><div class="grid">';
+  for (const [id, L] of Object.entries(LAND)) {
+    const own = landOwned(id), lv = level() >= L.lvl;
+    h += `<div class="it"><b>${own ? '✅ ' : '🪧 '}${esc(L.n)}</b><small>${esc(L.d)}</small><small>${own ? 'É de vocês!' : 'Nível ' + L.lvl + ' · R$ ' + L.cost.toLocaleString('pt-BR')}</small>${own ? '' : `<button class="pri" data-land="${id}" ${lv ? '' : 'disabled'}>${lv ? 'Comprar' : '🔒 Nível ' + L.lvl}</button>`}</div>`;
+  }
+  const b = openModal('🪧 Terrenos à venda', h + '</div>');
+  b.onclick = e => { const x = e.target.closest('[data-land]'); if (!x) return; const L = LAND[x.dataset.land]; if (level() < L.lvl || landOwned(x.dataset.land) || !spend(L.cost)) return; patch({ land: { [x.dataset.land]: ME } }); sfx('win'); celebrate(); toast('🪧 Terreno comprado: ' + L.n + '!', 4000); ev('land', { it: x.dataset.land }); for (const k in staticCache) delete staticCache[k]; closeModal(); };
+}
+function drawSaleSign(g, x, y, t, txt) {
+  pxRect(g, x - 2, y - 26, 4, 26, '#6b4423');
+  pxRect(g, x - 22, y - 40, 44, 18, '#7a5134'); pxRect(g, x - 20, y - 38, 40, 14, '#f5e6c8');
+  g.fillStyle = '#b91c1c'; g.font = '700 8px Fredoka'; g.textAlign = 'center'; g.fillText(txt, x, y - 28);
+}
+function drawEastPlot(g, i, x, y, t) {
+  g.imageSmoothingEnabled = false; const p = W.plots['p' + i], wet = p && p.c && p.w, ox = wet ? 160 : 0, oy = winterArt() && !wet ? 128 : 0;
+  g.drawImage(ART.im.tilled_soil, 32 + ox, 32 + oy, 32, 32, Math.round(x - 16), Math.round(y - 16), 32, 32);
+}
+
+// ---------- padaria e máquinas ----------
+Object.assign(IT, {
+  paoqueijo: { n: 'Pão de queijo', ic: 'bread', c: '#f6d365', p: 70, food: 1 },
+  sonho: { n: 'Sonho de padaria', ic: 'bread', c: '#f7c59f', p: 95, food: 1, gift: 1 },
+  broa: { n: 'Broa de milho', ic: 'bread', c: '#e9c46a', p: 60, food: 1 },
+  cookie: { n: 'Cookie', ic: 'box', c: '#a0703f', p: 65, food: 1, gift: 1 },
+  rosca: { n: 'Rosca de laranja', ic: 'cake', c: '#f59e0b', p: 140, food: 1 },
+  manteiga: { n: 'Manteiga', ic: 'cheese', c: '#fde68a', p: 70 },
+  iogurte: { n: 'Iogurte de morango', ic: 'bottle', c: '#fbcfe8', p: 85, food: 1 },
+  doceleite: { n: 'Doce de leite', ic: 'bottle', c: '#c08040', p: 95, food: 1, gift: 1 },
+  sucolaranja: { n: 'Suco de laranja', ic: 'bottle', c: '#fb923c', p: 80, food: 1 },
+  sucouva: { n: 'Suco de uva', ic: 'bottle', c: '#7c3aed', p: 100, food: 1 },
+  sucomorango: { n: 'Suco de morango', ic: 'bottle', c: '#f43f5e', p: 90, food: 1 },
+  sucomelancia: { n: 'Suco de melancia', ic: 'bottle', c: '#ef4444', p: 120, food: 1 },
+  geleia: { n: 'Geleia de morango', ic: 'bottle', c: '#be123c', p: 130, food: 1, gift: 1 },
+  doceabobora: { n: 'Doce de abóbora', ic: 'bottle', c: '#f08a24', p: 120, food: 1 },
+  bombom: { n: 'Bombom de morango', ic: 'box', c: '#5a3220', p: 110, food: 1, gift: 1 },
+  mangada: { n: 'Doce de manga', ic: 'bottle', c: '#f2c14e', p: 140, food: 1 }
+});
+const MACH = {
+  padaria: { n: 'Padaria', e: '🥖', lvl: 7, cost: 2000, slots: 2, rec: {
+    pao: { need: { trigo: 2 }, t: 60, xp: 5, out: 3 },
+    paoqueijo: { need: { queijo: 1, ovo: 1, leite: 1 }, t: 120, xp: 8 },
+    broa: { need: { milho: 2, leite: 1 }, t: 120, xp: 8 },
+    cookie: { need: { trigo: 1, chocolate: 1, ovo: 1 }, t: 90, xp: 8 },
+    sonho: { need: { trigo: 2, ovo: 1, leite: 1 }, t: 180, xp: 11 },
+    rosca: { need: { trigo: 2, ovo: 2, laranja: 1 }, t: 240, xp: 15 } } },
+  laticinios: { n: 'Laticínios', e: '🧀', lvl: 12, cost: 3500, slots: 2, rec: {
+    queijo: { need: { leite: 2 }, t: 60, xp: 6 },
+    manteiga: { need: { leite: 3 }, t: 90, xp: 8 },
+    iogurte: { need: { leite: 2, morango: 1 }, t: 120, xp: 10 },
+    doceleite: { need: { leite: 3 }, t: 180, xp: 12 } } },
+  sucos: { n: 'Máquina de sucos', e: '🧃', lvl: 14, cost: 5000, slots: 2, rec: {
+    sucolaranja: { need: { laranja: 3 }, t: 90, xp: 9 },
+    sucomorango: { need: { morango: 3 }, t: 90, xp: 10 },
+    sucouva: { need: { uva: 3 }, t: 120, xp: 11 },
+    sucomelancia: { need: { melancia: 1 }, t: 150, xp: 13 } } },
+  doces: { n: 'Fábrica de doces', e: '🍬', lvl: 16, cost: 8000, slots: 2, rec: {
+    bombom: { need: { chocolate: 2, morango: 1 }, t: 120, xp: 12 },
+    geleia: { need: { morango: 4 }, t: 180, xp: 14 },
+    doceabobora: { need: { abobora: 1, leite: 1 }, t: 180, xp: 14 },
+    mangada: { need: { manga: 3 }, t: 240, xp: 17 } } }
+};
+const FACTORY = { x: 34, y: 13 }; // prédio "Padaria & Máquinas" no sítio
+function machOwned(id) { return !!(W && W.mach && W.mach[id] && W.mach[id].own); }
+function factoryOn() { return machOwned('padaria'); }
+function srcHint(k) {
+  if (IT[k] && IT[k].b) return 'compra no mercado';
+  if (CROPS[k]) return 'planta na horta';
+  return { ovo: 'galinheiro', leite: 'vaca do curral', laranja: 'pomar', manga: 'pomar', jabuticaba: 'pomar', mel: 'caixa de abelhas', queijo: 'Laticínios ou fogão' }[k] || 'produz no sítio';
+}
+function machReady() { let n = 0; for (const id in MACH) if (machOwned(id)) for (let s = 0; s < MACH[id].slots; s++) { const q = W.mach[id]['s' + s]; if (q && q.r && now() - q.t >= MACH[id].rec[q.r].t * 1000) n++; } return n; }
+function openFactory(tab) {
+  const ids = Object.keys(MACH); tab = tab && MACH[tab] ? tab : (ids.find(id => machOwned(id) && machHasReady(id)) || 'padaria');
+  const M = MACH[tab], own = machOwned(tab);
+  let h = `<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">${ids.map(id => `<button data-tab="${id}" class="${id === tab ? 'pri' : ''}">${MACH[id].e} ${esc(MACH[id].n)}${machOwned(id) ? '' : ' 🔒'}</button>`).join('')}</div>`;
+  if (!own) {
+    const lv = level() >= M.lvl;
+    h += `<div class="it"><b>${M.e} ${esc(M.n)}</b><small>Produz: ${Object.keys(M.rec).map(k => esc(IT[k].n)).join(', ')}.</small><small>Nível ${M.lvl} · R$ ${M.cost.toLocaleString('pt-BR')}</small><button class="pri" data-buy="${tab}" ${lv ? '' : 'disabled'}>${lv ? (tab === 'padaria' ? 'Construir a padaria' : 'Comprar a máquina') : '🔒 Libera no nível ' + M.lvl}</button></div>`;
+  } else {
+    const S = W.mach[tab]; h += '<div class="grid">';
+    for (let s = 0; s < M.slots; s++) { const q = S['s' + s]; if (q && q.r) { const left = M.rec[q.r].t - (now() - q.t) / 1000; h += `<div class="it"><div class="top"><canvas data-ic="${q.r}"></canvas><div><b>${esc(IT[q.r].n)}${(M.rec[q.r].out || 1) > 1 ? ' ×' + M.rec[q.r].out : ''}</b><br><small>${left > 0 ? 'Pronto em ' + fmtT(left) : 'Pronto!'}</small></div></div>${left <= 0 ? `<button class="pri" data-get="${s}">Pegar</button>` : ''}</div>`; } else h += `<div class="it"><b>Espaço ${s + 1}</b><small>Livre</small></div>`; }
+    h += '</div><h3>O que dá pra fazer</h3><div class="grid">';
+    const free = [...Array(M.slots).keys()].find(s => !(S['s' + s] && S['s' + s].r));
+    for (const [r, R] of Object.entries(M.rec)) {
+      const miss = Object.entries(R.need).filter(([k, n]) => invN(k) < n), can = !miss.length;
+      const buyable = miss.length && miss.every(([k]) => IT[k] && IT[k].b), cost = miss.reduce((a, [k, n]) => a + (IT[k].b || 0) * (n - invN(k)), 0);
+      h += `<div class="it"><div class="top"><canvas data-ic="${r}"></canvas><div><b>${esc(IT[r].n)}${(R.out || 1) > 1 ? ' ×' + R.out : ''}</b><br><small>${fmtT(R.t)} · vende por R$ ${IT[r].p * (R.out || 1)}</small></div></div>
+        <small>${Object.entries(R.need).map(([k, n]) => `<span style="${invN(k) >= n ? 'color:#16a34a' : 'color:#dc2626'}">${esc(IT[k].n)} ${invN(k)}/${n}</span>`).join(' · ')}</small>
+        ${miss.length ? `<small style="opacity:.75">Falta: ${miss.map(([k, n]) => esc(IT[k].n) + ' (' + srcHint(k) + ')').join(', ')}</small>` : ''}
+        ${can ? `<button class="pri" data-mk="${r}" ${free !== undefined ? '' : 'disabled'}>${free !== undefined ? 'Produzir' : 'Espaços cheios'}</button>` : buyable ? `<button data-fill="${r}">🛒 Comprar o que falta · R$ ${cost}</button>` : ''}</div>`;
+    }
+    h += '</div>';
+  }
+  const b = openModal('🏭 Padaria & Máquinas', h); paintIcons(b);
+  b.onclick = e => {
+    const x = e.target.closest('button'); if (!x) return;
+    if (x.dataset.tab) { openFactory(x.dataset.tab); return; }
+    if (x.dataset.buy) { const id = x.dataset.buy, Mb = MACH[id]; if (level() < Mb.lvl || machOwned(id) || !spend(Mb.cost)) return; patch({ mach: { [id]: { own: ME } } }); sfx('win'); celebrate(); toast(Mb.e + ' ' + Mb.n + ' é de vocês!', 3500); ev('build', { it: id }); for (const k in staticCache) delete staticCache[k]; openFactory(id); return; }
+    if (x.dataset.get !== undefined) { const q = W.mach[tab]['s' + x.dataset.get]; if (!q || !q.r) return; const r = q.r, R = M.rec[r]; if (now() - q.t < R.t * 1000) return; patch({ mach: { [tab]: { ['s' + x.dataset.get]: { r: '', t: 0 } } } }); invAdd(r, R.out || 1); addXp(R.xp); sfx('harvest'); ev('make', { it: r, k: tab }); openFactory(tab); return; }
+    if (x.dataset.fill) { const R = M.rec[x.dataset.fill], miss = Object.entries(R.need).filter(([k, n]) => invN(k) < n), cost = miss.reduce((a, [k, n]) => a + IT[k].b * (n - invN(k)), 0); if (!spend(cost)) return; for (const [k, n] of miss) invAdd(k, n - invN(k)); sfx('coin'); toast('Comprado o que faltava!'); openFactory(tab); return; }
+    if (x.dataset.mk) { const r = x.dataset.mk, R = M.rec[r], S = W.mach[tab], free = [...Array(M.slots).keys()].find(s => !(S['s' + s] && S['s' + s].r)); if (free === undefined || !Object.entries(R.need).every(([k, n]) => invN(k) >= n)) return; for (const [k, n] of Object.entries(R.need)) invAdd(k, -n); patch({ mach: { [tab]: { ['s' + free]: { r, t: now(), by: ME } } } }); sfx('plant'); toast('Produzindo: ' + IT[r].n); openFactory(tab); }
+  };
+}
+function machHasReady(id) { const M = MACH[id]; for (let s = 0; s < M.slots; s++) { const q = W.mach[id]['s' + s]; if (q && q.r && now() - q.t >= M.rec[q.r].t * 1000) return true; } return false; }
+function drawFactory(g, x, y, t) {
+  if (!factoryOn()) { drawSaleSign(g, x, y, t, level() >= MACH.padaria.lvl ? 'PADARIA?' : 'NÍVEL ' + MACH.padaria.lvl); return; }
+  const n = OBJ_IDX.shop_c0 ? 'shop_c0' : 'shop_b0', s = .5;
+  softShadow(g, x, y - 2, sprW(n) * s / 2, 5, .16); spr(g, n, x, y, .5, 1, s);
+  plaque(g, x, y - sprH(n) * s * .55, 'Padaria & Máquinas', 8);
+  const owned = Object.keys(MACH).filter(machOwned); owned.forEach((id, i) => { g.font = '13px sans-serif'; g.textAlign = 'center'; g.fillText(MACH[id].e, x - (owned.length - 1) * 9 + i * 18, y - sprH(n) * s - 4); });
+  if (machReady()) { const by = y - sprH(n) * s - 18 + Math.sin(t * 4) * 2; g.fillStyle = '#16a34a'; circ(g, x + 26, by, 8); g.fill(); g.fillStyle = '#fff'; g.font = '700 10px Fredoka'; g.fillText('✓', x + 26, by + 4); }
+  if (isNight()) { g.fillStyle = 'rgba(255,214,120,.3)'; g.fillRect(x - 12, y - 30, 14, 12); }
+}
+function addFarmGrowthObjects() {
+  const m = MAPS.farm;
+  // canteiros do terreno do leste
+  for (let r = 0; r < EAST.h; r++) for (let c = 0; c < EAST.w; c++) {
+    const i = EAST.first + r * EAST.w + c, px = EAST.x + c, py = EAST.y + r;
+    addObj(m, { x: tc(px), y: tc(py) + 10, plot: i, floor: 1, label: 'Canteiro', cond: () => landOwned('t2'), act: () => plotAct(i), draw: (g, t) => drawEastPlot(g, i, tc(px), tc(py), t), r: 20 });
+    addObj(m, { x: tc(px), y: tc(py) + 11, noBox: 1, cond: () => { const p = W.plots['p' + i]; return landOwned('t2') && !!(p && p.c); }, draw: (g, t) => drawPlotCrop(g, i, tc(px), tc(py), t) });
+  }
+  // o mato some de onde vira terreno ou prédio
+  const inRect = (o, x0, y0, x1, y1) => o.x >= tc(x0) && o.x < tc(x1) && o.y >= tc(y0) && o.y < tc(y1);
+  for (const o of m.objs) if (o.label === 'Cortar o mato') {
+    const c0 = o.cond || (() => true);
+    if (inRect(o, EAST.x - .5, EAST.y - .2, EAST.x + EAST.w + .5, EAST.y + EAST.h + .2)) o.cond = () => c0() && !landOwned('t2');
+    else if (inRect(o, FACTORY.x - 2, FACTORY.y - 2, FACTORY.x + 2, FACTORY.y + 1.5)) o.cond = () => c0() && !factoryOn();
+  }
+  // placas de terreno à venda
+  for (const [id, L] of Object.entries(LAND)) { const [sx, sy] = L.sign; addObj(m, { x: tc(sx), y: tc(sy) + 12, noBox: 1, r: 26, label: '🪧 ' + L.n + ' (à venda)', cond: () => !landOwned(id) && !(id === 't1' && W.after), act: () => openLand(), draw: (g, t) => drawSaleSign(g, tc(sx), tc(sy) + 12, t, 'À VENDA') }); }
+  // prédio da padaria e máquinas
+  const fx = tc(FACTORY.x), fy = tc(FACTORY.y) + 4;
+  addObj(m, { x: fx, y: fy, box: [64, 14], boxY: -6, r: 44, label: () => !factoryOn() ? '🪧 Terreno pra padaria' : machReady() ? 'Padaria & Máquinas: tem coisa pronta!' : 'Padaria & Máquinas', act: () => openFactory(), draw: (g, t) => drawFactory(g, fx, fy, t) });
+}
+// "Plantar tudo" também usa os canteiros do terreno novo
+function plantAllOpen(k) { let c = 0; for (const j of openPlots()) { if (seedN(k) <= 0) break; const q = W.plots['p' + j]; if (!q || !q.c) { plant(j, k, true); c++; } } return c; }
+
+// ---------- missões: o sítio cresce ----------
+Object.assign(CHAPTERS, { 28: 'O sítio cresce' });
+MISSIONS.push(
+  { id: 'fz_terreno', ch: 28, who: 'any', t: 'Mais terra pra plantar', d: 'Compre um terreno: toque na placa "À VENDA" na horta.', on: 'land', n: 1, lvl: 6, xp: 120, $: 0,
+    end: [['pietro', 'Piquituxa, compramos terra! Agora a gente é fazendeiro de verdade.'], ['ana', 'A gente já era. Agora a gente é fazendeiro com dívida.'], ['pietro', '...com muita alface pela frente.']] },
+  { id: 'fz_padaria', ch: 28, who: 'any', t: 'Cheirinho de pão', d: 'Construa a padaria no sítio (do lado direito da estrada, perto do lago).', on: 'build', it: 'padaria', n: 1, lvl: 7, xp: 150, $: 0,
+    end: [['ana', 'Uma padaria nossa! Eu quero sonho todo domingo.'], ['pietro', 'Sonho de padaria no Sítio Sonho Nosso. Faz sentido demais.']] },
+  { id: 'fz_fornada', ch: 28, who: 'any', t: 'Primeira fornada', d: 'Produza 5 coisas na padaria.', on: 'make', n: 5, lvl: 7, pre: 'fz_padaria', xp: 120, $: 150,
+    end: [['narr', 'A vila inteira sentiu o cheiro. A Dona Cida veio pedir a receita do pão de queijo.']] },
+  { id: 'fz_maquina', ch: 28, who: 'any', t: 'Fábrica de sonhos', d: 'Compre uma máquina na Padaria & Máquinas (Laticínios, Sucos ou Doces).', on: 'build', it: ['laticinios', 'sucos', 'doces'], n: 1, lvl: 12, pre: 'fz_padaria', xp: 250, $: 0,
+    end: [['pietro', 'Engenheiro feliz é engenheiro com máquina nova.'], ['ana', 'Só não vai desmontar pra "ver como funciona".'], ['pietro', '...só um pouquinho.']] }
+);
+
 // ===================== TUTORIAL GUIADO (bem passo a passo) =====================
 const TUT_INTRO = [
   ['🌻', 'Bem-vindo ao Sítio Sonho Nosso!', 'Esse é um jogo calmo: não tem como perder e nada é com pressa. Vá no seu tempo. Agora eu vou te mostrar tudo, bem devagarinho.'],
@@ -6536,8 +6713,8 @@ function worldReady() {
 function begin() {
   $('start').style.display = 'none'; paused = false;
   { const ow = typeof curWorldObj === 'function' && curWorldObj(); if (ow && ow.type === 'online' && !lsGet('meLock', null)) lsSet('meLock', ME); }
-  if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); addNatureObjects(); DEST.forEach(buildDest); addPeopleObjects(); addLifeObjects(); }
-  furnInit(); furnSync(true);
+  if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); addLoreObjects(); addNatureObjects(); DEST.forEach(buildDest); addPeopleObjects(); addLifeObjects(); addFarmGrowthObjects(); }
+  furnInit(); furnSync(true); try { landInit(); } catch (e) { }
   if (!W.flags.love0) patch({ love: (W.love || 0) + 1, flags: { love0: 1 } });
   if (!W.flags.colInit) { const c = {}; for (const ch of ['pietro', 'ana']) for (const k in (W.inv[ch] || {})) if (W.inv[ch][k] > 0 && IT[k]) c[k] = 1; patch({ col: c, flags: { colInit: 1 } }); }
   if (W.dogs.d0 && W.dogs.d0.breed === 'caramelo' && !W.flags.dachs) { patch({ dogs: { d0: { breed: 'salsicha' } }, flags: { dachs: 1 } }); }
