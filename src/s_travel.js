@@ -387,7 +387,7 @@ function buildDest(D) {
   buildTheme(m, D, TR);
   // lembrança escondida
   const [sx, sy] = D.souvAt;
-  addObj(m, { x: tc(sx), y: tc(sy) + 6, label: 'Algo brilhando...', act: () => souvAct(D), r: 30, cond: () => !W.done['tr_' + D.id + '_3'] && !(W.souv && W.souv[D.souv]), draw: (g, t) => drawSouvSpark(g, tc(sx), tc(sy) + 6, t) });
+  addObj(m, { x: tc(sx), y: tc(sy) + 6, label: 'Algo brilhando...', act: () => souvAct(D), r: 30, cond: () => !gotMine('v:' + D.id), draw: (g, t) => drawSouvSpark(g, tc(sx), tc(sy) + 6, t) });
   // passeio especial do lugar
   const S = D.spot; addObj(m, { x: tc(S.x), y: tc(S.y) + 6, label: S.label, act: () => spotAct(D), r: 36, box: S.act === 'f1' || S.act === 'swim' ? null : [26, 10], noDraw: S.act === 'f1' ? 1 : 0, draw: (g, t) => drawSpot(g, D, tc(S.x), tc(S.y) + 6, t) });
   m.spawn = { x: tc(3), y: tc(11) };
@@ -466,7 +466,7 @@ function stallAct(D) {
   $('stTake').onclick = () => { if (!spend(D.price)) return; invAdd(D.food, 1); sfx('coin'); toast(I.n + ' na mochila! (dá pra presentear ou vender)'); };
   $('stBack').onclick = closeModal;
 }
-function souvAct(D) {
+function souvAct_v11(D) {
   sfx('gift'); burst(player.x, player.y - 30, 'conf', 18);
   patch({ souv: { [D.souv]: 1 } }); addXp(10);
   say([['narr', 'Vocês acharam: ' + D.souv + '! Vai direto pra estante de lembranças.']], () => ev('souv', { it: D.id }));

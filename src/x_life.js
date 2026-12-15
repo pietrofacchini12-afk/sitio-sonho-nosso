@@ -71,8 +71,8 @@ const SECRETS = [
 ];
 const SECRET_AT = { farm0: 'meia', farm1: 'f1', farm2: 'chave', farm3: 'oculos', farm4: 'bilhete', town0: 'foto', town1: 'brig', town3: 'balao', town5: 'halter', town7: 'caixa' };
 const BUSH_NOPE = ['Só folhas... e uma joaninha. 🐞', 'Nada aqui. Mas a moita agradece o carinho.', 'Um grilo pulou na sua cara. Nada além disso.', 'Tinha uma borboleta dormindo. Ela foi embora ofendida.'];
-function secretsN() { return SECRETS.filter(s => W.sec && W.sec[s.id]).length; }
-function bushAct(key) {
+function secretsN_v11() { return SECRETS.filter(s => W.sec && W.sec[s.id]).length; }
+function bushAct_v11(key) {
   const sid = SECRET_AT[key], S = SECRETS.find(s => s.id === sid);
   sfx('tap'); burst(player.x, player.y - 30, 'spark', 6);
   if (!S) { toast(pick(BUSH_NOPE)); return; }
@@ -277,3 +277,110 @@ MISSIONS.push(
   TALE('h_distancia', 27, { t: 'Um ano em ligação', d: 'À noite (depois das 20h), vá ao píer do lago.', on: 'dock', hours: [20, 24], n: 1, lvl: 6, pre: 'e_porta', xp: 120, $: 60,
     end: [['ana', 'Neco, você lembra quanto tempo a gente ficou longe? Cada um numa cidade?'], ['pietro', 'Um ano. Um ano de ligação até dormir, de bom dia por mensagem, de contar os dias.'], ['ana', 'E de você fazendo palhaçada na câmera pra eu parar de chorar de saudade.'], ['pietro', 'Cara de palhaço eu tenho, então aproveitei.'], ['ana', 'Acho que foi por isso que a gente sonhou junto. A gente treinou um ano inteiro dormindo em ligação.'], ['pietro', 'Valeu cada quilômetro. E agora, cada dia perto vale por dois.']] })
 );
+
+// ---------- cada um pega o seu: coletáveis e cenas individuais valem por jogador ----------
+// W.got[pietro|ana]['tipo:id'] = quando pegou. O que é "em conjunto" (missões coop) continua valendo pros dois.
+function gotMine(k) { return !!(W && W.got && W.got[ME] && W.got[ME][k]); }
+function setGot(k) { patch({ got: { [ME]: { [k]: now() } } }); }
+
+// momentos do casal (corações): cada um vê o seu
+function momentReady(M) { return loveScore() >= M.need && !gotMine('m:' + M.id); }
+function playMoment(M) { setGot('m:' + M.id); patch({ moments: { [M.id]: now() } }); playCutscene('m_' + M.id); }
+
+// segredos nas moitas: cada um acha o seu
+function secretsN() { return SECRETS.filter(s => gotMine('s:' + s.id)).length; }
+function bushAct(key) {
+  const sid = SECRET_AT[key], S = SECRETS.find(s => s.id === sid);
+  sfx('tap'); burst(player.x, player.y - 30, 'spark', 6);
+  if (!S) { toast(pick(BUSH_NOPE)); return; }
+  if (gotMine('s:' + S.id)) { toast(S.e + ' Aqui foi onde você achou: ' + S.n); return; }
+  setGot('s:' + S.id); patch({ sec: { [S.id]: (W.sec && W.sec[S.id]) || ME } }); addXp(15); earn(20); if (S.fx) S.fx();
+  const n = secretsN(); let extra = '';
+  if ((S.id === 'chave' && gotMine('s:caixa')) || (S.id === 'caixa' && gotMine('s:chave'))) extra = '<p>🗝️📦 <b>A chavinha abre a caixinha!</b> Dentro tem duas alianças de papel e um bilhete: <i>"Pra sempre começa todo dia."</i></p>';
+  if (n === SECRETS.length && !W.flags['secAll_' + ME]) { patch({ love: (W.love || 0) + 3, flags: { ['secAll_' + ME]: 1 } }); earn(300); extra += '<p>💞 <b>Você achou todos os segredos!</b> +R$ 300 e +3 corações.</p>'; celebrate(); }
+  const o = CH[CH[ME].other], bothHave = W.got && W.got[CH[ME].other] && W.got[CH[ME].other]['s:' + S.id];
+  openModal(S.e + ' Segredo encontrado!', `<p style="font-size:18px;margin-top:0"><b>${esc(S.n)}</b></p><p>${esc(S.d)}</p>${extra}<p style="opacity:.7">Segredos: ${n}/${SECRETS.length}. ${bothHave ? esc(o.name) + ' também já achou esse.' : esc(o.name) + ' ainda não achou esse. Cada um acha o seu!'}</p>`);
+}
+
+// páginas do Diário: cada um pega a sua (o diário do casal soma as dos dois)
+function pageVisible(P) {
+  if (P.gift || gotMine('p:' + P.id)) return false;
+  if (P.lvl && level() < P.lvl) return false;
+  if (P.pre && !W.done[P.pre]) return false;
+  if (P.night && !isNight()) return false;
+  return true;
+}
+function givePage(id, silent) {
+  if (gotMine('p:' + id)) return; const P = PAGES.find(p => p.id === id);
+  setGot('p:' + id); const first = !W.pages[id]; if (first) patch({ pages: { [id]: ME } });
+  addXp(15); sfx('gift'); ev('page', { it: id });
+  if (!silent) say([['narr', 'Página do Diário do Sonho: "' + P.t + '"'], ['narr', P.txt]]);
+  toast('Diário do Sonho: ' + pagesN() + '/24 páginas');
+}
+
+// lembranças escondidas nas viagens: cada um acha a sua
+function souvAct(D) {
+  if (gotMine('v:' + D.id)) return;
+  sfx('gift'); burst(player.x, player.y - 30, 'conf', 18);
+  setGot('v:' + D.id); patch({ souv: { [D.souv]: 1 } }); addXp(10);
+  say([['narr', 'Você achou: ' + D.souv + '! Vai direto pra estante de lembranças.']], () => ev('souv', { it: D.id }));
+}
+
+// cenas de missão que o outro completou: quem não estava junto também assiste depois
+function endSeenAll() { return lsGet('endSeen_' + ME, null); }
+function endSeenInit() { if (endSeenAll() === null) { const s = {}; for (const id in (W.done || {})) s[id] = 1; lsSet('endSeen_' + ME, s); } }
+function endSeenMark(id) { const s = endSeenAll() || {}; s[id] = 1; lsSet('endSeen_' + ME, s); }
+let endReplayT = 0;
+function endReplayTick() {
+  if (!W || !W.done || csOn || paused || dlgOpen() || $('modal').style.display === 'flex' || (typeof TUT !== 'undefined' && TUT)) return;
+  if (performance.now() - endReplayT < 2500) return; endReplayT = performance.now();
+  if (endSeenAll() === null) { endSeenInit(); return; }
+  const seen = endSeenAll(), by = W.doneBy || {};
+  const m = MISSIONS.find(q => W.done[q.id] && !seen[q.id] && by[q.id] && by[q.id] !== ME && (q.end || q.cut));
+  if (!m) return;
+  endSeenMark(m.id);
+  const o = CH[by[m.id]] ? CH[by[m.id]].name : 'Seu amor';
+  toast('🎬 ' + o + ' viveu "' + m.t + '". Olha como foi!', 3500);
+  const after = () => { if (m.cut) playCutscene(m.cut, true); };
+  setTimeout(() => { if (m.end) say(m.end.map(([s, x, oo]) => [s || by[m.id], x, oo]), after); else after(); }, 900);
+}
+setInterval(() => { try { endReplayTick(); houseTourTick(); } catch (e) { } }, 1000);
+
+// ---------- tour rápido da casa e do modo Decorar (cutscene) ----------
+function furnAt(id, dy = 0) { const D = FURN_CORE[id]; const [dx, ddy] = furnShift(id); return [D[1] + dx, D[2] + ddy + dy]; }
+CUTS.casaTour = function () {
+  const H = MAPS.house; const [bx, by] = furnAt('c_bed', 30); const { P, A } = coupleActors(bx, by, { dir: 0 });
+  const sc = mapScene(H, [P, A], { bg: '#1b1020' });
+  const stop = (id, sp, txt, z = 2.4, dy = -10) => ({ sp, txt, minT: .6, enter: () => { const [x, y] = furnAt(id); P.x = x + 22; A.x = x - 22; P.y = A.y = y + 30; P.dir = A.dir = 0; CS.target = [x, y + dy, z]; }, upd: () => { const t = CS.target; camTo(t[0], t[1], t[2], .06); } });
+  return [
+    { enter: () => { useScene(sc); camSet(H.w * TS / 2, H.h * TS / 2, 1); CS.fade = 1; CS.fadeTo = 0; }, big: 'Tour da casa', auto: 2.5, minT: 1 },
+    stop('c_bed', 'ana', 'Aqui é o quarto. Na cama dá pra dormir e passar a noite (e tem cena especial à noite, os dois juntos).'),
+    stop('c_closet', 'pietro', 'O closet! Aqui você troca de roupa e salva até 8 looks.'),
+    stop('c_tub', 'narr', 'O banheiro. Ninguém vai olhar, prometo.'),
+    stop('c_easel', 'ana', 'O ateliê: no cavalete a gente pinta quadros pra pendurar na parede.'),
+    stop('c_pc', 'pietro', 'Home office: dá pra trabalhar no computador e ganhar um dinheirinho.'),
+    stop('c_tv', 'pietro', 'A TV da sala: videogame, F1 e filme com pipoca.'),
+    stop('c_books', 'ana', 'A estante: ler um livro conta pras missões (e tem coisa guardada entre as páginas...).'),
+    stop('c_stove', 'ana', 'A cozinha! No fogão a gente cozinha: sushi, bolo, churrasco, omelete...'),
+    stop('c_table', 'pietro', 'E na mesa a gente come junto. Comer juntinho dá coração pro casal.'),
+    { sp: 'narr', txt: 'Quer mudar tudo de lugar? Toque em 🛋 Decorar aqui dentro de casa. Pra rever este tour: Menu → 🏠 Tour da casa.', minT: .6, upd: () => camTo(H.w * TS / 2, H.h * TS / 2, 1.1, .05) }
+  ];
+};
+CUTS.decoTour = function () {
+  const H = MAPS.house; const [sx, sy] = furnAt('c_sofa'); const { P, A } = coupleActors(sx, sy + 34, { dir: 0 });
+  const sc = mapScene(H, [P, A], { bg: '#1b1020' });
+  const at = (id, z, txt, sp = 'narr') => ({ sp, txt, minT: .6, enter: () => { const [x, y] = furnAt(id); CS.target = [x, y - 10, z]; }, upd: () => { const t = CS.target; camTo(t[0], t[1], t[2], .06); } });
+  return [
+    { enter: () => { useScene(sc); camSet(sx, sy, 1.4); CS.fade = 1; CS.fadeTo = 0; }, big: 'Como decorar a casa', auto: 2.5, minT: 1 },
+    at('c_sofa', 2.6, 'Toque num móvel pra escolher. Aparece: ✋ Mover, ↔ Espelhar, 📦 Guardar, 💰 Vender e ↩ Lugar original.'),
+    at('c_rug', 2.2, 'Com ✋ Mover, arraste o móvel com o dedo (ou o mouse) e toque em ✔ Colocar.'),
+    at('c_xmas', 2.2, 'Embaixo fica a loja de móveis: escolha um, ponha onde quiser e toque em ✔ Comprar.'),
+    at('c_bed', 1.6, 'Cada cômodo bem montado dá estrelas pra casa ⭐. Mais estrelas, mais bonito o lar de vocês.', 'ana'),
+    { sp: 'pietro', txt: 'Não tem como estragar: ↩ Lugar original volta tudo como era. Quando terminar, toque em ✔ Pronto.', minT: .6, upd: () => camTo(H.w * TS / 2, H.h * TS / 2, 1.1, .05) }
+  ];
+};
+function houseTourTick() {
+  if (!W || !curMap || curMap.id !== 'house' || csOn || paused || dlgOpen() || (typeof TUT !== 'undefined' && TUT)) return;
+  if (!gotMine('t:casa')) { setGot('t:casa'); playCutscene('casaTour'); }
+}
+{ const _openDeco = openDeco; openDeco = function () { if (!gotMine('t:deco') && !csOn) { setGot('t:deco'); playCutscene('decoTour'); if (CS) CS.restore.push(() => setTimeout(() => _openDeco(), 300)); return; } return _openDeco(); }; }

@@ -110,8 +110,8 @@ const MOMENTS = [
 ];
 function loveScore() { return (W.love || 0); }
 function addLove(n, why) { if (!W) return; const b = loveScore(); patch({ love: b + n }); const nx = MOMENTS.find(M => M.need > b && M.need <= b + n); floatText('+' + n + ' 💞', '#ff9ecf'); if (nx) setTimeout(() => toast('💞 Novo momento do casal: "' + nx.n + '"! ' + nx.d + ' Procure o coração.', 5000), 800); }
-function momentReady(M) { return loveScore() >= M.need && !(W.moments && W.moments[M.id]); }
-function playMoment(M) { patch({ moments: { [M.id]: now() } }); playCutscene('m_' + M.id); }
+function momentReady_v11(M) { return loveScore() >= M.need && !(W.moments && W.moments[M.id]); }
+function playMoment_v11(M) { patch({ moments: { [M.id]: now() } }); playCutscene('m_' + M.id); }
 function drawLoveHeart(g, x, y, t) {
   const by = y - 14 + Math.sin(t * 2.4) * 3;
   g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,120,170,.25)'; circ(g, x, by, 14 + Math.sin(t * 4) * 2); g.fill(); g.globalCompositeOperation = 'source-over';

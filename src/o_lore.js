@@ -29,14 +29,14 @@ const PAGES = [
   { id: 24, gift: 'gato', t: 'A última página', txt: '"O sonho não acaba quando vocês acordam. Ele espera. Cada vez que vocês escolhem um ao outro, a Vila Aurora acende mais uma luz no céu." Assinado: Sr. Bigode, guardião.' }
 ];
 function pagesN() { return W && W.pages ? Object.keys(W.pages).length : 0; }
-function pageVisible(P) {
+function pageVisible_v11(P) {
   if (P.gift || W.pages[P.id]) return false;
   if (P.lvl && level() < P.lvl) return false;
   if (P.pre && !W.done[P.pre]) return false;
   if (P.night && !isNight()) return false;
   return true;
 }
-function givePage(id, silent) {
+function givePage_v11(id, silent) {
   if (W.pages[id]) return; const P = PAGES.find(p => p.id === id);
   patch({ pages: { [id]: ME } }); addXp(15); sfx('gift'); ev('page', { it: id });
   if (!silent) say([['narr', 'Página do Diário do Sonho: "' + P.t + '"'], ['narr', P.txt]]);

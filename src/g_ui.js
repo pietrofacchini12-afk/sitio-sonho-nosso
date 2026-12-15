@@ -101,7 +101,7 @@ function ev(on, data = {}) {
   }
 }
 function completeMission(m) {
-  patch({ done: { [m.id]: now() }, prog: { [m.id]: m.n || 1 } });
+  patch({ done: { [m.id]: now() }, doneBy: { [m.id]: ME }, prog: { [m.id]: m.n || 1 } }); try { endSeenMark(m.id); } catch (e) { }
   sfx('win'); celebrate();
   toast('Missão concluída: ' + m.t + (m.$ ? ' · +R$ ' + m.$ : '') + ' · +' + m.xp + ' XP', 4000);
   if (m.$) earn(m.$); addXp(m.xp);
