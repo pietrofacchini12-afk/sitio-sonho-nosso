@@ -4523,9 +4523,9 @@ ACH.push(
 
 // ---------- construir os mapas ----------
 function buildDest(D) {
-  const W_ = 40, H_ = 27, m = mkMap(D.id, W_, H_, T.GRASS);
+  const W_ = D.w || 56, H_ = 27, m = mkMap(D.id, W_, H_, T.GRASS);
   m.name = D.n + ', ' + D.pais.replace(/ \(.*\)/, ''); m.abroad = 1; m.snow = D.snow ? 1 : 0;
-  m.rect(0, 10, 39, 12, T.PATH); m.rect(16, 7, 23, 17, T.STONE);
+  m.rect(0, 10, W_ - 1, 12, T.PATH); m.rect(16, 7, 23, 17, T.STONE);
   for (let x = 0; x < W_; x++) { m.block(x, 0, x, 0); m.block(x, H_ - 1, x, H_ - 1); } m.block(0, 0, 0, H_ - 1); m.block(W_ - 1, 0, W_ - 1, H_ - 1);
   const treeK = D.snow ? 1 : 0;
   const TR = (x, y, k = treeK, s = 0) => addObj(m, { x: tc(x), y: tc(y) + 10, box: [18, 10], draw: (g, t) => (D.theme === 'vinhas' || D.theme === 'lavanda') && k === 9 ? spr(g, winterArt() ? 'wcypress' : 'cypress', tc(x), tc(y) + 12, .5, 1) : D.theme === 'jardim' && k === 8 ? (softShadow(g, tc(x) + 3, tc(y) + 8, 24, 8, .2), spr(g, 'ipeP_' + ['oak1', 'oak2', 'bushTree'][s % 3], tc(x), tc(y) + 12, .5, 1, .9)) : drawTree(g, tc(x), tc(y) + 10, t, k, x * 7 + y + s) });
@@ -6546,7 +6546,7 @@ function openVisit() {
     const h = `<p style="margin-top:0"><b>${esc(N.n)}</b> precisa de:</p><p>${Object.entries(v.need).map(([k, n]) => `<span style="${invN(k) >= n ? 'color:#16a34a' : 'color:#dc2626'}">${esc(IT[k].n)} ${invN(k)}/${n}</span> <small style="opacity:.7">(${srcHint(k)})</small>`).join('<br>')}</p><p>Paga: <b>R$ ${v.$}</b> · +${v.xp} XP · +1 💞</p><p style="opacity:.7;font-size:13px">Fica aqui mais uns ${Math.max(1, Math.round((v.until - now()) / 60000))} min.</p><div class="row"><button class="pri" id="vGive" ${ok ? '' : 'disabled'}>Entregar</button><button id="vNo">Agora não</button></div>`;
     const b = openModal('🚶 Pedido de ' + N.n, h);
     $('vNo').onclick = () => closeModal();
-    $('vGive').onclick = () => { if (!visitOn() || !Object.entries(v.need).every(([k, n]) => invN(k) >= n)) return; for (const [k, n] of Object.entries(v.need)) invAdd(k, -n); const npc = v.npc; patch({ visit: { npc: '' }, love: (W.love || 0) + 1 }); earn(v.$); soldAdd(v.$); addXp(v.xp); sfx('coin'); closeModal(); ev('visit', { it: npc }); say([[npc, VISITORS[npc].bye]]); placeNPCs(); };
+    $('vGive').onclick = () => { if (!visitOn() || !Object.entries(v.need).every(([k, n]) => invN(k) >= n)) return; for (const [k, n] of Object.entries(v.need)) invAdd(k, -n); const npc = v.npc; patch({ visit: { npc: '' }, love: (W.love || 0) + 1 }); earn(v.$); soldAdd(v.$); addXp(v.xp); sfx('coin'); closeModal(); ev('visit', { it: npc }); visitStory(npc); placeNPCs(); };
   });
 }
 { const _place = placeNPCs; placeNPCs = function () { _place(); if (curMap && curMap.id === 'farm' && visitOn() && NPCS[W.visit.npc]) { const x = tc(25), y = tc(11) + 6; npcs.push({ id: W.visit.npc, visitor: 1, x, y, hx: x, hy: y, dir: 0, moving: false, wait: 2, tx: 0, ty: 0 }); } }; }
@@ -7315,6 +7315,436 @@ Object.assign(CUTS, {
       ['pietro', 'Piquituxa. Promete que a gente volta aqui todo verão?'], ['ana', 'Todo verão, todo feriado e todo dia que der.'],
       ['narr', 'E o sol sumiu no mar, devagar, como quem não queria ir embora também.']] }])
 });
+
+// ===================== v14.2: viagens a dois (1ª vez só juntos e prontos), lugares maiores, Roma e Noronha =====================
+Object.assign(IT, {
+  carbonara: { n: 'Carbonara', ic: 'plate', c: '#ffe082', p: 85, food: 1, gift: 1 },
+  peixetelha: { n: 'Peixe na telha', ic: 'plate', c: '#ff8a65', p: 80, food: 1, gift: 1 },
+  postal: { n: 'Cartão-postal', ic: 'box', c: '#90caf9', p: 15, gift: 1 }
+});
+Object.assign(MARKS, {
+  coliseu(g, cx, b) {
+    const c = '#d8c39a', d = '#b49a6c';
+    g.fillStyle = shade(c, -.06); g.beginPath(); g.ellipse(cx, b - 70, 110, 80, 0, Math.PI, 0); g.fill();
+    for (let row = 0; row < 3; row++) { const y = b - 30 - row * 42, w = 220 - row * 14; R_(g, cx - w / 2, y - 40, w, 40, row % 2 ? c : shade(c, .04)); R_(g, cx - w / 2, y - 40, w, 3, d); for (let i = 0; i < 9 - row; i++) { const ax = cx - w / 2 + 10 + i * (w - 20) / (9 - row); g.fillStyle = '#5b4a36'; g.beginPath(); g.moveTo(ax, y - 4); g.lineTo(ax, y - 26); g.arc(ax + 7, y - 26, 7, Math.PI, 0); g.lineTo(ax + 14, y - 4); g.fill(); } }
+    g.fillStyle = shade(c, -.15); g.beginPath(); g.moveTo(cx + 80, b - 156); g.lineTo(cx + 110, b - 120); g.lineTo(cx + 110, b - 30); g.lineTo(cx + 90, b - 30); g.fill();
+  },
+  morro(g, cx, b) {
+    for (const [dx, h, w] of [[-50, 170, 80], [50, 150, 74]]) { g.fillStyle = '#4e7d3a'; g.beginPath(); g.moveTo(cx + dx - w, b); g.quadraticCurveTo(cx + dx - w * .4, b - h * 1.25, cx + dx, b - h); g.quadraticCurveTo(cx + dx + w * .5, b - h * 1.1, cx + dx + w, b); g.fill(); g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.moveTo(cx + dx, b - h); g.quadraticCurveTo(cx + dx + w * .5, b - h * 1.1, cx + dx + w, b); g.lineTo(cx + dx + 8, b); g.fill(); }
+    g.fillStyle = '#c9a66b'; g.fillRect(cx - 140, b - 8, 280, 8);
+  }
+});
+const NEW_DEST = [
+  { id: 'noronha', n: 'Fernando de Noronha', pais: 'Brasil', lvl: 4, cost: 420, st: 'branca', mark: 'morro', markN: 'Morro Dois Irmãos', food: 'peixetelha', price: 22, aw: '#00897b', souv: 'Conchinha da Baía do Sancho', back: 'cliffs', theme: 'mar', sky: ['#7fd3ff', '#fff3d6'], souvAt: [37, 18],
+    npc: [{ id: 'zeca', n: 'Seu Zeca', x: 20, y: 14, look: { old: 1, skin: '#8d5524', hair: 'raspado', hairC: '#eee', beard: 'barba', top: 'camiseta', topC: '#00897b', bot: 'bermuda', botC: '#37474f', shoe: 'sandalia', shoeC: '#3e2723', hat: 'chapeu', hatC: '#d7b46a' }, lines: ['Bem-vindos à ilha mais bonita do Brasil, meus filhos!', 'Aqui tartaruga tem preferência. Até na fila do peixe.'] },
+      { id: 'iara', n: 'Iara', x: 30, y: 17, look: { body: 'f', skin: '#a26a42', hair: 'cacheadolongo', hairC: '#1b1b1b', top: 'camiseta', topC: '#ffeb3b', bot: 'bermuda', botC: '#00897b', shoe: 'sandalia', shoeC: '#111' }, lines: ['Sou guia de mergulho. Quer ver tartaruga de pertinho? É ali no mar!', 'Fim de tarde, todo mundo vai pro forte ver o sol sumir.'] }],
+    talk: [['zeca', 'Sabiam que a ilha só deixa entrar um tanto de gente por vez? É pra natureza respirar.'], ['zeca', 'Golfinho rotador aparece toda manhã na baía. Rodopiando, feito casal dançando forró.'], ['ana', 'Neco. NECO. Golfinho. Tartaruga. Praia. Eu tô no paraíso.'], ['pietro', 'Eu sabia que ia ser seu lugar preferido. Tô contando: você falou "paraíso" onze vezes desde o barco.']],
+    spot: { x: 26, y: 20, label: 'Mergulho com tartarugas', act: 'swim', lines: [['narr', 'Máscara, snorkel e silêncio. Uma tartaruga enorme passa nadando devagar do lado da Ana Julia.'], ['ana', '(saindo da água) ELA OLHOU PRA MIM! Neco, ela olhou pra mim!']] },
+    photo: [['ana', 'Neco, foto com o Morro Dois Irmãos atrás. Dois irmãos... e dois apaixonados.'], ['pietro', 'Esse trocadilho foi horrível e eu amei.'], ['narr', 'Clique! A foto vai pro álbum do casal.']],
+    arrive: [['narr', 'O trem dos sonhos parou num lugar que nenhum trem chega: uma ilha no meio do Atlântico.'], ['ana', 'NÃO. ACREDITO. Fernando de Noronha?!'], ['pietro', 'Surpresa, Piquituxa. Eu sei que praia é o seu lugar.'], ['ana', 'Neco, eu vou chorar.'], ['pietro', 'Pode chorar. Mas passa protetor antes.'], ['narr', 'A água era tão clara que dava pra ver os peixinhos do píer.']] },
+  { id: 'roma', n: 'Roma', pais: 'Itália (Lácio)', lvl: 5, cost: 520, st: 'toscana', mark: 'coliseu', markN: 'Coliseu', food: 'carbonara', price: 24, aw: '#b23a2a', souv: 'Moedinha da Fontana di Trevi', back: 'hills', theme: 'roma', sky: ['#9ecfff', '#ffe6c2'], souvAt: [36, 22],
+    npc: [{ id: 'giuseppe', n: 'Seu Giuseppe', x: 20, y: 14, look: { old: 1, skin: '#e9b48a', hair: 'calvo', hairC: '#ddd', beard: 'bigode', top: 'social', topC: '#f5f5f5', bot: 'social', botC: '#3e2723', shoe: 'tenis', shoeC: '#3e2723', hat: 'chapeu', hatC: '#3e2723' }, lines: ['Benvenuti a Roma, ragazzi! Roma não foi feita num dia, e não se conhece num dia.', 'Carbonara de verdade não leva creme. Se alguém botar creme, me chama.'] },
+      { id: 'francesca', n: 'Francesca', x: 31, y: 20, look: { body: 'f', skin: '#f6cfa8', hair: 'ondulado', hairC: '#5d4037', len: .9, top: 'vestido', topC: '#b23a2a', bot: 'saia', botC: '#b23a2a', shoe: 'salto', shoeC: '#111' }, lines: ['Jogue a moeda na Fontana de costas, com a mão direita por cima do ombro esquerdo. É a regra!', 'Uma moeda: você volta pra Roma. Duas: você se apaixona. Três: você casa.'] }],
+    talk: [['giuseppe', 'Aquilo ali é o Coliseu. Quase dois mil anos de pé. Cabiam cinquenta mil pessoas.'], ['pietro', 'Cinquenta mil... sem concreto armado. Piquituxa, eu tô emocionado de verdade.'], ['ana', 'O Império Romano de novo, Neco?'], ['pietro', 'Eu penso no Império Romano TODO DIA. Agora eu tô DENTRO dele.'], ['giuseppe', 'Ah, o rapaz é dos bons. Vou contar a história dos gladiadores pra ele, tem uma hora?'], ['ana', 'Ele tem a vida inteira, Seu Giuseppe.']],
+    spot: { x: 27, y: 21, label: 'Fontana di Trevi', act: 'trevi', lines: [['narr', 'Vocês viram de costas pra fonte. Uma moeda cada, por cima do ombro.'], ['ana', 'Eu joguei três.'], ['pietro', 'Três é casar. A gente já é casado.'], ['ana', 'Então é pra casar de novo. Com você. De novo.']] },
+    photo: [['pietro', 'Piquituxa, foto no Coliseu. É o dia mais feliz da minha vida.'], ['ana', 'Mais feliz que o nosso casamento?'], ['pietro', '...empate técnico. Mas você tá na foto, então ganha.'], ['narr', 'Clique! A foto vai pro álbum do casal.']],
+    arrive: [['narr', 'O trem dos sonhos apitou entre ruínas, cúpulas e cheiro de café.'], ['pietro', 'Isso é... isso é ROMA.'], ['ana', 'Neco, você tá tremendo.'], ['pietro', 'Piquituxa, eu penso no Império Romano todo dia. TODO DIA. E agora eu tô aqui. Com você.'], ['ana', 'Eu sei, amor. Eu planejei essa viagem só pra ver essa sua cara.'], ['pietro', 'Que cara?'], ['ana', 'Essa. De criança na loja de brinquedo.'], ['narr', 'Uma vespa passou buzinando. Um senhor de chapéu acenou da praça.']] }
+];
+const ARRIVE = {
+  obidos: [['narr', 'Muralhas de pedra, casinhas brancas com faixa azul, flores em todas as janelas.'], ['ana', 'Neco, parece cidade de livro de conto de fadas.'], ['pietro', 'É que é. Uma vila inteira dentro de uma muralha.'], ['ana', 'E tem livraria dentro de igreja! Tchau, eu moro aqui agora.']],
+  sangimignano: [['narr', 'Torres altas de pedra apontando pro céu da Toscana. Cheiro de pão e de vinho.'], ['pietro', 'Catorze torres medievais. Piquituxa, você sabe o que isso significa pra um engenheiro?'], ['ana', 'Que você vai medir todas?'], ['pietro', 'Que eu vou medir todas.']],
+  positano: [['narr', 'Casinhas coloridas penduradas no penhasco, descendo até o mar azul.'], ['ana', 'Neco... isso é real?'], ['pietro', 'É sonho. Mas a gente tá junto, então conta como real.'], ['ana', 'Praia E Itália. Você me conhece.']],
+  gordes: [['narr', 'Uma vila de pedra no alto do morro e campos de lavanda até onde a vista alcança.'], ['ana', 'O cheiro, Neco! Cheiro de lavanda no ar inteiro!'], ['pietro', 'Vou te comprar um saquinho de lavanda pra cada gaveta da casa.'], ['ana', 'A gente tem muitas gavetas.'], ['pietro', 'Eu sei. Eu montei todas.']],
+  grindelwald: [['narr', 'Montanhas de neve, chalés de madeira e um sino de vaca tocando lá longe.'], ['pietro', 'Piquituxa, tá frio.'], ['ana', 'Vem cá que eu te esquento.'], ['pietro', 'Tá muito frio. Vou precisar de muito abraço.'], ['ana', 'Espertinho.']],
+  oia: [['narr', 'Casinhas brancas e cúpulas azuis sobre o mar da Grécia. O vento cheira a sal.'], ['ana', 'É igual as fotos que eu salvava quando a gente namorava de longe.'], ['pietro', 'Você mandava todas pra mim com a legenda "um dia".'], ['ana', 'E hoje é o dia.']],
+  kyoto: [['narr', 'Templos de madeira, lanternas vermelhas e pétalas de cerejeira voando devagar.'], ['ana', 'Neco, que silêncio bonito.'], ['pietro', 'Até o vento aqui é educado.'], ['ana', 'Vamos andar de mãos dadas e não falar nada um pouquinho?'], ['pietro', 'Vamos.']],
+  montecarlo: [['narr', 'Iates, prédios elegantes e... aquilo é uma curva de Fórmula 1?'], ['pietro', 'PIQUITUXA. É A CURVA DO GRAND HOTEL.'], ['ana', 'Respira, Neco.'], ['pietro', 'Eu tô respirando! Tô respirando muito!'], ['ana', 'Eu sabia que ia valer a pena só pra ver você assim.']]
+};
+for (const D of NEW_DEST) { DEST.push(D); DEST_ID[D.id] = D; ARRIVE[D.id] = D.arrive; for (const N of D.npc) { NPCS[N.id] = { n: N.n, look: N.look, s: N.look.old ? .95 : 1, map: D.id, x: N.x, y: N.y }; NPC_LINES[N.id] = N.lines; } }
+for (const D of NEW_DEST) {
+  const c = () => !!W.trips[D.id], k = 'tr_' + D.id + '_';
+  MISSIONS.push(
+    { id: k + 1, ch: 14, who: 'any', t: D.n + ': conhecer o lugar', d: 'Converse com ' + D.npc[0].n + ' na praça de ' + D.n + '.', on: 'talk', it: D.npc[0].id, n: 1, lvl: D.lvl, xp: 60, $: 40, cond: c, end: D.talk },
+    { id: k + 2, ch: 14, who: 'any', t: D.n + ': sabor local', d: 'Coma ' + IT[D.food].n + ' na barraquinha da praça.', on: 'eat', it: D.food, n: 1, lvl: D.lvl, xp: 50, $: 20, cond: c },
+    { id: k + 3, ch: 14, who: 'any', t: D.n + ': lembrança escondida', d: 'Tem uma lembrança brilhando em algum canto de ' + D.n + '. Ache!', on: 'souv', it: D.id, n: 1, lvl: D.lvl, xp: 70, $: 30, cond: c },
+    { id: k + 4, ch: 14, who: 'coop', near: 1, t: D.n + ': foto do casal', d: 'Vão juntos ao coração rosa na frente do ' + D.markN + ' e tirem uma foto.', on: 'photo', it: D.id, n: 1, lvl: D.lvl, xp: 150, $: 80, cond: c, pres: [k + 1], end: D.photo }
+  );
+}
+try { const a = ACH.find(x => x.id === 'w3'); if (a) a.d = 'Carimbe todos os destinos do passaporte.'; } catch (e) { }
+{ const _ds = drawSpot; drawSpot = function (g, D, x, y, t) { if (D.spot.act === 'trevi') return drawTrevi(g, x, y, t); return _ds(g, D, x, y, t); }; }
+function drawTrevi(g, x, y, t) {
+  softShadow(g, x, y, 60, 10, .2); R_(g, x - 60, y - 70, 120, 56, '#e8dcc2'); for (let i = 0; i < 4; i++) R_(g, x - 52 + i * 34, y - 70, 8, 56, '#d4c4a0'); R_(g, x - 64, y - 76, 128, 8, '#cdbf9f');
+  R_(g, x - 8, y - 66, 16, 24, '#f5efe0'); g.fillStyle = '#4fc3f7'; g.beginPath(); g.ellipse(x, y - 6, 62, 12, 0, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 5; i++) g.fillRect(x - 40 + i * 18 + Math.sin(t * 3 + i) * 3, y - 8, 10, 2); g.fillStyle = 'rgba(180,230,255,.8)'; g.fillRect(x - 2, y - 42, 4, 32 + Math.sin(t * 6) * 2);
+}
+
+// ---------- lugares maiores e mais interativos (a parte nova de cada destino, do lado leste) ----------
+const STREET = {
+  obidos: ['Fado ao vivo', 'Um senhor canta fado na viela. A Ana Julia encosta no ombro do Pietro.'], sangimignano: ['Acordeão na praça', 'Um acordeão toca uma tarantela. O Pietro tenta dançar. A praça inteira ri junto.'],
+  positano: ['Bandolim no mirante', 'Um bandolim toca "Torna a Surriento". O mar faz o resto.'], gordes: ['Violino entre as lavandas', 'Uma violinista toca valsa no meio das flores roxas.'],
+  grindelwald: ['Trompa dos Alpes', 'Uma trompa enorme ecoa nas montanhas. O Pietro jura que sentiu no peito.'], oia: ['Bouzouki no pôr do sol', 'Música grega, passinhos de mãos dadas e o mar laranja.'],
+  kyoto: ['Koto no templo', 'Notas lentas de koto. Vocês dançam devagarinho, quase sem mexer.'], montecarlo: ['Jazz no cassino', 'Um saxofone toca jazz. A Ana Julia puxa o Pietro pela gravata imaginária.'],
+  noronha: ['Forró pé de serra', 'Sanfona, zabumba e triângulo na areia. Forró agarradinho até o sol se pôr.'], roma: ['Violino na Piazza Navona', '"That\'s Amore" num violino. O Pietro canta errado de propósito.']
+};
+function extendDest(D) {
+  const m = MAPS[D.id]; if (!m || m.w < 50) return; const X = 40;
+  if (D.theme === 'mar' || D.theme === 'porto') { m.rect(39, 19, 39, 20, D.theme === 'porto' ? T.STONE : T.SAND); m.rect(39, 21, 39, 26, T.WATER); m.block(39, 21, 39, 26); m.rect(X, 19, m.w - 1, 20, D.theme === 'porto' ? T.STONE : T.SAND); m.rect(X, 21, m.w - 1, 26, T.WATER); for (let x = X; x < m.w; x++) m.block(x, 21, x, 26); }
+  m.rect(43, 14, 53, 18, T.STONE); m.rect(47, 13, 49, 13, T.STONE);
+  const seedB = hash(D.lvl, 9) * 1000 | 0;
+  for (const [cx, i] of [[44, 0], [51, 1]]) { const px = tc(cx), by = 9 * TS + 28; addObj(m, { x: px, y: by, box: [114, 40], draw: g => drawEuroHouse(g, px, by, D.st, seedB + i) }); addObj(m, { x: px, y: by + 14, label: 'Porta', act: () => houseDoor(D), r: 22, noDraw: 1 }); m.lights.push([px, by - 40]); }
+  // fonte dos desejos
+  const fx = tc(48), fy = tc(16) + 10;
+  addObj(m, { x: fx, y: fy, box: [70, 24], boxY: -6, label: 'Fonte dos desejos', act: () => wishAct(D), r: 48, draw: (g, t) => drawPlazaFountain(g, fx, fy + 8, t) });
+  // músico de rua
+  const [stN, stT] = STREET[D.id] || ['Músico de rua', 'Música boa na praça.'];
+  addObj(m, { x: tc(44), y: tc(15), box: [20, 10], label: stN + ' (dançar)', act: () => danceAct(D, stT), r: 34, draw: (g, t) => drawStreetMusician(g, tc(44), tc(15), t) });
+  // feirinha de cartão-postal
+  addObj(m, { x: tc(52), y: tc(15) + 10, box: [60, 16], draw: g => drawPostalStall(g, tc(52), tc(15) + 10, D) });
+  addObj(m, { x: tc(52), y: tc(16) + 8, label: 'Feirinha de cartões-postais', act: () => postalAct(D), r: 30, noDraw: 1 });
+  // banco do mirante
+  addObj(m, { x: tc(47) + 16, y: tc(19) + 30, box: [36, 8], label: 'Banco do casal', act: () => benchAct(D), r: 36, draw: g => drawBench(g, tc(47) + 16, tc(19) + 30) });
+  // gatinho de rua
+  addObj(m, { x: tc(53), y: tc(19) + 20, label: 'Gatinho de rua', act: () => { burst(player.x, player.y - 30, 'heart', 4); hobby('gato_' + D.id, pick(['O gatinho se esfregou na perna da Ana Julia e ignorou o Pietro completamente.', 'Miau. (O Sr. Bigode ia ficar com ciúmes.)', 'O gatinho deitou de barriga pra cima. Armadilha clássica.']), 5); }, r: 26, draw: (g, t) => drawStrayCat(g, tc(53), tc(19) + 20, t) });
+  for (const [x, y] of [[42, 13], [54, 13], [42, 19], [54, 18]]) { addObj(m, { x: tc(x), y: tc(y) + 8, box: [6, 4], draw: (g, t) => D.theme === 'jardim' ? drawStoneLantern(g, tc(x), tc(y) + 8) : drawLamp(g, tc(x), tc(y) + 8, t) }); m.lights.push([tc(x), tc(y) - 34]); }
+  if (D.id === 'roma') romaExtras(m);
+  if (!(D.theme === 'mar' || D.theme === 'porto')) for (const [x, y] of [[41, 22], [45, 24], [50, 23], [54, 24]]) addObj(m, { x: tc(x), y: tc(y) + 10, box: [18, 10], draw: (g, t) => drawTree(g, tc(x), tc(y) + 10, t, D.snow ? 1 : 0, x) });
+}
+function drawStreetMusician(g, x, y, t) { softShadow(g, x, y, 12, 4); g.save(); g.translate(x, y); g.scale(1, 1); drawChar(g, 0, 0, Object.assign({}, DEFLOOK.pietro, { skin: '#c98d5f', hair: 'curto', hairC: '#222', top: 'social', topC: '#5d4037', bot: 'calca', botC: '#263238', shoe: 'tenis', shoeC: '#111', hat: 'chapeu', hatC: '#222', beard: 'bigode', old: 1 }), 0, t, false, 1); g.restore(); R_(g, x + 8, y - 26, 14, 10, '#8d6e4a'); R_(g, x + 20, y - 30, 2, 14, '#5d4037'); for (let i = 0; i < 2; i++) { const k = (t * .8 + i * .5) % 1; g.globalAlpha = 1 - k; g.font = '700 12px Fredoka'; g.fillStyle = '#ffcc33'; g.fillText('♪', x + 18 + i * 8, y - 40 - k * 24); g.globalAlpha = 1; } }
+function drawPostalStall(g, x, y, D) { softShadow(g, x, y, 34, 6); R_(g, x - 30, y - 22, 60, 22, '#8d6e4a'); R_(g, x - 34, y - 44, 68, 8, D.aw || '#e53935'); R_(g, x - 30, y - 36, 2, 14, '#5d4037'); R_(g, x + 28, y - 36, 2, 14, '#5d4037'); for (let i = 0; i < 5; i++) R_(g, x - 26 + i * 11, y - 20, 9, 7, ['#90caf9', '#ffcc80', '#a5d6a7', '#f48fb1', '#fff59d'][i]); }
+function drawStrayCat(g, x, y, t) { softShadow(g, x, y, 8, 3); const b = Math.sin(t * 2) > .8 ? 1 : 0; R_(g, x - 7, y - 8, 14, 7, '#ffb74d'); R_(g, x + 4, y - 13, 7, 7, '#ffb74d'); R_(g, x + 4, y - 15, 2, 2, '#ffb74d'); R_(g, x + 9, y - 15, 2, 2, '#ffb74d'); R_(g, x - 10, y - 12 + b, 3, 6, '#ffb74d'); R_(g, x + 6, y - 11, 1, 1, '#111'); R_(g, x + 9, y - 11, 1, 1, '#111'); }
+function wishAct(D) {
+  if (!spend(5)) return; sfx('coin'); burst(player.x, player.y - 30, 'conf', 6); ev('wish', { it: D.id });
+  const tog = partnerNear(6), k = 'wish_' + D.id + '_' + gameClock().dayN;
+  if (tog && !W.flags[k]) { patch({ flags: { [k]: 1 } }); addLove(1); }
+  say([[ME, ME === 'ana' ? pick(['(Pedido: que o Neco nunca perca esse sorriso bobo.)', '(Pedido: mais mil viagens. Todas com ele.)', '(Pedido: que a gente nunca mais precise de ligação pra dormir junto.)']) : pick(['(Pedido: que a Piquituxa seja feliz assim todo dia.)', '(Pedido: que ela nunca canse das minhas piadas.)', '(Pedido: ganhar dela no vôlei. Uma vez só. Por favor.)'])], ['narr', tog ? 'Vocês jogaram a moeda juntos. Ninguém contou o pedido. Mas os dois sorriram igual.' : 'A moeda afundou brilhando. Um desejo a mais no mundo.']]);
+}
+function danceAct(D, txt) {
+  const tog = partnerNear(5); ev('tdance', { it: D.id }); burst(player.x, player.y - 40, tog ? 'heart' : 'conf', tog ? 12 : 4);
+  const k = 'dance_' + D.id + '_' + gameClock().dayN; if (tog && !W.flags[k]) { patch({ flags: { [k]: 1 } }); addLove(1); }
+  if (tog && !gotMine('dance:' + D.id)) { setGot('dance:' + D.id); DANCE_D = [D, txt]; playCutscene('tripDance'); return; }
+  hobby('danca_' + D.id, tog ? txt : 'A música é linda, mas dançar sozinho não tem graça. Chama ' + CH[CH[ME].other].name + '!', 15);
+}
+let DANCE_D = null, TRIP_D = null;
+function postalAct(D) {
+  say([['narr', 'Cartões-postais de ' + D.n + ', R$ 15 cada. Dá pra mandar pra alguém da vila (ou guardar).', [['Comprar um', () => { if (!spend(15)) return; invAdd('postal', 1); sfx('coin'); toast('📮 Cartão-postal de ' + D.n + ' na mochila! Ótimo presente pros moradores.'); }], ['Agora não', () => { }]]]]);
+}
+function benchAct(D) {
+  const tog = partnerNear(4); burst(player.x, player.y - 40, 'heart', tog ? 8 : 3);
+  hobby('banco_' + D.id, tog ? pick(['Sentados no banco, vendo ' + D.n + ' passar. A Ana Julia contou as pessoas de mão dada: 14. "Com a gente, 15."', 'O Pietro tentou explicar a estrutura da praça. A Ana Julia dormiu no ombro dele no meio. Ele achou um sucesso.', 'Vocês ficaram inventando a história de cada pessoa que passava. O senhor de chapéu virou espião aposentado.']) : 'Um banco lindo pra dois. Falta um.', 10);
+}
+{ const _bd = buildDest; buildDest = function (D) { const m = _bd(D); try { extendDest(D); } catch (e) { console.warn(e); } return m; }; }
+
+// ---------- a primeira viagem pra cada lugar é a dois: os dois juntos e prontos ----------
+function onlineWorld() { const w = curWorldObj(); return !!(w && w.type === 'online'); }
+function tripFresh(t) { return t && now() - t < 120000; }
+function tripClick(D) {
+  const other = CH[ME].other, on = CH[other].name;
+  if (W.trips[D.id] || !onlineWorld()) { if (!spend(D.cost)) return; sfx('coin'); travelAbroad(D); return; }
+  if (!partnerOnline()) { toast('✈ A primeira viagem pra ' + D.n + ' é a dois! Chame ' + on + ' pra entrar no jogo.', 4500); return; }
+  if (!partnerNear(8)) { toast('✈ Fiquem juntinhos (um perto do outro) pra embarcar a primeira vez pra ' + D.n + '.', 4500); return; }
+  if (money() < D.cost) { toast('Falta dinheiro: a passagem é R$ ' + D.cost + '.'); return; }
+  patch({ tripReady: { [D.id]: { [ME]: now() } } }); closeModal(); sfx('gift');
+  toast('✈ Você está pronto(a) pra ' + D.n + '! Esperando ' + on + ' confirmar.', 4500);
+}
+const tripAsked = {};
+function tripTick() {
+  if (!W || !ME || !player || KICKED || !W.tripReady) return;
+  const other = CH[ME].other;
+  for (const D of DEST) {
+    const r = W.tripReady[D.id]; if (!r) continue;
+    const go = (W.tripGo || {})[D.id] || 0;
+    // os dois prontos: quem confirmou por último paga e dá a partida
+    if (tripFresh(r[ME]) && tripFresh(r[other]) && go < Math.max(r[ME], r[other]) && (r[ME] > r[other] || (r[ME] === r[other] && ME === 'pietro'))) {
+      if (!spend(D.cost)) { patch({ tripReady: { [D.id]: { [ME]: 0 } } }); return; }
+      patch({ tripGo: { [D.id]: now() } }); return;
+    }
+    // embarque (nos dois aparelhos)
+    if (go && now() - go < 90000 && lsGet('tripGone_' + D.id + '_' + ME, 0) !== go && !csOn) { lsSet('tripGone_' + D.id + '_' + ME, go); try { closeModal(); } catch (e) { } tripTogether(D); return; }
+    // convite do outro
+    if (tripFresh(r[other]) && !tripFresh(r[ME]) && tripAsked[D.id] !== r[other] && !csOn && !dlgOpen() && $('modal').style.display !== 'flex' && !miniOn) {
+      tripAsked[D.id] = r[other];
+      const b = openModal('✈ Viagem a dois', `<p><b>${esc(CH[other].name)}</b> está pronto(a) pra conhecer <b>${esc(D.n)}</b> (${esc(D.pais)}) com você!</p><canvas id="trCv" width="320" height="180" style="width:100%;border-radius:10px"></canvas><p>Passagem: R$ ${D.cost} (paga do caixa do casal). Fiquem pertinho e confirmem.</p><div class="row"><button class="pri" id="trYes">✈ Estou pronto(a)!</button><button id="trNo">Agora não</button></div>`);
+      try { drawDestCard($('trCv').getContext('2d'), D, 320, 180, gtime); } catch (e) { }
+      $('trYes').onclick = () => { if (!partnerNear(8)) { toast('Chegue pertinho de ' + CH[other].name + ' pra embarcar juntos!'); return; } patch({ tripReady: { [D.id]: { [ME]: now() } } }); closeModal(); };
+      $('trNo').onclick = () => closeModal();
+      return;
+    }
+  }
+}
+setInterval(() => { try { tripTick(); } catch (e) { } }, 1000);
+function tripTogether(D) {
+  patch({ trips: { [D.id]: (W.trips[D.id] || 0) + 1 } }); addXp(30); ev('trip', { it: D.id });
+  goMap(D.id, 3, 11, 2); TRIP_D = D;
+  setTimeout(() => { toast('✈ ' + D.n + ' · ' + D.pais, 2600); sfx('win'); if (!gotMine('trip:' + D.id)) { setGot('trip:' + D.id); playCutscene('tripArrive'); } }, 900);
+}
+{ const _ot = openTravel; openTravel = function () { _ot(); document.querySelectorAll('[data-gd]').forEach(x => { const D = DEST[+x.dataset.gd]; if (!W.trips[D.id] && onlineWorld()) x.textContent = '💞 Viajar juntos'; x.onclick = () => tripClick(D); }); const p = document.querySelector('#mbody p'); if (p && onlineWorld()) p.insertAdjacentHTML('beforeend', ' <br><small>💞 A primeira viagem pra cada lugar é a dois: fiquem juntos, um clica em "Viajar juntos" e o outro confirma.</small>'); }; }
+Object.assign(CUTS, {
+  tripArrive: () => { const D = TRIP_D; const L = ARRIVE[D.id] || [['narr', 'Bem-vindos a ' + D.n + '!']]; const n0 = D.npc[0]; return longScene([
+    { map: D.id, at: [tc(6), tc(11)], big: '✈ ' + D.n, z: 1.8, lines: L },
+    { map: D.id, at: [tc(20), tc(13)], npcs: [n0.id], z: 2.4, lines: [[n0.id, n0.lines[0]], [n0.id, n0.lines[1] || 'Fiquem à vontade!'], ['ana', 'Neco, a gente tem que conhecer tudo.'], ['pietro', 'Tudo. A comida, a fonte, a feirinha, o músico da praça...'], ['narr', 'Dica: do lado leste tem fonte dos desejos, músico pra dançar, feirinha e banco do casal.']] }]); },
+  tripDance: () => { const [D, txt] = DANCE_D; return longScene([{ map: D.id, at: [tc(45), tc(16)], big: '💃 ' + (STREET[D.id] || ['Dança'])[0], z: 2.6, lines: [
+    ['narr', txt], ['ana', 'Neco, dança comigo.'], ['pietro', 'Aqui? Na frente de todo mundo?'], ['ana', 'Ninguém conhece a gente aqui.'], ['pietro', 'Bom argumento.'],
+    ['narr', 'Um passo pra cá, um passo pra lá. O Pietro pisou no pé dela duas vezes. Ela riu nas duas.'], ['ana', 'Lembra quando a gente dançava na chamada de vídeo? Cada um no seu quarto?'], ['pietro', 'Eu batia no guarda-roupa toda vez.'], ['ana', 'Agora tem espaço.'], ['pietro', 'Agora tem você.'], ['narr', 'Quando a música acabou, umas pessoas aplaudiram. A Ana Julia fez reverência. O Pietro ficou vermelho igual nariz de palhaço.']] }]); }
+});
+
+function romaExtras(m) {
+  addObj(m, { x: tc(10), y: tc(21) + 10, box: [40, 12], label: 'Passeio de Vespa', act: () => { const tog = partnerNear(5); burst(player.x, player.y - 40, tog ? 'heart' : 'conf', 6); hobby('vespa', tog ? pick(['Vocês deram a volta no Coliseu de Vespa. A Ana Julia na garupa gritando "MAIS DEVAGAR" e rindo ao mesmo tempo.', 'O Pietro errou a rotatória três vezes. A Ana Julia disse que foi o melhor tour da vida.']) : 'Uma Vespa vermelha linda. Mas Vespa sem garupa não é Vespa.', 20); }, r: 34, draw: g => drawVespa(g, tc(10), tc(21) + 10) });
+  addObj(m, { x: tc(34), y: tc(22) + 6, box: [22, 10], label: 'Pintor de rua (retrato do casal, R$ 30)', act: () => { if (!spend(30)) return; sfx('coin'); const tog = partnerNear(5); if (tog && !W.flags['retrato_roma']) { patch({ flags: { retrato_roma: 1 } }); addLove(2); } say([['narr', tog ? 'O pintor olhou pros dois por um minuto inteiro e desenhou rapidinho.' : 'O pintor desenhou um retrato... com um espaço vazio do lado.'], ['narr', tog ? 'No retrato: a Ana Julia rindo e o Pietro olhando pra ela, não pra frente. "Sempre assim", disse o pintor.' : '"Volta com quem falta", disse o pintor, sorrindo.']]); }, r: 32, draw: (g, t) => drawEasel(g, tc(34), tc(22) + 6) });
+  for (const [x, y] of [[3, 23], [7, 24], [14, 24], [24, 24], [29, 23], [37, 24]]) addObj(m, { x: tc(x), y: tc(y) + 12, box: [12, 8], draw: g => spr(g, winterArt() ? 'wcypress' : 'cypress', tc(x), tc(y) + 12, .5, 1) });
+}
+function drawVespa(g, x, y) { softShadow(g, x, y, 22, 5); R_(g, x - 18, y - 16, 30, 10, '#c62828'); R_(g, x + 8, y - 26, 6, 12, '#c62828'); R_(g, x + 6, y - 28, 12, 3, '#333'); R_(g, x - 14, y - 20, 14, 4, '#3e2723'); g.fillStyle = '#222'; circ(g, x - 14, y - 4, 5); g.fill(); circ(g, x + 12, y - 4, 5); g.fill(); g.fillStyle = '#aaa'; circ(g, x - 14, y - 4, 2); g.fill(); circ(g, x + 12, y - 4, 2); g.fill(); }
+function drawEasel(g, x, y) { softShadow(g, x, y, 14, 4); g.strokeStyle = '#6d4c41'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 10, y); g.lineTo(x, y - 40); g.lineTo(x + 10, y); g.stroke(); R_(g, x - 13, y - 38, 26, 20, '#fff8e1'); R_(g, x - 9, y - 34, 6, 8, '#ff9ecf'); R_(g, x + 2, y - 34, 6, 8, '#90caf9'); }
+
+// ===================== v14.2: as missões principais viram cutscenes LONGAS =====================
+const FARM_HOUSE = [tc(22), tc(11)], PIER = [tc(28), tc(23)], COOP = [tc(33), tc(8)], SOFA = [tc(8), tc(13)], CHURCH = [tc(8), tc(12)];
+const LONG = {
+  c1_igreja: [
+    { map: 'town', at: CHURCH, npcs: ['padre'], big: 'Primeira missa de casados', lines: [
+      ['narr', 'Domingo de manhã. O sino da Igreja Nossa Senhora do Sonho tocou três vezes.'], ['ana', 'Neco, arruma essa gola. Todo mundo vai olhar pra gente.'], ['pietro', 'Ninguém vai olhar pra minha gola, Piquituxa.'], ['ana', 'A Dona Cida vai. Ela olha tudo.'],
+      ['padre', 'Ora, ora! O casal novo do sítio! Entrem, entrem.'], ['padre', 'Que alegria ver o Pietro e a Ana Julia aqui juntos! Deus abençoe esse lar.'], ['narr', 'Na hora do abraço da paz, metade da igreja se virou pra cumprimentar os recém-casados.']] },
+    { map: 'town', at: CHURCH, npcs: ['padre'], z: 2.8, lines: [
+      ['ana', 'Neco, segura minha mão na hora do abraço da paz.'], ['pietro', 'Sempre, Piquituxa.'], ['ana', 'Sabe o que eu pedi na oração?'], ['pietro', 'O quê?'], ['ana', 'Que essa casa seja leve. Que a gente brigue pouco e ria muito.'],
+      ['pietro', 'Eu pedi pra você nunca descobrir que eu como o chocolate escondido do armário.'], ['ana', 'NECO.'], ['pietro', 'Brincadeira! (Não é.)'], ['padre', 'Ide em paz. E sem brigar por chocolate, por favor.']] }],
+  c2_pomar: [
+    { map: 'farm', at: [tc(17), tc(15)], big: 'Nosso pomar', lines: [
+      ['narr', 'Uma muda pequena, um buraco na terra e dois pares de mãos sujas.'], ['pietro', 'Calculei a profundidade: 40 centímetros. Nem mais, nem menos.'], ['ana', 'Neco, é uma árvore. Ela não lê planilha.'], ['pietro', 'Ela vai crescer certinha. Engenharia de raiz.'],
+      ['ana', 'Sabe quanto tempo uma árvore dessas leva pra dar fruto?'], ['pietro', 'Uns três anos.'], ['ana', 'Então daqui a três anos a gente vai estar aqui, comendo fruta da nossa árvore.'], ['pietro', 'E daqui a trinta, sentado na sombra dela.'],
+      ['ana', 'Promete que a gente vai estar aqui pra ver?'], ['pietro', 'Prometo. Eu e você, e o Paçoca velhinho.'], ['narr', 'O Paçoca cavou do lado e enterrou um osso. Pra árvore, disse ele, em latido.']] }],
+  s_pi1: [
+    { map: 'town', spot: /^Fonte da praça/, npcs: ['vale'], big: 'A moça nova da praça', lines: [
+      ['narr', 'Uma moça ruiva, com uma mala enorme e um mapa de cabeça pra baixo, parada no meio da praça.'], ['pietro', 'Oi! Bem-vinda à Vila Aurora. Tá perdida?'], ['vale', 'Oiii! Totalmente! Você é o Pietro, né? O engenheiro do sítio? Todo mundo fala de você!'],
+      ['pietro', 'Falam? Bem, eu espero.'], ['vale', 'Vou te chamar de Pi! Pi, me ajuda a achar o mercado?'], ['pietro', 'É... é ali na frente. E eu sou casado, viu? Com a Ana Julia.'], ['vale', 'Ah, que fofo! Valeu, Pi!']] },
+    { map: 'town', spot: /^Fonte da praça/, z: 2.8, lines: [
+      ['narr', 'Do outro lado da praça, segurando duas sacolas de mercado, alguém de cabelo cacheado ouviu tudo.'], ['ana', '...Pi?!'], ['ana', '(Pi. PI. Quem chama meu marido de PI?)'], ['ana', '(Calma, Ana Julia. Você é advogada. Você analisa as provas antes de julgar.)'], ['ana', '(Prova número um: ela chamou ele de Pi. Prova número dois: ela sorriu. Culpada.)'], ['narr', 'O Pietro, inocente, acenou de longe. Não fazia ideia da tempestade que vinha.']] }],
+  s_pi2: [
+    { map: 'town', spot: /^Fonte da praça/, npcs: ['vale'], big: 'Tirar satisfação', lines: [
+      ['narr', 'A Ana Julia atravessou a praça com passos firmes. Os pombos saíram da frente.'], ['ana', 'Valentina, né? Então... "Pi"?'], ['vale', 'Aaai, você é a esposa! Que linda! Seu cabelo é muito lindo!'], ['ana', '(Ela tá tentando me desarmar com elogio. Conheço essa tática.)'],
+      ['ana', 'Obrigada. Mas voltando: "Pi"?'], ['vale', 'Eu chamo todo mundo de apelido, juro! O padre eu chamo de Tonhão. O Seu Zé eu chamo de Zezinho.'], ['ana', 'O padre deixa você chamar ele de Tonhão?'], ['vale', 'Ele ainda não sabe.']] },
+    { map: 'town', spot: /^Fonte da praça/, npcs: ['vale'], z: 2.8, lines: [
+      ['ana', 'Hm. Vamos resolver como pessoas civilizadas. Na quadra.'], ['vale', 'Na quadra?'], ['ana', 'Uma partida de vôlei. Se eu ganhar, o apelido dele é só meu.'], ['vale', 'Fechado! Mas aviso: eu fui do time da escola, hein!'],
+      ['ana', 'E eu fui do time da faculdade. E do time do condomínio. E do time da praia.'], ['vale', '...eu tô começando a ficar com medo.'], ['narr', 'Lá do mercado, o Pietro olhava as duas sem entender por que a esposa estava alongando o braço.']] }],
+  s_pi3: [
+    { map: 'town', spot: /^Quadra/, npcs: ['vale'], big: 'Depois do duelo', lines: [
+      ['narr', 'Cinco a três. A última cortada da Ana Julia quase derrubou a rede.'], ['vale', 'Tá bom, tá bom! Você joga demais! Eu me rendo!'], ['ana', '(ofegante) Eu... avisei.'],
+      ['vale', 'Prometo: nada de "Pi". Ele é o Pietro. Só Pietro. Pietro com P maiúsculo.'], ['ana', 'Pode chamar de Pietro mesmo. "Neco" é só meu.'], ['vale', 'Neco! Que coisa mais fofa! Por que Neco?'], ['ana', 'Isso é segredo de casal.']] },
+    { map: 'town', spot: /^Quadra/, npcs: ['vale'], z: 2.7, lines: [
+      ['vale', 'Sabe... eu cheguei na vila sem conhecer ninguém. Fiquei nervosa e saí chamando todo mundo de apelido.'], ['ana', '...sério?'], ['vale', 'Sério. É meu jeito de fazer amizade rápido. Às vezes dá errado.'], ['ana', 'Deu um pouquinho errado.'], ['vale', 'Deu muito errado.'],
+      ['narr', 'As duas riram ao mesmo tempo.'], ['vale', 'Amigas? Eu trago bolo de fubá pra fazer as pazes!'], ['ana', 'Amigas. Mas o bolo tem que ser grande.'], ['vale', 'Gigante. E eu te ensino meu saque se você me ensinar essa cortada.']] }],
+  s_pi4: [
+    { map: 'house', at: SOFA, sit: 1, big: 'Buquê de paz', lines: [
+      ['narr', 'O Pietro entrou em casa escondendo alguma coisa nas costas. Muito mal escondida.'], ['ana', 'Neco, tô vendo as flores.'], ['pietro', 'Que flores?'], ['ana', 'As flores. Atrás de você. Que tão aparecendo pelos dois lados.'],
+      ['pietro', 'Ah, essas. São pra você.'], ['ana', 'Por quê? Você não fez nada.'], ['pietro', 'Exatamente. Eu não fiz nada, mas você ficou triste. E quando você fica triste, eu levo flor. É a regra.'],
+      ['ana', 'Quem fez essa regra?'], ['pietro', 'Eu. Agora. Mas vale pra sempre.'], ['ana', '...você é muito bobo, sabia?'], ['pietro', 'Sabia. Mas sou o seu bobo.'], ['narr', 'Ela colocou as flores na mesa da sala. E sorriu pra elas a noite inteira.']] }],
+  s_pi5: [
+    { map: 'farm', at: PIER, sit: 1, dir: 3, big: 'Pôr do sol no píer', lines: [
+      ['narr', 'O céu ficou laranja, depois rosa, depois roxo.'], ['pietro', 'Sabe que só existe uma Piquituxa no mundo, né?'], ['ana', 'Eu sei, Neco.'], ['ana', 'Desculpa pelo ciúme da Valentina. Eu fiz uma tempestade num copo d\'água.'],
+      ['pietro', 'Não pede desculpa.'], ['ana', 'Eu fiquei com ciúmes porque eu te amo demais.'], ['pietro', 'E eu amo seu ciúme.'], ['ana', 'Ama?'], ['pietro', 'Amo. Quer dizer que você ainda acha que eu sou disputado. Faz bem pro ego.'], ['ana', 'Bobo.']] },
+    { map: 'farm', at: PIER, sit: 1, dir: 3, z: 2.9, lines: [
+      ['pietro', 'Mas fica tranquila. A vaga tá preenchida desde 2025.'], ['ana', 'Contrato vitalício?'], ['pietro', 'Com cláusula de multa altíssima. Você que redigiu.'], ['ana', 'Eu redijo bem.'],
+      ['pietro', 'A gente ficou um ano inteiro longe, Piquituxa. Ninguém chegou nem perto de abalar a gente. Não vai ser um "Pi" que vai.'], ['ana', 'Um ano inteiro. E eu achando que ia morrer de saudade.'], ['pietro', 'E aqui estamos. No mesmo píer.'],
+      ['narr', 'O sol se pôs devagar, como se o sonho quisesse que aquele momento durasse mais.']] }],
+  n_boneco: [
+    { map: 'farm', at: FARM_HOUSE, big: 'Neve no Brasil?', lines: [
+      ['narr', 'Dezembro, calor de trinta graus... e neve caindo no quintal.'], ['ana', 'Neco. Tá nevando.'], ['pietro', 'Tá. E tá trinta graus.'], ['ana', 'Isso faz algum sentido pra você?'], ['pietro', 'Nenhum. Mas a física pode tirar férias no Natal.'],
+      ['narr', 'Os dois fizeram um boneco de neve. Chapéu de palha, nariz de cenoura e um cachecol que a Ana Julia nem lembrava de ter.'], ['ana', 'Ele parece com você.'], ['pietro', 'Com cara de palhaço?'], ['ana', 'Com cara de quem tá feliz.'],
+      ['narr', 'Ninguém achou estranho. Quase ninguém. Lá na cerca, dois olhos amarelos observavam tudo.']] }],
+  n_missa: [
+    { map: 'town', at: CHURCH, npcs: ['padre', 'cida'], big: '🎄 Missa do Galo', lines: [
+      ['narr', 'Meia-noite. Velas acesas, cheiro de panetone vindo da casa da Dona Cida, a vila inteira na igreja.'], ['padre', 'Feliz Natal, Pietro e Ana Julia! Que o menino Jesus abençoe vocês.'], ['cida', 'Ai, olha eles! O primeiro Natal casados! Eu trouxe rabanada!'],
+      ['ana', 'Neco, é o melhor Natal da minha vida.'], ['pietro', 'Você diz isso todo ano.'], ['ana', 'E todo ano é verdade!']] },
+    { map: 'town', at: CHURCH, z: 2.9, lines: [
+      ['ana', 'Sabe do que eu mais lembro do Natal que a gente passou longe?'], ['pietro', 'Da chamada de vídeo que travou bem na hora da meia-noite?'], ['ana', 'Isso! A gente se desejou feliz Natal com a cara congelada.'], ['pietro', 'Você ficou congelada de boca aberta por um minuto inteiro.'],
+      ['ana', 'E você esperou. Não desligou.'], ['pietro', 'Eu nunca desligo, Piquituxa.'], ['ana', 'Esse ano não precisa de ligação.'], ['pietro', 'Esse ano eu posso te dar um abraço de verdade. Feliz Natal.'], ['narr', 'Lá fora, começou a nevar de novo. Em pleno verão. Ninguém reclamou.']] }],
+  b_ana1: [
+    { map: 'town', spot: /^Fonte da praça/, npcs: ['cida', 'lucia', 'ze'], big: '🤫 Operação surpresa', lines: [
+      ['pietro', 'Pessoal, reunião secreta. Ninguém pode contar pra Ana Julia.'], ['cida', 'Eu sou um túmulo, meu filho.'], ['lucia', 'A Cida contou pra vila inteira que o Zé pintou o cabelo.'], ['ze', 'E eu nem pintei!'],
+      ['pietro', 'O plano: bolo de morango, balões, a sala toda enfeitada. Ela chega e... surpresa.'], ['lucia', 'E ela vai estar com o cabelo pronto. Eu dou um jeito de chamar ela pro salão.'], ['ze', 'E eu faço os salgadinhos. Coxinha de frango e bolinho de queijo.'],
+      ['cida', 'E eu... eu vou ficar quieta. Muito quieta.'], ['pietro', 'Dona Cida, é o mais importante.'], ['cida', 'Eu sei, meu filho. É o mais difícil também.'], ['narr', 'Três dias depois, ninguém tinha contado nada. Um milagre na Vila Aurora.']] }],
+  t_1: [
+    { map: 'farm', at: FARM_HOUSE, big: '⛈ A tempestade', lines: [
+      ['narr', 'O céu ficou preto no meio da tarde. Um trovão sacudiu as janelas do sítio.'], ['ana', 'Neco! Cadê o Paçoca?!'], ['pietro', 'Ele tava aqui agora mesmo, no tapete...'], ['ana', 'A porta tá aberta. Ele saiu correndo com o trovão!'],
+      ['pietro', 'Calma. Calma. Ele não vai longe. Eu vou procurar.'], ['ana', 'A gente vai procurar. Junto.']] },
+    { map: 'town', spot: /^Fonte da praça/, npcs: ['tico'], z: 2.7, lines: [
+      ['tico', 'Eu vi! Eu vi um salsichinha malhado correndo pro lado do lago!'], ['tico', 'Ele tava com medo do trovão. As orelhinhas tavam pra trás.'], ['ana', 'Obrigada, Tico. Você foi muito corajoso de ficar olhando na chuva.'],
+      ['tico', 'Acha ele, tá? Ele sempre me dá a patinha.'], ['pietro', 'A gente vai achar. Prometo.'], ['narr', 'O céu escureceu mais. Ninguém no sítio conseguia sorrir direito.']] }],
+  t_3: [
+    { map: 'farm', at: COOP, big: 'Ninguém solta a mão de ninguém', lines: [
+      ['narr', 'Dentro do galinheiro, encolhido, molhado e tremendo: o Paçoca.'], ['ana', 'PAÇOCA! Seu bobo, a gente ficou desesperado!'], ['pietro', 'Espera, Piquituxa. Olha embaixo dele.'],
+      ['narr', 'Debaixo da barriguinha do Paçoca, quatro pintinhos secos e quentinhos.'], ['pietro', 'Ele tava protegendo os pintinhos da chuva.'], ['ana', '...Ele é igual você. Faz drama, mas tem o coração enorme.'], ['pietro', 'Eu não faço drama.'], ['ana', 'Você chorou no final de Toy Story 3. Duas vezes.']] },
+    { map: 'house', at: SOFA, sit: 1, z: 2.6, lines: [
+      ['narr', 'Naquela noite, depois de um banho e muito cafuné, os três dormiram amontoados no sofá.'], ['ana', 'Neco... quando eu achei que tinha perdido ele, eu pensei em você.'], ['pietro', 'Em mim?'], ['ana', 'Na época da distância. Toda vez que a ligação caía, eu sentia isso. Esse aperto.'],
+      ['pietro', 'E toda vez eu ligava de volta.'], ['ana', 'Toda vez.'], ['pietro', 'Ninguém solta a mão de ninguém. Nem do Paçoca.'], ['narr', 'O Paçoca roncou alto. Os dois riram baixinho pra não acordar ele.']] }],
+  e_gato: [
+    { map: 'farm', at: [tc(14), tc(15)], big: '🐈 O gato que fala', lines: [
+      ['narr', 'Noite de lua cheia. Em cima da cerca da horta, um gato preto e branco, de bigode comprido, olhando fixo.'], [null, 'Psiu. Gatinho. Vem cá.'], ['gato', 'Boa noite.'], [null, '...'], [null, 'O GATO FALOU.'],
+      ['gato', 'Eu sou o Sr. Bigode. Não se assuste: gatos falam em sonhos.'], [null, 'Em... sonhos?'], ['gato', 'Vocês nunca acharam estranho o tempo passar tão rápido? Meses que duram uma tarde?'], ['gato', 'Neve em dezembro, no calor? Uma vila que não está em mapa nenhum?']] },
+    { map: 'farm', at: [tc(14), tc(15)], z: 2.9, lines: [
+      [null, 'Eu sempre achei que era... sorte.'], ['gato', 'E é. Muita sorte. A maior que existe: sonhar junto com quem se ama.'], ['gato', 'Mas sonho tem fim. E vocês precisam estar prontos.'],
+      ['gato', 'Procurem o Peixe-Lua, o relógio que anda pra trás e a porta que não existia.'], [null, 'E se a gente não quiser procurar?'], ['gato', 'Aí vocês ficam aqui. Felizes. Mas dormindo.'], ['gato', 'E o mundo lá fora esperando vocês acordarem juntos.'], ['narr', 'O gato pulou da cerca e sumiu no escuro. Ficou só o barulho dos grilos.']] }],
+  e_relogio: [
+    { map: 'house', at: [tc(10), tc(12)], big: '🕰 O relógio da sala', lines: [
+      ['narr', 'Tic... tac... tac... tic. O relógio da sala fazia um barulho estranho.'], ['ana', 'Os ponteiros estão girando ao contrário...'], ['ana', 'E no lugar dos números... tem uma palavra escrita. Doze vezes.'], ['ana', '"Acorda."'],
+      ['ana', 'Neco? Neco, vem ver isso!'], ['narr', 'O Pietro não estava em casa. Estava no lago, pescando o Peixe-Lua.'], ['ana', '(Calma. Calma. Advogada. Analisa as provas.)'], ['ana', '(Prova um: um gato que fala. Prova dois: um relógio que manda acordar. Prova três...)'],
+      ['ana', '(Prova três: eu não lembro de como cheguei nesse sítio. Lembro do casamento. Depois... daqui.)'], ['ana', 'Que sonho esquisito...'], ['ana', '...sonho?'], ['narr', 'O relógio parou. E, por um segundo, a Ana Julia ouviu ao fundo uma respiração conhecida. Como numa ligação.']] }],
+  e_porta: [
+    { map: 'house', at: [tc(12), tc(8)], big: '🚪 A porta que não existia', lines: [
+      ['narr', 'No ateliê, onde sempre houve uma parede, agora havia uma porta de madeira azul.'], ['pietro', 'Isso não tava aqui ontem.'], ['ana', 'Não tava aqui hoje de manhã.'], ['pietro', 'A maçaneta não gira.'], ['ana', 'Segura comigo.'],
+      ['narr', 'As duas mãos na maçaneta. Ela girou.'], ['narr', 'Atrás da porta: dois quartos. Um em cada lado de uma cidade. Em cada cama, alguém dormindo. Em cada cama, um celular aceso: "Em ligação".']] },
+    { map: 'house', at: [tc(12), tc(8)], z: 3, lines: [
+      ['pietro', 'Piquituxa... esse quarto é o meu. O de verdade. Olha a camiseta na cadeira.'], ['ana', 'E aquele é o meu. Meu carregador no chão... meu travesseiro de unicórnio...'], ['ana', 'A gente... tá dormindo na ligação?'], ['pietro', 'Todo esse tempo. Cada um na sua cama, longe. E aqui, juntos.'],
+      ['ana', 'Neco, eu tô com medo. E se a gente acordar e tudo isso sumir?'], ['pietro', 'O sítio pode sumir. A gente não.'], ['gato', 'Ele tem razão.'], ['ana', 'Sr. Bigode!'],
+      ['gato', 'Quando estiverem prontos, durmam juntos no quarto do sítio. E acordem.'], ['gato', 'Sem pressa. O sonho espera. Mas a vida lá fora também.'], ['narr', 'A porta se fechou sozinha. Devagar. Como quem respeita uma decisão difícil.']] }],
+  v_1: [
+    { map: 'town', spot: /^Floricultura/, npcs: ['neide'], big: '🌹 As rosas da Dona Neide', lines: [
+      ['neide', 'Entrem, meus queridos. Cuidado com o espinho, essa rosa é brava.'], ['ana', 'Dona Neide, quem é o Bento? A senhora sempre fala dele.'], ['neide', 'Meu marido. O homem mais teimoso e mais doce que já pisou nessa vila.'],
+      ['neide', 'Ele plantava uma rosa pra mim em cada noite que a gente sonhava junto.'], ['pietro', 'Sonhava junto?'], ['neide', 'Você achou um papel brilhando por aí? Não? Então ainda vai achar.']] },
+    { map: 'town', spot: /^Floricultura/, npcs: ['neide'], z: 2.8, lines: [
+      ['neide', 'Meu Bento dizia que essa vila foi sonhada. Que cada pedaço dela caiu de um caderno: o Diário do Sonho.'], ['neide', 'As páginas se espalharam pelo sítio, pela vila e até pela casa de vocês.'], ['neide', 'Junta elas, meu bem. Elas contam de onde a gente veio.'],
+      ['ana', 'A gente vai juntar todas, Dona Neide.'], ['neide', 'Eu sei. Vocês têm o mesmo olhar que eu e o Bento tínhamos. De quem encontrou o lugar certo.'], ['narr', 'Novo: páginas brilhantes do Diário do Sonho aparecem pelo mapa. Veja em Menu → Diário do Sonho.']] }],
+  v_5: [
+    { map: 'town', at: CHURCH, npcs: ['padre'], big: '⛪ A história da vila', lines: [
+      ['padre', 'Sentem aqui. Essa história eu só conto pra quem já ajudou a vila.'], ['padre', 'Muito tempo atrás, um casal dormia longe um do outro, em ligação. Cada um sonhava com o mesmo lugar: um sítio, uma igreja, uma praça.'],
+      ['padre', 'Eles se chamavam de Sonhadores. Quando acordaram, o lugar ficou. Esperando o próximo casal que sonhasse junto.'], ['ana', 'O próximo casal... somos nós?'], ['padre', 'Não só vocês. O Bento e a Neide também foram. Cada casal deixou um pedaço.']] },
+    { map: 'town', at: CHURCH, npcs: ['padre'], z: 2.8, lines: [
+      ['padre', 'O Bento e a Neide sonharam a praça e a floricultura. Outro casal, antes deles, sonhou essa igreja.'], ['ana', 'E a gente? O que a gente sonhou?'], ['padre', 'O sítio, minha filha. E acho que a praia também. Ela apareceu numa manhã, cheia de coqueiro, e ninguém estranhou.'],
+      ['pietro', 'Padre, isso é muito pra um engenheiro processar.'], ['padre', 'Não precisa processar. Precisa cuidar. Uma vila sonhada só existe enquanto alguém cuida dela.'], ['padre', 'Olhem pro lago hoje à noite. O farol velho, que ninguém acende há anos... acho que ele acabou de acordar.'],
+      ['narr', 'Novo: o Farol do lago acende à noite. Peixes novos aparecem perto dele.']] }],
+  fa_1: [
+    { map: 'farm', at: PIER, big: '🗼 Luz no lago', lines: [
+      ['narr', 'Pela primeira vez em anos, o farol velho do lago estava aceso.'], ['narr', 'O facho passou devagar pela água. Uma vez. Duas.'], ['narr', 'Na terceira, o reflexo mostrou outra coisa: um quarto escuro, com a luz de um celular acesa na cabeceira.'],
+      ['ana', 'Você viu isso?!'], ['pietro', 'Vi. Era um quarto.'], ['ana', 'Era o MEU quarto, Neco. O de verdade.'], ['pietro', 'Então o farol não ilumina o lago. Ilumina... o caminho de volta.'], ['narr', 'O facho passou de novo. Dessa vez, só água e estrelas.']] }],
+  fa_5: [
+    { map: 'farm', at: PIER, sit: 1, dir: 3, big: 'O guardião', lines: [
+      ['narr', 'Noite. O farol aceso. Na ponta do píer, sentado como se fosse dono dele: o Sr. Bigode.'], ['gato', 'Boa noite, Sonhadores. Sim, eu chamo vocês assim agora.'], ['gato', 'Eu sou o guardião desse sonho. Fui o gato de um casal antigo: o Bento e a Neide.'],
+      ['gato', 'Quando eles acordaram, eu fiquei. Cuidando do farol. Esperando os próximos.'], ['ana', 'Esperando a gente?'], ['gato', 'Esperando quem sonhasse com o mesmo amor. Demorou quarenta anos. Valeu a pena.']] },
+    { map: 'farm', at: PIER, sit: 1, dir: 3, z: 3, lines: [
+      ['gato', 'O farol acende quando alguém do sonho se lembra do outro. Ele está aceso todas as noites desde que vocês chegaram.'], ['pietro', 'Todas as noites?'], ['gato', 'Todas. Nenhum dos dois passou uma noite sem pensar no outro.'],
+      ['pietro', 'E o que acontece se a gente completar o Diário?'], ['gato', 'Aí o céu inteiro acende. Mas isso só depois que vocês acordarem. Um sonho completo precisa de gente acordada pra guardar.'], ['ana', 'E você? Vai ficar sozinho?'], ['gato', 'Miau. Gato nunca fica sozinho. Gato escolhe ficar.']] }],
+  a_novo: [
+    { map: 'farm', at: PIER, big: '5 anos depois', lines: [
+      ['narr', 'Cinco anos se passaram. Acordados, juntos, na mesma cidade.'], ['narr', 'E toda noite, quando dormem, voltam pro sítio. Por escolha.'], ['ana', 'Neco! Olha o gazebo novo no lago!'], ['pietro', 'Eu projetei. Ficou bom?'],
+      ['ana', 'Ficou lindo. Tem até o banquinho que eu pedi.'], ['pietro', 'Com almofada. E vista pro farol.'], ['ana', 'Lembra quando a gente tinha medo de acordar e perder tudo isso?'], ['pietro', 'Lembro. E a gente acordou e ganhou tudo de novo. Só que de verdade.'],
+      ['narr', 'O Paçoca, mais velhinho e de focinho branco, deitou no meio dos dois. Como sempre.']] }]
+};
+for (const id in LONG) { const m = MISSIONS.find(x => x.id === id); if (!m) continue; m.end = null; m.cut = 'lc_' + id; CUTS['lc_' + id] = () => longScene(LONG[id].map(p => Object.assign({}, p, { lines: p.lines.map(([s, t]) => [s || ME, t]) }))); }
+
+// ===================== v14.2: quem vem pedir comida no sítio ganha cutscene com historinha =====================
+Object.assign(VISITORS, {
+  valdir: { want: ['milho', 'abobora', 'leite'], hi: 'Ô de casa! O quiosque ficou sem nada pro petisco da tarde. Me socorrem?', bye: 'Coco por conta da casa o mês inteiro!' },
+  bene: { want: ['milho', 'trigo', 'tomate'], hi: 'Bom dia! Isca de milho pro peixe e um tomatinho pro almoço do velho pescador. Tem?', bye: 'O mar agradece. Eu também.' },
+  osvaldo: { want: ['pao', 'queijo', 'ovo'], hi: 'O Getúlio apostou que vocês não tinham queijo bom. Me ajudem a ganhar essa!', bye: 'Ganhei a aposta! O Getúlio vai pagar o coco por uma semana!' },
+  arlindo: { want: ['milho', 'trigo', 'girassol'], hi: 'Bom dia, meus jovens. Os pombos da praça estão com fome, e eu também, confesso.', bye: 'Os pombos agradecem. Eu mais ainda.' }
+});
+const VSTORY = {
+  cida: [
+    [['cida', 'Sabe por que eu faço bolo todo dia?'], ['ana', 'Porque a senhora tem a padaria?'], ['cida', 'Não, minha filha. Porque meu Joaquim acordava às cinco pra me ajudar na massa. Quarenta e dois anos.'], ['cida', 'Ele se foi faz tempo. Mas quando eu sovo a massa às cinco, parece que ele tá do lado.'], ['pietro', 'Dona Cida...'], ['cida', 'Não fiquem tristes! Fiquem é espertos: façam coisas juntos todo dia. Coisa boba. Lavar louça, sovar massa.'], ['cida', 'Que é isso que fica, depois.'], ['narr', 'No dia seguinte, um bolo de fubá apareceu na caixa de correio. Com um bilhete: "pra lavarem a forma juntos".']],
+    [['cida', 'Vocês viram como a Valentina e o Marcos estão?'], ['ana', 'Grudados!'], ['cida', 'Eu que apresentei, sabia? Mandei ela comprar ovo e ele carregar a sacola.'], ['pietro', 'A senhora é cupido?'], ['cida', 'Cupido aposentado. Mas ainda acerto umas flechadas.'], ['cida', 'Com vocês nem precisei. Já chegaram flechados.']]
+  ],
+  ze: [
+    [['ze', 'Pietro, quer saber o segredo do X-Sítio?'], ['pietro', 'Quero muito.'], ['ze', 'Não tem segredo. Tem ingrediente bom. E ingrediente bom vem de gente boa.'], ['ze', 'Antes de vocês, eu comprava tomate de caminhão. Tomate triste, sem gosto.'], ['ze', 'Agora a vila inteira pergunta: "esse tomate é do sítio do casal?"'], ['ana', 'E o senhor diz que sim?'], ['ze', 'Digo que sim e cobro um real a mais. Negócio é negócio.'], ['narr', 'O Zé saiu rindo, com a sacola cheia. E voltou no dia seguinte só pra dar um X-Sítio de presente.']],
+    [['ze', 'Sabia que eu já fui cantor?'], ['ana', 'O SENHOR?!'], ['ze', 'Seresteiro. Cantava embaixo da janela da minha Rosinha.'], ['pietro', 'E funcionou?'], ['ze', 'Na quinta noite ela jogou um balde d\'água. Na sexta, abriu a janela.'], ['ze', 'Trinta anos de casado. Moral: insistência, mas com educação.']]
+  ],
+  hana: [
+    [['hana', 'Minha avó dizia que arroz bom precisa de paciência e de água limpa.'], ['hana', 'Eu vim do Japão sozinha, com uma panela de arroz na mala.'], ['ana', 'Uma panela?'], ['hana', 'A panela dela. Era tudo que eu tinha de casa.'], ['hana', 'Quando cheguei aqui, ninguém falava japonês. Mas a Dona Cida me deu um bolo e disse: "agora você é daqui".'], ['pietro', 'A Vila Aurora é assim.'], ['hana', 'É sim. E vocês também. Arigatô por fazerem parte.']],
+    [['hana', 'Sabia que a carpa dourada aparece quando alguém longe pensa em você?'], ['pietro', 'A gente já pescou uma!'], ['hana', 'Eu sei. Eu vi o farol piscando naquela noite.'], ['hana', 'Quando eu pesco uma, eu sei que é minha avó lá do outro lado do mundo.'], ['ana', 'Que lindo, Hana.'], ['hana', 'Distância não é nada. Vocês dois sabem disso melhor que ninguém.']]
+  ],
+  neide: [
+    [['neide', 'O Bento me pediu em casamento com uma rosa só. Uma.'], ['ana', 'Só uma?'], ['neide', 'Ele disse: "uma rosa agora, e uma por noite pelo resto da vida". E cumpriu.'], ['neide', 'Quando ele se foi, tinha 14 mil rosas no meu caderno. Secas, prensadinhas.'], ['pietro', '14 mil...'], ['neide', 'Não faz as contas, engenheiro. Faz as rosas.'], ['narr', 'Naquela noite, o Pietro deixou uma rosa no travesseiro da Ana Julia. Sem dizer nada.']],
+    [['neide', 'Sabia que o Bento ficava com ciúmes do carteiro?'], ['ana', 'Do Seu Arlindo?!'], ['neide', 'Ele mesmo! Porque o Arlindo trazia as cartas do Bento antes do Bento chegar.'], ['neide', 'Ele dizia: "esse homem lê seu sorriso antes de mim".'], ['ana', 'Eu tive ciúmes da Valentina por causa de um apelido...'], ['neide', 'Ciúme pequenininho é tempero, minha filha. Só não pode virar o prato.']]
+  ],
+  lucia: [
+    [['lucia', 'Ana Julia, posso te contar um segredo de salão?'], ['ana', 'Pode!'], ['lucia', 'Todo mundo que senta na minha cadeira acaba contando a vida. É o cheiro de xampu, acho.'], ['lucia', 'E todo mundo da vila fala de vocês. "O engenheiro que leva flor sem motivo." "A advogada que ganhou da Valentina no vôlei."'], ['pietro', 'Isso virou lenda?'], ['lucia', 'Virou novela. Episódio novo toda semana.'], ['ana', 'Ai, que vergonha!'], ['lucia', 'Vergonha nada. É a novela mais bonita da vila.']],
+    [['lucia', 'Pietro, posso falar uma coisa séria?'], ['pietro', 'Pode...'], ['lucia', 'Seu cabelo. Me deixa dar um jeito nele um dia.'], ['ana', 'NÃO. Eu gosto do redemoinho dele.'], ['lucia', 'Tá vendo? Isso é amor. Ela ama até o redemoinho.'], ['pietro', 'Ela ama até minha cara de palhaço.']]
+  ],
+  marcos: [
+    [['marcos', 'Pietro, papo reto: como você sabia que a Ana Julia era a pessoa certa?'], ['pietro', 'Quando eu fiquei um ano longe e não tive vontade de olhar pra mais ninguém.'], ['marcos', 'Um ano inteiro?'], ['pietro', 'Um ano. Ligação toda noite. Às vezes a gente só dormia, sem falar nada.'], ['marcos', 'Eu fico com saudade da Vale se ela vai no mercado.'], ['ana', 'Isso é bonitinho, Marcos.'], ['marcos', 'É ridículo, Ana Julia. Mas é bonitinho também.']],
+    [['marcos', 'Vou pedir a Valentina em casamento.'], ['ana', 'AAAAAAA!'], ['marcos', 'Calma! É segredo! Só daqui uns meses.'], ['pietro', 'Precisa de ajuda com o discurso?'], ['marcos', 'Preciso de ajuda pra não chorar no discurso.'], ['pietro', 'Aí não tem jeito, cara. Eu chorei no meu. A gente chora.']]
+  ],
+  vale: [
+    [['vale', 'Ana Julia, lembra quando você me venceu no vôlei?'], ['ana', 'Lembro. Cinco a três.'], ['vale', 'Foi ali que eu percebi que você ia ser minha melhor amiga aqui.'], ['ana', 'Porque eu ganhei?'], ['vale', 'Porque depois de ganhar você me ofereceu água. Ninguém faz isso.'], ['vale', 'E porque você defendeu seu marido como uma leoa. Eu quero um amor assim.'], ['ana', 'Você tem, Vale. O Marcos olha pra você como o Pietro olha pra mim.'], ['vale', 'Para que eu choro!']],
+    [['vale', 'O Marcos tá estranho. Escondendo coisa.'], ['pietro', '(Não fala nada, Pietro. Não fala nada.)'], ['vale', 'Pietro, você tá suando.'], ['pietro', 'Tá calor.'], ['vale', 'Tá nublado.'], ['ana', 'Vale, olha aquele passarinho!'], ['narr', 'Segredo salvo. Por pouco.']]
+  ],
+  padre: [
+    [['padre', 'Sabem quantos casamentos eu já celebrei nessa vila?'], ['pietro', 'Uns cem?'], ['padre', '312. E sabem o que eu aprendi?'], ['padre', 'Que os casais que duram não são os que nunca brigam. São os que fazem as pazes rápido.'], ['ana', 'A gente faz as pazes antes de dormir. Sempre.'], ['padre', 'Então vocês vão longe. Bem longe.'], ['padre', 'E não esqueçam a missa de domingo. Eu conto quem falta.']],
+    [['padre', 'Vou confessar uma coisa: eu sei que a Valentina me chama de Tonhão.'], ['ana', 'O senhor sabe?!'], ['padre', 'Padre sabe tudo, minha filha. Faz parte do pacote.'], ['padre', 'E eu gosto. Ninguém me chamava de nada desde o seminário.'], ['pietro', 'Então pode ser Padre Tonhão?'], ['padre', 'Só fora da igreja, meu filho. Dentro, respeito.']]
+  ],
+  tico: [
+    [['tico', 'Sabia que eu tô aprendendo a plantar?'], ['ana', 'Que legal, Tico! O que você plantou?'], ['tico', 'Um feijão no algodão. Ele já tem duas folhinhas!'], ['tico', 'Quando eu crescer quero um sítio igual o de vocês. Com cachorro e lago.'], ['pietro', 'E um farol?'], ['tico', 'E um farol! E uma esposa que joga vôlei igual a Ana Julia!'], ['ana', 'Hahaha! Esse menino vai longe.']],
+    [['tico', 'O Paçoca me deu a patinha hoje!'], ['pietro', 'Ele gosta de você.'], ['tico', 'Eu sei. Eu dou biscoito escondido.'], ['ana', 'Tico!'], ['tico', 'Só um! Às vezes dois.'], ['narr', 'O Paçoca, do lado, fingiu que não estava ouvindo.']]
+  ],
+  valdir: [
+    [['valdir', 'Trinta anos de quiosque, sabiam? Vi tudo nessa praia.'], ['valdir', 'Vi o Bené pedir a Dona Zezé em casamento com um robalo na mão.'], ['ana', 'Com um ROBALO?'], ['valdir', 'Ele disse que era o maior peixe que tinha pescado, e o maior amor também.'], ['valdir', 'Ela aceitou. E fez moqueca do robalo.'], ['pietro', 'Isso é muito romântico e muito prático.'], ['valdir', 'Gente da praia é assim: coração mole, mão rápida.']]
+  ],
+  bene: [
+    [['bene', 'Sessenta anos no mar. Sabem o que o mar me ensinou?'], ['pietro', 'Paciência?'], ['bene', 'Também. Mas principalmente: voltar pra casa.'], ['bene', 'Todo dia eu saía com o barco. E todo fim de tarde eu voltava. Porque tinha alguém me esperando no píer.'], ['ana', 'A sua esposa?'], ['bene', 'Minha Zezé. Ela acenava com um pano vermelho. Eu via de longe e remava mais rápido.'], ['bene', 'Tenham sempre alguém pra acenar. E alguém pra voltar.']]
+  ],
+  osvaldo: [
+    [['osvaldo', 'O Getúlio diz que eu perco no dominó porque sou distraído.'], ['osvaldo', 'Mas é que eu fico olhando o mar. Minha falecida gostava de olhar o mar.'], ['ana', 'Seu Osvaldo...'], ['osvaldo', 'Tô bem, minha filha. Tô bem. Quando eu olho o mar, parece que ela tá olhando comigo.'], ['osvaldo', 'Por isso eu perco. Mas ganho de outro jeito.'], ['pietro', 'O senhor quer que a gente deixe o senhor ganhar um dia?'], ['osvaldo', 'Nunca! Dominó é sagrado!']]
+  ],
+  arlindo: [
+    [['arlindo', 'Quarenta anos de carteiro. Sabem a carta que eu mais entreguei?'], ['pietro', 'Conta de luz?'], ['arlindo', 'Carta de amor do Bento pra Neide. Toda semana, um envelope cor-de-rosa.'], ['arlindo', 'Teve uma de dezesseis páginas, acredita? Pesada que só.'], ['ana', '(olhando pro Pietro) Dezesseis páginas, é?'], ['pietro', '(vermelho) É um número muito comum pra carta de amor, Piquituxa.'], ['arlindo', 'Ah, então vocês também são do time das cartas longas. Bom. Muito bom.']]
+  ]
+};
+function visitStory(npc) {
+  const V = VISITORS[npc], all = VSTORY[npc];
+  const n = ((W.visitN || {})[npc] || 0); patch({ visitN: { [npc]: n + 1 } });
+  if (!all || !all.length || n >= all.length) { say([[npc, V.bye]]); return; }
+  const lines = all[n].concat([[npc, V.bye]]);
+  VISIT_SC = { npc, lines }; playCutscene('visitStory');
+}
+let VISIT_SC = null;
+CUTS.visitStory = () => longScene([{ map: 'farm', at: [tc(25), tc(12)], npcs: [VISIT_SC.npc], big: '🧺 ' + NPCS[VISIT_SC.npc].n + ' veio buscar', z: 2.5, lines: VISIT_SC.lines.map(([s, t]) => [s || ME, t]) }]);
+
+// ===================== v14.2: fazenda pesa mais — culturas novas, receitas, safras que a história exige =====================
+Object.assign(IT, {
+  cenoura: { n: 'Cenoura', ic: 'fruit', c: '#ff8f00', p: 26 },
+  mandioca: { n: 'Mandioca', ic: 'grain', c: '#d7b88a', p: 50 },
+  cafe: { n: 'Café', ic: 'berry', c: '#6d2e1f', p: 95 },
+  cana: { n: 'Cana-de-açúcar', ic: 'grain', c: '#9ccc65', p: 130 },
+  bolocenoura: { n: 'Bolo de cenoura', ic: 'cake', c: '#ff9800', p: 140, food: 1, gift: 1 },
+  cafezinho: { n: 'Cafezinho coado', ic: 'bottle', c: '#5d4037', p: 120, food: 1, gift: 1 },
+  garapa: { n: 'Garapa', ic: 'bottle', c: '#c5e1a5', p: 160, food: 1, gift: 1 },
+  tapiocao: { n: 'Tapioca da roça', ic: 'plate', c: '#fff8e1', p: 110, food: 1, gift: 1 },
+  escondidinho: { n: 'Escondidinho', ic: 'plate', c: '#ffcc80', p: 190, food: 1, gift: 1 }
+});
+Object.assign(CROPS, {
+  cenoura: { t: 330, lvl: 3, seed: 10, xp: 6, col: '#ff8f00' },
+  mandioca: { t: 900, lvl: 5, seed: 22, xp: 12, col: '#a1887f' },
+  cafe: { t: 1500, lvl: 7, seed: 32, xp: 19, col: '#6d2e1f' },
+  cana: { t: 2100, lvl: 9, seed: 44, xp: 26, col: '#9ccc65' }
+});
+Object.assign(CROP_SPR, { cenoura: 'alface', mandioca: 'grass', cafe: 'tomate', cana: 'wheat' });
+Object.assign(RECIPES, {
+  bolocenoura: { need: { cenoura: 2, ovo: 2, trigo: 1, chocolate: 1 }, t: 200, xp: 18 },
+  cafezinho: { need: { cafe: 1, leite: 1 }, t: 40, xp: 8 },
+  garapa: { need: { cana: 1 }, t: 30, xp: 10 },
+  tapiocao: { need: { mandioca: 1, queijo: 1 }, t: 60, xp: 10 },
+  escondidinho: { need: { mandioca: 2, carne: 1, queijo: 1 }, t: 180, xp: 20 }
+});
+try { VISITORS.cida.want.push('cenoura', 'cafe'); VISITORS.ze.want.push('mandioca', 'cana'); VISITORS.padre.want.push('cafe'); VISITORS.tico.want.push('cenoura', 'cana'); VISITORS.arlindo.want.push('cafe'); } catch (e) { }
+try { GIFT_PREF.padre.love.push('cafezinho'); GIFT_PREF.cida.love.push('bolocenoura'); GIFT_PREF.ze.love.push('escondidinho'); GIFT_PREF.tico.love.push('garapa'); } catch (e) { }
+
+// ---------- safras: a história principal pede colheita de verdade ----------
+const SAFRAS = [
+  // [capítulo, id, missão que fica esperando a safra, cultura, quantidade, título, texto]
+  [3, 'sf_3', 's_pi4', 'girassol', 5, 'Girassóis de paz', 'Buquê bonito é buquê do próprio sítio. Colham 5 girassóis.'],
+  [30, 'sf_30', 'm30_4', 'milho', 8, 'Milho pra isca', 'O Seu Bené diz que peixe de lago fundo só vem com isca de milho. Colham 8 milhos.'],
+  [7, 'sf_7', 't_2', 'cenoura', 6, 'Comida de emergência', 'Depois do trovão, a despensa precisa estar cheia. Colham 6 cenouras.'],
+  [31, 'sf_31', 'm31_4', 'trigo', 8, 'Replantar o que caiu', 'A tempestade levou a lavoura de trigo. Replantem e colham 8 trigos.'],
+  [8, 'sf_8', 'e_porta', 'mandioca', 5, 'Raiz forte', 'O Sr. Bigode disse: "quem tem raiz não se perde no sonho". Colham 5 mandiocas.'],
+  [32, 'sf_32', 'm32_5', 'cafe', 4, 'Café de madrugada', 'Ligação longa pede café. Colham 4 cafés.'],
+  [11, 'sf_11', 'v_5', 'rosa', 6, 'Rosas pra vila', 'A Dona Neide precisa de rosas do sítio pra contar a história certa. Colham 6 rosas.'],
+  [12, 'sf_12', 'fa_5', 'uva', 6, 'Vigília do farol', 'Noite longa no píer pede uva fresquinha. Colham 6 uvas.']
+];
+for (const [ch, id, gate, crop, n, t, d] of SAFRAS) {
+  const G = MISSIONS.find(m => m.id === gate); if (!G) continue;
+  const M = { id, ch, who: 'any', t: '🌾 ' + t, d: d + ' (Semente na loja; a colheita de qualquer um dos dois conta.)', on: 'harvest', it: crop, n, lvl: Math.max(G.lvl || 1, CROPS[crop].lvl), xp: 60, $: 40, safra: 1,
+    end: [['narr', 'Safra entregue! ' + n + 'x ' + IT[crop].n + ' do sítio de vocês. A história pode seguir.']] };
+  if (G.pre) M.pre = G.pre; if (G.pres) M.pres = G.pres.filter(p => !/^sf_/.test(p)); if (G.cond) M.cond = G.cond; if (G.after) M.after = 1;
+  MISSIONS.push(M); G.pres = (G.pres || []).concat(id);
+}
+// colheita: quem colhe também ganha um contador pra ver o sítio crescer
+{ const _sh = statHook; statHook = function (on, d) { _sh(on, d); if (on === 'harvest' && d.it) try { patch({ hv: { [d.it]: ((W.hv || {})[d.it] || 0) + 1 } }); } catch (e) { } }; }
 
 // ===================== TUTORIAL GUIADO (bem passo a passo) =====================
 const TUT_INTRO = [

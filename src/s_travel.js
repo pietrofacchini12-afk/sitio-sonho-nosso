@@ -347,9 +347,9 @@ ACH.push(
 
 // ---------- construir os mapas ----------
 function buildDest(D) {
-  const W_ = 40, H_ = 27, m = mkMap(D.id, W_, H_, T.GRASS);
+  const W_ = D.w || 56, H_ = 27, m = mkMap(D.id, W_, H_, T.GRASS);
   m.name = D.n + ', ' + D.pais.replace(/ \(.*\)/, ''); m.abroad = 1; m.snow = D.snow ? 1 : 0;
-  m.rect(0, 10, 39, 12, T.PATH); m.rect(16, 7, 23, 17, T.STONE);
+  m.rect(0, 10, W_ - 1, 12, T.PATH); m.rect(16, 7, 23, 17, T.STONE);
   for (let x = 0; x < W_; x++) { m.block(x, 0, x, 0); m.block(x, H_ - 1, x, H_ - 1); } m.block(0, 0, 0, H_ - 1); m.block(W_ - 1, 0, W_ - 1, H_ - 1);
   const treeK = D.snow ? 1 : 0;
   const TR = (x, y, k = treeK, s = 0) => addObj(m, { x: tc(x), y: tc(y) + 10, box: [18, 10], draw: (g, t) => (D.theme === 'vinhas' || D.theme === 'lavanda') && k === 9 ? spr(g, winterArt() ? 'wcypress' : 'cypress', tc(x), tc(y) + 12, .5, 1) : D.theme === 'jardim' && k === 8 ? (softShadow(g, tc(x) + 3, tc(y) + 8, 24, 8, .2), spr(g, 'ipeP_' + ['oak1', 'oak2', 'bushTree'][s % 3], tc(x), tc(y) + 12, .5, 1, .9)) : drawTree(g, tc(x), tc(y) + 10, t, k, x * 7 + y + s) });

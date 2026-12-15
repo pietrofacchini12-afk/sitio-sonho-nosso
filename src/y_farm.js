@@ -209,7 +209,7 @@ function openVisit() {
     const h = `<p style="margin-top:0"><b>${esc(N.n)}</b> precisa de:</p><p>${Object.entries(v.need).map(([k, n]) => `<span style="${invN(k) >= n ? 'color:#16a34a' : 'color:#dc2626'}">${esc(IT[k].n)} ${invN(k)}/${n}</span> <small style="opacity:.7">(${srcHint(k)})</small>`).join('<br>')}</p><p>Paga: <b>R$ ${v.$}</b> · +${v.xp} XP · +1 💞</p><p style="opacity:.7;font-size:13px">Fica aqui mais uns ${Math.max(1, Math.round((v.until - now()) / 60000))} min.</p><div class="row"><button class="pri" id="vGive" ${ok ? '' : 'disabled'}>Entregar</button><button id="vNo">Agora não</button></div>`;
     const b = openModal('🚶 Pedido de ' + N.n, h);
     $('vNo').onclick = () => closeModal();
-    $('vGive').onclick = () => { if (!visitOn() || !Object.entries(v.need).every(([k, n]) => invN(k) >= n)) return; for (const [k, n] of Object.entries(v.need)) invAdd(k, -n); const npc = v.npc; patch({ visit: { npc: '' }, love: (W.love || 0) + 1 }); earn(v.$); soldAdd(v.$); addXp(v.xp); sfx('coin'); closeModal(); ev('visit', { it: npc }); say([[npc, VISITORS[npc].bye]]); placeNPCs(); };
+    $('vGive').onclick = () => { if (!visitOn() || !Object.entries(v.need).every(([k, n]) => invN(k) >= n)) return; for (const [k, n] of Object.entries(v.need)) invAdd(k, -n); const npc = v.npc; patch({ visit: { npc: '' }, love: (W.love || 0) + 1 }); earn(v.$); soldAdd(v.$); addXp(v.xp); sfx('coin'); closeModal(); ev('visit', { it: npc }); visitStory(npc); placeNPCs(); };
   });
 }
 { const _place = placeNPCs; placeNPCs = function () { _place(); if (curMap && curMap.id === 'farm' && visitOn() && NPCS[W.visit.npc]) { const x = tc(25), y = tc(11) + 6; npcs.push({ id: W.visit.npc, visitor: 1, x, y, hx: x, hy: y, dir: 0, moving: false, wait: 2, tx: 0, ty: 0 }); } }; }
