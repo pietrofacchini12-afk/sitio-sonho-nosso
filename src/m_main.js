@@ -8,7 +8,7 @@ function drawStartPortraits() {
 }
 let startRAF = 0;
 function showStart(force) {
-  $('start').style.display = 'flex'; paused = true;
+  $('start').style.display = 'flex'; paused = true; startOnlineStep();
   const loop = () => { if ($('start').style.display === 'none') return; drawStartPortraits(); startRAF = requestAnimationFrame(loop); gtime += .016; };
   cancelAnimationFrame(startRAF); loop();
 }
@@ -23,7 +23,7 @@ function worldReady() {
   worldIsReady = true;
   if (ART.ok) $('startNote').textContent = DB ? 'Mundo compartilhado carregado. O que um fizer, o outro vê.' : 'Modo sozinho: o progresso fica salvo neste navegador.';
   if (ME && $('start').style.display === 'none') return;
-  if (ME && ART.ok) begin();
+  if (ME && ART.ok && !olStartOn()) begin();
 }
 function begin() {
   $('start').style.display = 'none'; paused = false;
@@ -36,8 +36,9 @@ function begin() {
   curMap = MAPS.farm; player.x = MAPS.farm.spawn.x + (ME === 'ana' ? -24 : 24); player.y = MAPS.farm.spawn.y; player.dir = 0; restorePos();
   snapCam(); placeDogs(); placeNPCs(); refreshHud(); sendPresence(true);
   dogCount = Object.keys(W.dogs).length;
-  const seen = lsGet('seenWedding_' + ME, 0);
-  if (!seen && !W.after) setTimeout(() => playCutscene('wedding'), 400);
+  const seen = lsGet('seenWedding_' + ME, 0), sk = DB ? lsGet('sitio', null) : null, olFirst = sk && !lsGet('olSeen_' + sk + '_' + ME, 0);
+  if (olFirst) { lsSet('olSeen_' + sk + '_' + ME, 1); setTimeout(() => playCutscene('wedding'), 400); } // primeira vez no sítio online: a história começa de novo, juntos
+  else if (!seen && !W.after) setTimeout(() => playCutscene('wedding'), 400);
   else setTimeout(() => toast('Bem-vindo de volta, ' + CH[ME].name + '!'), 600);
   if (seen && !tutDone()) setTimeout(() => { if (!csOn) startTutorial(); }, 1200);
 }
@@ -52,7 +53,7 @@ resize(); setupTouch();
 showStart();
 $('startNote').textContent = 'Carregando a arte do jogo… 0%';
 loadArt(p => { if (!worldIsReady || !ART.ok) $('startNote').textContent = 'Carregando a arte do jogo… ' + Math.round(p * 100) + '%'; })
-  .then(() => { $('startNote').textContent = worldIsReady ? (DB ? 'Mundo compartilhado carregado. O que um fizer, o outro vê.' : 'Modo sozinho: o progresso fica salvo neste navegador.') : 'Carregando o mundo… só um instante.'; if (ME && worldIsReady && $('start').style.display !== 'none') begin(); })
+  .then(() => { $('startNote').textContent = worldIsReady ? (DB ? 'Mundo compartilhado carregado. O que um fizer, o outro vê.' : 'Modo sozinho: o progresso fica salvo neste navegador.') : 'Carregando o mundo… só um instante.'; if (ME && worldIsReady && $('start').style.display !== 'none' && !olStartOn()) begin(); })
   .catch(e => { $('startNote').textContent = 'Não consegui carregar a arte. Recarregue a página. (' + e.message + ')'; });
 if (ME) $('startNote').textContent = 'Carregando o mundo…';
 connect();

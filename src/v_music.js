@@ -162,6 +162,6 @@ function openSaveMove() {
 }
 let loadArm = 0;
 function confirmLoad() { if (performance.now() - loadArm < 4000) return true; loadArm = performance.now(); toast('Isso troca o progresso deste aparelho pelo do código. Toque em Carregar de novo pra confirmar.', 4000); return false; }
-(() => { if (!IOS || STANDALONE) return; const s = $('start'); if (!s) return; const p = document.createElement('p'); p.style.cssText = 'font-size:14px;opacity:.95;margin:0;max-width:440px'; p.innerHTML = '📲 Dica: pra jogar em <b>tela cheia</b>, sem a barra do Safari, adicione o jogo à Tela de Início (Menu → ⛶ Tela cheia explica como).'; s.appendChild(p); })();
+(() => { if (!IOS || STANDALONE) return; const s = $('start'); if (!s) return; const p = document.createElement('p'); p.className = 'iosTip'; p.style.cssText = 'font-size:14px;opacity:.95;margin:0;max-width:440px'; p.innerHTML = '📲 Dica: pra jogar em <b>tela cheia</b>, sem a barra do Safari, adicione o jogo à Tela de Início (Menu → ⛶ Tela cheia explica como).'; s.appendChild(p); })();
 function __mus() { return [MUS.mood, MUS.want, AC && AC.state, MUS.on]; }
 function __cs() { return CS ? { i: CS.i, n: CS.shots.length, st: CS.st, id: CS.id } : null; }

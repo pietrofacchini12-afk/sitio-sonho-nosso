@@ -42,8 +42,8 @@ function fbRoom(rt, key) {
   };
 }
 // cria o sítio online a partir do progresso deste aparelho
-async function createSitioOnline() {
-  const F = await fbInit(); if (!F) { toast('O online ainda não foi configurado.'); return; }
+async function createSitioOnline(fromStart) {
+  const F = await fbInit(); if (!F) { toast('O online ainda não foi configurado.'); return null; }
   const key = newSitioKey(), db = fbDb(F.fs, key);
   toast('Criando o sítio online…', 4000);
   try {
@@ -51,14 +51,14 @@ async function createSitioOnline() {
     for (const c of ['pietro', 'ana']) await db.doc('chars/' + c).set({ look: LOOKS[c] || {}, owned: OWNED[c] || {} });
     for (const p of PAINTINGS.slice(0, 40)) await db.collection('paintings').doc(p.id).set(p);
     for (const g of GIFTS.slice(0, 40)) await db.collection('gifts').doc(g.id).set(g);
-    lsSet('sitio', key); openOnlineMenu(true);
-  } catch (e) { console.warn(e); toast('Não deu pra criar agora. Confira a internet e tente de novo.'); }
+    lsSet('sitio', key); lsSet('olSolo', 0); if (fromStart) return key; openOnlineMenu(true); return key;
+  } catch (e) { console.warn(e); toast('Não deu pra criar agora. Confira a internet e tente de novo.'); return null; }
 }
 function joinSitio(txt) {
   const m = String(txt || '').match(/sonho-[a-z0-9]{18,40}/i); if (!m) { toast('Não achei o código do sítio nesse texto.'); return; }
   lsSet('sitio', m[0].toLowerCase()); toast('Entrando no sítio de vocês…'); setTimeout(() => location.reload(), 700);
 }
-function leaveSitio() { lsSet('sitio', null); toast('Voltando pro jogo salvo neste aparelho…'); setTimeout(() => location.reload(), 700); }
+function leaveSitio() { lsSet('sitio', null); lsSet('olSolo', 1); toast('Voltando pro jogo salvo neste aparelho…'); setTimeout(() => location.reload(), 700); }
 function openOnlineMenu(justCreated) {
   const key = lsGet('sitio', null), inClaude = !!(window.claude && window.claude.use) && !FB;
   if (inClaude && DB) { openModal('Jogar online juntos', '<p>Este link do Claude já é online: o progresso fica na nuvem pros dois.</p>'); return; }
@@ -85,3 +85,37 @@ function openOnlineMenu(justCreated) {
   $('olNew').onclick = () => createSitioOnline();
   $('olJoin').onclick = () => joinSitio($('olIn').value);
 }
+
+// ---------- tela inicial: primeiro o online (criar / entrar com o link / sozinho), depois quem está jogando ----------
+function olAvailable() { return !!FB_CFG && !(window.claude && window.claude.use); }
+function olStartOn() { return $('olStart').style.display === 'flex'; }
+function startOnlineStep(show) {
+  const key = sitioKey(); // também lê o #s= do link
+  const want = show !== undefined ? show : (olAvailable() && !key && !lsGet('olSolo', 0));
+  $('olStart').style.display = want ? 'flex' : 'none'; $('start').classList.toggle('olstep', want);
+  $('who').style.display = want ? 'none' : 'flex';
+  $('osBack').hidden = want || !olAvailable() || !!key;
+  $('startSub').textContent = want ? 'Um sonho de dois, numa fazenda em 2030. Bora jogar juntos, cada um no seu aparelho?' : (key && olAvailable() ? '🌐 Sítio online de vocês. Quem está jogando agora?' : 'Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?');
+  return want;
+}
+function startShareStep(key) {
+  const link = sitioLink(key), box = $('olStart');
+  box.innerHTML = `<small><b>Sítio online criado!</b> O progresso deste aparelho foi junto.<br>Agora mande o link pro seu amor e abra ele no aparelho dela.</small>
+  <div class="row"><input id="osLink" readonly value="${esc(link)}"><button id="osCopy">📋 Copiar</button></div>
+  ${navigator.share ? '<button id="osShare">📤 Mandar o link</button>' : ''}
+  <button id="osGo" class="pri">Começar ▶</button>`;
+  $('osCopy').onclick = () => { $('osLink').select(); (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Link copiado!')).catch(() => { try { document.execCommand('copy'); toast('Link copiado!'); } catch (e) { toast('Segure no link pra copiar.'); } }); };
+  if ($('osShare')) $('osShare').onclick = () => navigator.share({ title: 'Sítio Sonho Nosso', text: 'Vem jogar comigo no nosso sítio 💞', url: link }).catch(() => { });
+  $('osGo').onclick = () => { location.hash = 's=' + key; location.reload(); };
+}
+$('osNew').onclick = async () => {
+  if (!worldIsReady) { toast('Só um instante, carregando o jogo…'); return; }
+  const b = $('osNew'); if (b.disabled) return; b.disabled = true; b.textContent = 'Criando o sítio de vocês…';
+  const key = await createSitioOnline(true);
+  if (key) startShareStep(key); else { b.disabled = false; b.textContent = '🌐 Criar nosso sítio online'; }
+};
+$('osHave').onclick = () => { $('osJoinBox').hidden = false; if (!isTouch) $('osIn').focus(); };
+$('osJoin').onclick = () => joinSitio($('osIn').value);
+$('osIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') joinSitio($('osIn').value); });
+$('osSolo').onclick = () => { lsSet('olSolo', 1); startOnlineStep(false); if (ME && worldIsReady && ART.ok) begin(); };
+$('osBack').onclick = () => startOnlineStep(true);

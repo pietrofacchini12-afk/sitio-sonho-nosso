@@ -84,6 +84,25 @@ html:not(.rot) #hudL b{font-size:15px}}
 #start{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:16px;background:linear-gradient(#ffb36b,#ff7a8a 45%,#5b4b9a)}
 #start h1{font-size:clamp(36px,calc(7 * var(--vw)),64px);line-height:1.05;margin:0;color:#fff;text-shadow:0 4px 0 #6b2d5c}
 #start p{margin:0;max-width:560px;font-size:18px}
+#olStart [hidden]{display:none!important}
+#start{overflow-y:auto;justify-content:safe center}
+#start.olstep #startNote,#start.olstep .iosTip{display:none}
+#olStart input{background:#fff!important}
+#olStart{display:none;flex-direction:column;align-items:center;gap:10px;width:min(440px,calc(92 * var(--vw)))}
+#olStart button{width:100%;min-height:50px;font-size:17px;background:rgba(18,48,72,.88)}
+#olStart button.pri{background:var(--acc);color:#3a2600;font-weight:700;font-size:19px;min-height:58px;box-shadow:0 4px 0 #b07d00}
+#olStart .lnk{background:none;min-height:36px;font-size:14.5px;text-decoration:underline;opacity:.9;box-shadow:none}
+#olStart .row{display:flex;gap:8px;width:100%}
+#olStart .row button{width:auto;flex:0 0 auto;padding:0 16px}
+#olStart input{flex:1;min-width:0;font:inherit;font-size:16px;border:0;border-radius:11px;padding:10px 12px;color:#1b2a3a;user-select:text;-webkit-user-select:text}
+#olStart small{font-size:13px;opacity:.85;line-height:1.3}
+#osBack{background:rgba(18,48,72,.7);font-size:14px;min-height:36px;padding:4px 14px}
+html.short #start{gap:8px;padding:8px}
+html.short #start h1{font-size:30px}
+html.short #start p{font-size:14px}
+html.short #olStart{gap:6px}
+html.short #olStart button{min-height:40px;font-size:15px}
+html.short #olStart button.pri{min-height:46px;font-size:16.5px}
 #who{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 #who button{display:flex;flex-direction:column;align-items:center;padding:12px 18px;background:rgba(18,48,72,.85);border:3px solid transparent}
 #who button:hover{border-color:var(--acc)}
@@ -227,12 +246,19 @@ html.rot body{position:fixed;left:0;top:0;margin:0;transform-origin:0 0;transfor
 <div id="cs"><canvas id="cs3"></canvas><div id="csBig"></div><div id="csText"></div><button id="csSkip">⏭ Pular cena</button><div id="csHint"></div></div>
 <div id="start">
  <h1>Sítio Sonho Nosso</h1>
- <p>Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?</p>
+ <p id="startSub">Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?</p>
+ <div id="olStart">
+  <button id="osNew" class="pri">🌐 Criar nosso sítio online</button>
+  <button id="osHave">🔗 Já tenho o link do sítio</button>
+  <div class="row" id="osJoinBox" hidden><input id="osIn" placeholder="Cole aqui o link ou o código" autocomplete="off"><button id="osJoin" class="pri">Entrar</button></div>
+  <button id="osSolo" class="lnk">Jogar sozinho neste aparelho</button>
+ </div>
  <div id="who">
   <button id="wP"><canvas width="120" height="150"></canvas><b>Pietro</b><small>engenheiro</small></button>
   <button id="wA"><canvas width="120" height="150"></canvas><b>Ana Julia</b><small>advogada</small></button>
  </div>
  <p id="startNote" style="font-size:15px;opacity:.9">Carregando o mundo…</p>
+ <button id="osBack" hidden>🌐 Jogar online juntos</button>
 </div>
 <script>
 {
@@ -5602,7 +5628,7 @@ function openSaveMove() {
 }
 let loadArm = 0;
 function confirmLoad() { if (performance.now() - loadArm < 4000) return true; loadArm = performance.now(); toast('Isso troca o progresso deste aparelho pelo do código. Toque em Carregar de novo pra confirmar.', 4000); return false; }
-(() => { if (!IOS || STANDALONE) return; const s = $('start'); if (!s) return; const p = document.createElement('p'); p.style.cssText = 'font-size:14px;opacity:.95;margin:0;max-width:440px'; p.innerHTML = '📲 Dica: pra jogar em <b>tela cheia</b>, sem a barra do Safari, adicione o jogo à Tela de Início (Menu → ⛶ Tela cheia explica como).'; s.appendChild(p); })();
+(() => { if (!IOS || STANDALONE) return; const s = $('start'); if (!s) return; const p = document.createElement('p'); p.className = 'iosTip'; p.style.cssText = 'font-size:14px;opacity:.95;margin:0;max-width:440px'; p.innerHTML = '📲 Dica: pra jogar em <b>tela cheia</b>, sem a barra do Safari, adicione o jogo à Tela de Início (Menu → ⛶ Tela cheia explica como).'; s.appendChild(p); })();
 function __mus() { return [MUS.mood, MUS.want, AC && AC.state, MUS.on]; }
 function __cs() { return CS ? { i: CS.i, n: CS.shots.length, st: CS.st, id: CS.id } : null; }
 
@@ -5650,8 +5676,8 @@ function fbRoom(rt, key) {
   };
 }
 // cria o sítio online a partir do progresso deste aparelho
-async function createSitioOnline() {
-  const F = await fbInit(); if (!F) { toast('O online ainda não foi configurado.'); return; }
+async function createSitioOnline(fromStart) {
+  const F = await fbInit(); if (!F) { toast('O online ainda não foi configurado.'); return null; }
   const key = newSitioKey(), db = fbDb(F.fs, key);
   toast('Criando o sítio online…', 4000);
   try {
@@ -5659,14 +5685,14 @@ async function createSitioOnline() {
     for (const c of ['pietro', 'ana']) await db.doc('chars/' + c).set({ look: LOOKS[c] || {}, owned: OWNED[c] || {} });
     for (const p of PAINTINGS.slice(0, 40)) await db.collection('paintings').doc(p.id).set(p);
     for (const g of GIFTS.slice(0, 40)) await db.collection('gifts').doc(g.id).set(g);
-    lsSet('sitio', key); openOnlineMenu(true);
-  } catch (e) { console.warn(e); toast('Não deu pra criar agora. Confira a internet e tente de novo.'); }
+    lsSet('sitio', key); lsSet('olSolo', 0); if (fromStart) return key; openOnlineMenu(true); return key;
+  } catch (e) { console.warn(e); toast('Não deu pra criar agora. Confira a internet e tente de novo.'); return null; }
 }
 function joinSitio(txt) {
   const m = String(txt || '').match(/sonho-[a-z0-9]{18,40}/i); if (!m) { toast('Não achei o código do sítio nesse texto.'); return; }
   lsSet('sitio', m[0].toLowerCase()); toast('Entrando no sítio de vocês…'); setTimeout(() => location.reload(), 700);
 }
-function leaveSitio() { lsSet('sitio', null); toast('Voltando pro jogo salvo neste aparelho…'); setTimeout(() => location.reload(), 700); }
+function leaveSitio() { lsSet('sitio', null); lsSet('olSolo', 1); toast('Voltando pro jogo salvo neste aparelho…'); setTimeout(() => location.reload(), 700); }
 function openOnlineMenu(justCreated) {
   const key = lsGet('sitio', null), inClaude = !!(window.claude && window.claude.use) && !FB;
   if (inClaude && DB) { openModal('Jogar online juntos', '<p>Este link do Claude já é online: o progresso fica na nuvem pros dois.</p>'); return; }
@@ -5693,6 +5719,40 @@ function openOnlineMenu(justCreated) {
   $('olNew').onclick = () => createSitioOnline();
   $('olJoin').onclick = () => joinSitio($('olIn').value);
 }
+
+// ---------- tela inicial: primeiro o online (criar / entrar com o link / sozinho), depois quem está jogando ----------
+function olAvailable() { return !!FB_CFG && !(window.claude && window.claude.use); }
+function olStartOn() { return $('olStart').style.display === 'flex'; }
+function startOnlineStep(show) {
+  const key = sitioKey(); // também lê o #s= do link
+  const want = show !== undefined ? show : (olAvailable() && !key && !lsGet('olSolo', 0));
+  $('olStart').style.display = want ? 'flex' : 'none'; $('start').classList.toggle('olstep', want);
+  $('who').style.display = want ? 'none' : 'flex';
+  $('osBack').hidden = want || !olAvailable() || !!key;
+  $('startSub').textContent = want ? 'Um sonho de dois, numa fazenda em 2030. Bora jogar juntos, cada um no seu aparelho?' : (key && olAvailable() ? '🌐 Sítio online de vocês. Quem está jogando agora?' : 'Um sonho de dois, numa fazenda em 2030. Quem está jogando agora?');
+  return want;
+}
+function startShareStep(key) {
+  const link = sitioLink(key), box = $('olStart');
+  box.innerHTML = `<small><b>Sítio online criado!</b> O progresso deste aparelho foi junto.<br>Agora mande o link pro seu amor e abra ele no aparelho dela.</small>
+  <div class="row"><input id="osLink" readonly value="${esc(link)}"><button id="osCopy">📋 Copiar</button></div>
+  ${navigator.share ? '<button id="osShare">📤 Mandar o link</button>' : ''}
+  <button id="osGo" class="pri">Começar ▶</button>`;
+  $('osCopy').onclick = () => { $('osLink').select(); (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Link copiado!')).catch(() => { try { document.execCommand('copy'); toast('Link copiado!'); } catch (e) { toast('Segure no link pra copiar.'); } }); };
+  if ($('osShare')) $('osShare').onclick = () => navigator.share({ title: 'Sítio Sonho Nosso', text: 'Vem jogar comigo no nosso sítio 💞', url: link }).catch(() => { });
+  $('osGo').onclick = () => { location.hash = 's=' + key; location.reload(); };
+}
+$('osNew').onclick = async () => {
+  if (!worldIsReady) { toast('Só um instante, carregando o jogo…'); return; }
+  const b = $('osNew'); if (b.disabled) return; b.disabled = true; b.textContent = 'Criando o sítio de vocês…';
+  const key = await createSitioOnline(true);
+  if (key) startShareStep(key); else { b.disabled = false; b.textContent = '🌐 Criar nosso sítio online'; }
+};
+$('osHave').onclick = () => { $('osJoinBox').hidden = false; if (!isTouch) $('osIn').focus(); };
+$('osJoin').onclick = () => joinSitio($('osIn').value);
+$('osIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') joinSitio($('osIn').value); });
+$('osSolo').onclick = () => { lsSet('olSolo', 1); startOnlineStep(false); if (ME && worldIsReady && ART.ok) begin(); };
+$('osBack').onclick = () => startOnlineStep(true);
 
 // ===================== TUTORIAL GUIADO (bem passo a passo) =====================
 const TUT_INTRO = [
@@ -5887,7 +5947,7 @@ function drawStartPortraits() {
 }
 let startRAF = 0;
 function showStart(force) {
-  $('start').style.display = 'flex'; paused = true;
+  $('start').style.display = 'flex'; paused = true; startOnlineStep();
   const loop = () => { if ($('start').style.display === 'none') return; drawStartPortraits(); startRAF = requestAnimationFrame(loop); gtime += .016; };
   cancelAnimationFrame(startRAF); loop();
 }
@@ -5902,7 +5962,7 @@ function worldReady() {
   worldIsReady = true;
   if (ART.ok) $('startNote').textContent = DB ? 'Mundo compartilhado carregado. O que um fizer, o outro vê.' : 'Modo sozinho: o progresso fica salvo neste navegador.';
   if (ME && $('start').style.display === 'none') return;
-  if (ME && ART.ok) begin();
+  if (ME && ART.ok && !olStartOn()) begin();
 }
 function begin() {
   $('start').style.display = 'none'; paused = false;
@@ -5915,8 +5975,9 @@ function begin() {
   curMap = MAPS.farm; player.x = MAPS.farm.spawn.x + (ME === 'ana' ? -24 : 24); player.y = MAPS.farm.spawn.y; player.dir = 0; restorePos();
   snapCam(); placeDogs(); placeNPCs(); refreshHud(); sendPresence(true);
   dogCount = Object.keys(W.dogs).length;
-  const seen = lsGet('seenWedding_' + ME, 0);
-  if (!seen && !W.after) setTimeout(() => playCutscene('wedding'), 400);
+  const seen = lsGet('seenWedding_' + ME, 0), sk = DB ? lsGet('sitio', null) : null, olFirst = sk && !lsGet('olSeen_' + sk + '_' + ME, 0);
+  if (olFirst) { lsSet('olSeen_' + sk + '_' + ME, 1); setTimeout(() => playCutscene('wedding'), 400); } // primeira vez no sítio online: a história começa de novo, juntos
+  else if (!seen && !W.after) setTimeout(() => playCutscene('wedding'), 400);
   else setTimeout(() => toast('Bem-vindo de volta, ' + CH[ME].name + '!'), 600);
   if (seen && !tutDone()) setTimeout(() => { if (!csOn) startTutorial(); }, 1200);
 }
@@ -5931,7 +5992,7 @@ resize(); setupTouch();
 showStart();
 $('startNote').textContent = 'Carregando a arte do jogo… 0%';
 loadArt(p => { if (!worldIsReady || !ART.ok) $('startNote').textContent = 'Carregando a arte do jogo… ' + Math.round(p * 100) + '%'; })
-  .then(() => { $('startNote').textContent = worldIsReady ? (DB ? 'Mundo compartilhado carregado. O que um fizer, o outro vê.' : 'Modo sozinho: o progresso fica salvo neste navegador.') : 'Carregando o mundo… só um instante.'; if (ME && worldIsReady && $('start').style.display !== 'none') begin(); })
+  .then(() => { $('startNote').textContent = worldIsReady ? (DB ? 'Mundo compartilhado carregado. O que um fizer, o outro vê.' : 'Modo sozinho: o progresso fica salvo neste navegador.') : 'Carregando o mundo… só um instante.'; if (ME && worldIsReady && $('start').style.display !== 'none' && !olStartOn()) begin(); })
   .catch(e => { $('startNote').textContent = 'Não consegui carregar a arte. Recarregue a página. (' + e.message + ')'; });
 if (ME) $('startNote').textContent = 'Carregando o mundo…';
 connect();
