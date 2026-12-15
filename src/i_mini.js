@@ -8,7 +8,7 @@ $('mcv').addEventListener('pointerdown', () => miniPress());
 function miniText(g, s, x, y, sz = 28, c = '#fff') { g.font = `700 ${sz}px Fredoka`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.5)'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); }
 
 // ---------- pesca ----------
-function startFishing() {
+function startFishing_v1() {
   const night = isNight();
   const S = { t: 0, pos: 0, dir: 1, speed: 1.1, zone: rnd(.25, .7), zw: .16, hits: 0, miss: 0, msg: 'Aperte quando a agulha estiver no verde!', done: false, bob: 0 };
   startMini({
