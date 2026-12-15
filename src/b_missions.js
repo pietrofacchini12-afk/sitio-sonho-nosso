@@ -40,7 +40,7 @@ const MISSIONS = [
     end: [['vale', 'Tá bom, tá bom! Você joga demais. Prometo: nada de "Pi". Ele é o Pietro.'], ['ana', 'Pode chamar de Pietro mesmo. "Neco" é só meu.'], ['vale', 'Amigas? Eu trago bolo de fubá pra fazer as pazes!'], ['ana', 'Amigas. Mas o bolo tem que ser grande.']] },
   { id: 's_pi4', ch: 3, who: 'pietro', t: 'Buquê de paz', d: 'Mesmo sem ter feito nada, leve flores pra Ana Julia.', on: 'gift', it: ['buque', 'rosa', 'girassol'], to: 'ana', n: 1, lvl: 5, xp: 60, $: 30, pre: 's_pi3' },
   { id: 's_pi5', ch: 3, who: 'coop', near: 1, t: 'Pôr do sol no píer', d: 'Fiquem juntos no píer do lago entre 17h e 19h.', on: 'dock', hours: [17, 19], n: 1, lvl: 5, xp: 150, $: 80, pre: 's_pi4',
-    end: [['pietro', 'Sabe que só existe uma Piquituxa no mundo, né?'], ['ana', 'Eu sei, Neco. Eu fiquei com ciúmes porque eu te amo demais.'], ['pietro', 'E eu amo esse seu ciúme de óculos tortos.'], ['ana', 'Não estão tortos! ...Estão?'], ['narr', 'O sol se pôs devagar, como se o sonho quisesse que aquele momento durasse mais.']] },
+    end: [['pietro', 'Sabe que só existe uma Piquituxa no mundo, né?'], ['ana', 'Eu sei, Neco. Eu fiquei com ciúmes porque eu te amo demais.'], ['pietro', 'E eu amo seu ciúme.'], ['narr', 'O sol se pôs devagar, como se o sonho quisesse que aquele momento durasse mais.']] },
   // Capítulo 4 — Natal (dezembro)
   { id: 'n_arvore', ch: 4, who: 'any', t: 'Árvore de Natal', d: 'Compre a Árvore de Natal na Casa & Decor e monte em casa.', on: 'decor', it: 'arvore', n: 1, lvl: 1, month: 11, xp: 50, $: 0 },
   { id: 'n_luzes', ch: 4, who: 'pietro', t: 'Pisca-pisca', d: 'A Ana Julia ama o Natal. Coloque o pisca-pisca na casa (Casa & Decor).', on: 'decor', it: 'luzes', n: 1, lvl: 1, month: 11, xp: 60, $: 0 },

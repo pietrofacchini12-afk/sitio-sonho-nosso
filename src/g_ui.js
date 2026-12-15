@@ -119,7 +119,7 @@ function openMissions() {
   for (const m of list) (groups[m.ch] = groups[m.ch] || []).push(m);
   let h = storyHelpHtml() + `<p style="margin-top:0">Missões com <span class="tag c">Os dois juntos</span> só contam com os dois online e perto. As outras cada um faz quando quiser: o progresso é do casal.</p>`;
   for (const ch of Object.keys(groups).sort((a, b) => (a == 0 ? 99 : a) - (b == 0 ? 99 : b))) {
-    h += `<h3 style="margin:12px 0 6px">${ch == 0 ? 'Missões do dia (renovam todo dia)' : ch >= 15 ? '⭐ Missões secundárias: ' + CHAPTERS[ch] : 'Capítulo ' + ch + ': ' + CHAPTERS[ch]}</h3>`;
+    h += `<h3 style="margin:12px 0 6px">${ch == 0 ? 'Missões do dia (renovam todo dia)' : ch >= 18 ? '📖 Historinha: ' + CHAPTERS[ch] : ch >= 15 ? '⭐ Missões secundárias: ' + CHAPTERS[ch] : 'Capítulo ' + ch + ': ' + CHAPTERS[ch]}</h3>`;
     for (const m of groups[ch]) { const p = W.prog[m.id] || 0; h += `<div class="ms"><h4>${esc(m.t)}</h4><div>${tag(m)}${m.month !== undefined ? '<span class="tag d">' + MONTHS[m.month] + '</span>' : ''}</div><div style="margin-top:4px">${esc(m.d)}</div><small>Progresso ${p}/${m.n || 1} · Recompensa: ${m.xp} XP${m.$ ? ' e R$ ' + m.$ : ''}</small>${m.ch > 0 ? '<br>' + guideBtn(m) : ''}</div>`; }
   }
   const nextLocked = MISSIONS.filter(m => !W.done[m.id] && !m.after && m.lvl > level()).sort((a, b) => a.lvl - b.lvl)[0];

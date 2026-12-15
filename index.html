@@ -530,7 +530,7 @@ const MISSIONS = [
     end: [['vale', 'Tá bom, tá bom! Você joga demais. Prometo: nada de "Pi". Ele é o Pietro.'], ['ana', 'Pode chamar de Pietro mesmo. "Neco" é só meu.'], ['vale', 'Amigas? Eu trago bolo de fubá pra fazer as pazes!'], ['ana', 'Amigas. Mas o bolo tem que ser grande.']] },
   { id: 's_pi4', ch: 3, who: 'pietro', t: 'Buquê de paz', d: 'Mesmo sem ter feito nada, leve flores pra Ana Julia.', on: 'gift', it: ['buque', 'rosa', 'girassol'], to: 'ana', n: 1, lvl: 5, xp: 60, $: 30, pre: 's_pi3' },
   { id: 's_pi5', ch: 3, who: 'coop', near: 1, t: 'Pôr do sol no píer', d: 'Fiquem juntos no píer do lago entre 17h e 19h.', on: 'dock', hours: [17, 19], n: 1, lvl: 5, xp: 150, $: 80, pre: 's_pi4',
-    end: [['pietro', 'Sabe que só existe uma Piquituxa no mundo, né?'], ['ana', 'Eu sei, Neco. Eu fiquei com ciúmes porque eu te amo demais.'], ['pietro', 'E eu amo esse seu ciúme de óculos tortos.'], ['ana', 'Não estão tortos! ...Estão?'], ['narr', 'O sol se pôs devagar, como se o sonho quisesse que aquele momento durasse mais.']] },
+    end: [['pietro', 'Sabe que só existe uma Piquituxa no mundo, né?'], ['ana', 'Eu sei, Neco. Eu fiquei com ciúmes porque eu te amo demais.'], ['pietro', 'E eu amo seu ciúme.'], ['narr', 'O sol se pôs devagar, como se o sonho quisesse que aquele momento durasse mais.']] },
   // Capítulo 4 — Natal (dezembro)
   { id: 'n_arvore', ch: 4, who: 'any', t: 'Árvore de Natal', d: 'Compre a Árvore de Natal na Casa & Decor e monte em casa.', on: 'decor', it: 'arvore', n: 1, lvl: 1, month: 11, xp: 50, $: 0 },
   { id: 'n_luzes', ch: 4, who: 'pietro', t: 'Pisca-pisca', d: 'A Ana Julia ama o Natal. Coloque o pisca-pisca na casa (Casa & Decor).', on: 'decor', it: 'luzes', n: 1, lvl: 1, month: 11, xp: 60, $: 0 },
@@ -2221,7 +2221,7 @@ function openMissions() {
   for (const m of list) (groups[m.ch] = groups[m.ch] || []).push(m);
   let h = storyHelpHtml() + `<p style="margin-top:0">Missões com <span class="tag c">Os dois juntos</span> só contam com os dois online e perto. As outras cada um faz quando quiser: o progresso é do casal.</p>`;
   for (const ch of Object.keys(groups).sort((a, b) => (a == 0 ? 99 : a) - (b == 0 ? 99 : b))) {
-    h += `<h3 style="margin:12px 0 6px">${ch == 0 ? 'Missões do dia (renovam todo dia)' : ch >= 15 ? '⭐ Missões secundárias: ' + CHAPTERS[ch] : 'Capítulo ' + ch + ': ' + CHAPTERS[ch]}</h3>`;
+    h += `<h3 style="margin:12px 0 6px">${ch == 0 ? 'Missões do dia (renovam todo dia)' : ch >= 18 ? '📖 Historinha: ' + CHAPTERS[ch] : ch >= 15 ? '⭐ Missões secundárias: ' + CHAPTERS[ch] : 'Capítulo ' + ch + ': ' + CHAPTERS[ch]}</h3>`;
     for (const m of groups[ch]) { const p = W.prog[m.id] || 0; h += `<div class="ms"><h4>${esc(m.t)}</h4><div>${tag(m)}${m.month !== undefined ? '<span class="tag d">' + MONTHS[m.month] + '</span>' : ''}</div><div style="margin-top:4px">${esc(m.d)}</div><small>Progresso ${p}/${m.n || 1} · Recompensa: ${m.xp} XP${m.$ ? ' e R$ ' + m.$ : ''}</small>${m.ch > 0 ? '<br>' + guideBtn(m) : ''}</div>`; }
   }
   const nextLocked = MISSIONS.filter(m => !W.done[m.id] && !m.after && m.lvl > level()).sort((a, b) => a.lvl - b.lvl)[0];
@@ -6140,6 +6140,32 @@ function addStandObject() {
   addObj(m, { x, y, box: [56, 10], label: () => standReady() ? 'Barraquinha: tem venda pra pegar!' : 'Barraquinha da estrada', act: () => openStand(), r: 34, draw: (g, t) => drawStand(g, x, y, t) });
 }
 function __lore() { return { MISSIONS, CHAPTERS }; }
+
+// ---------- historinhas (capítulos curtos inspirados em trends da internet) ----------
+Object.assign(CHAPTERS, { 18: 'A teoria da casca de laranja', 19: 'E se eu fosse uma minhoca?', 20: 'O Império Romano', 21: 'O teste do passarinho', 22: 'Flores pra mim mesma', 23: 'A dancinha viral', 24: 'O salsicha cantor', 25: 'Jantar de menina' });
+const TALE = (id, ch, o) => Object.assign({ id, ch, who: 'any' }, o);
+MISSIONS.push(
+  TALE('h_laranja', 18, { t: 'Tira o cabinho pra mim?', d: 'Tenha 5 morangos na mochila. A Ana Julia vai fazer um teste que viu na internet.', lvl: 3, xp: 60, $: 30, chk: () => invN('morango') >= 5, fx: () => invAdd('morango', -5),
+    end: [['ana', 'Neco, tira o cabinho desses morangos pra mim?'], ['pietro', 'Todos? Tá. Pronto. Lavei também. E cortei em coraçãozinho.'], ['ana', 'Você passou no teste!'], ['pietro', 'Que teste?'], ['ana', 'Tem uma teoria na internet: se a pessoa descasca a laranja pra você sem reclamar, é amor de verdade. Como não tinha laranja, foi morango.'], ['pietro', 'Piquituxa, eu descasco uma plantação inteira se precisar.']] }),
+  TALE('h_minhoca', 19, { t: 'Pergunta séria no píer', d: 'Vá ao píer do lago à noite (entre 19h e 23h).', on: 'dock', hours: [19, 23], n: 1, lvl: 3, xp: 60, $: 20,
+    end: [['ana', 'Neco... se eu virasse uma minhoca, você ainda me amaria?'], ['pietro', 'Que pergunta é essa?'], ['ana', 'Responde!'], ['pietro', 'Eu ia fazer uma caixinha de terra fofinha, com um óculos minúsculo, e levar você pra passear no bolso.'], ['ana', 'Resposta certa. Tava todo mundo perguntando isso na internet.'], ['pietro', 'E se EU virasse minhoca?'], ['ana', 'Aí eu te plantava no pomar, porque você ia virar uma minhoca muito trabalhadora.']] }),
+  TALE('h_roma', 20, { t: 'Quantas vezes você pensa nisso?', d: 'Assista alguma coisa na TV da sala.', on: 'tv', n: 1, lvl: 3, xp: 60, $: 20,
+    end: [['ana', 'Amor, a internet disse que todo homem pensa no Império Romano toda semana. Você pensa?'], ['pietro', 'No Império Romano? Não.'], ['ana', 'Ufa.'], ['pietro', 'Eu penso na Ferrari na largada de Monza, todo dia, umas três vezes.'], ['ana', 'Pior.'], ['pietro', 'E em você o dia inteiro. Isso conta como império?'], ['ana', '...Conta. Mas a TV agora é minha: vai passar filme de Natal.']] }),
+  TALE('h_passaro', 21, { t: 'Olha um passarinho!', d: 'Colha qualquer coisa na horta, 3 vezes.', on: 'harvest', n: 3, lvl: 2, xp: 50, $: 20,
+    end: [['ana', 'Neco! Olha que passarinho lindo na cerca!'], ['pietro', 'Onde? O azulzinho? Nossa, que bonito! Será que ele quer milho?'], ['narr', 'A Ana Julia sorri e anota mentalmente: teste do passarinho, aprovado.'], ['ana', 'É uma trend. Quando a pessoa se interessa pelo passarinho que você mostrou, é porque se interessa por tudo que é seu.'], ['pietro', 'Então eu tô muito interessado. Inclusive em você, que é bem mais bonita que o passarinho.'], ['ana', 'Agora você só tá puxando saco.'], ['pietro', 'Tô. Funcionou?'], ['ana', 'Funcionou.']] }),
+  TALE('h_flores1', 22, { t: 'Quem comprou flores?', d: 'A Lúcia do salão tem uma fofoca. Vá conversar com ela.', on: 'talk', it: 'lucia', n: 1, lvl: 4, xp: 40, $: 0,
+    end: [['lucia', 'Pietro, senta aqui. Vi uma pessoa de cachos comprando um buquê enorme na floricultura hoje cedo...'], ['lucia', '...e ela pediu cartão SEM nome. Misterioso, né?'], ['pietro', 'Pra quem é esse buquê?!'], ['lucia', 'Não sei de nada. Mas eu iria perguntar pra Dona Neide.']] }),
+  TALE('h_flores2', 22, { t: 'O mistério do buquê', d: 'Pergunte pra Dona Neide sobre o buquê.', on: 'talk', it: 'neide', n: 1, lvl: 4, pre: 'h_flores1', xp: 80, $: 40,
+    end: [['neide', 'Ah, o buquê? A Ana Julia comprou pra ela mesma. Disse que viu uma música dizendo que dá pra se dar flores sozinha.'], ['pietro', 'Ah... ufa. Quer dizer, que bom pra ela!'], ['neide', 'Mas ela também disse que a música é linda e tudo... só que flor que o marido dá tem outro cheiro.'], ['narr', 'Naquela tarde tinha dois buquês na mesa da cozinha. Um que ela comprou. Outro que ele trouxe correndo.'], ['ana', 'Dois buquês?'], ['pietro', 'Um é o seu. O outro é o meu ciúme pedindo desculpa.']] }),
+  TALE('h_danca1', 23, { t: 'Grava comigo?', d: 'A Valentina quer filmar vocês pra uma dancinha. Fale com ela na praça.', on: 'talk', it: 'vale', n: 1, lvl: 5, pre: 's_pi5', xp: 40, $: 0,
+    end: [['vale', 'Gente, tem uma dancinha que tá bombando. Casal fazendo os passos juntos. Vocês PRECISAM.'], ['pietro', 'Eu não sei dançar.'], ['vale', 'Ninguém sabe. É isso que viraliza. Me encontrem no píer do lago!']] }),
+  TALE('h_danca2', 23, { t: 'Viralizou na vila', d: 'Vá ao píer do lago pra gravar a dancinha com o lago de fundo.', on: 'dock', n: 1, lvl: 5, pre: 'h_danca1', xp: 100, $: 60,
+    end: [['narr', 'Um, dois, três... a Ana Julia acerta todos os passos. O Pietro acerta nenhum, mas com muita confiança.'], ['vale', 'Já tem 300 curtidas! A Dona Cida comentou "que lindos". O Padre deu like.'], ['ana', 'Você pisou no meu pé quatro vezes.'], ['pietro', 'Cinco. Uma foi de propósito pra você rir.'], ['ana', 'Funcionou.']] }),
+  TALE('h_salsicha', 24, { t: 'Au-uuuuu!', d: 'Faça carinho nos cachorros 3 vezes.', on: 'pet', n: 3, lvl: 2, xp: 50, $: 20,
+    end: [['narr', 'O Pietro começa a cantarolar. O Paçoca levanta a cabeça... e uiva junto, desafinado e muito orgulhoso.'], ['ana', 'Neco, grava! Salsicha cantando é a coisa mais vista da internet!'], ['pietro', 'Ele canta melhor que eu.'], ['ana', 'Canta. Mas eu só caso com um de vocês dois. Já casei, aliás.'], ['narr', 'O vídeo do Paçoca virou figurinha no grupo da vila. O Seu Zé usa em toda resposta.']] }),
+  TALE('h_jantar', 25, { t: 'Jantar de menina', d: 'Prepare um lanche de pão, carne e queijo.', on: 'cook', it: 'paocq', n: 1, lvl: 3, xp: 60, $: 30,
+    end: [['ana', 'Hoje é "jantar de menina": um pouquinho de queijo, um pãozinho, umas uvas, tudo num prato bonito. É trend.'], ['pietro', 'Isso é um lanche.'], ['ana', 'É um JANTAR. Com estética.'], ['pietro', 'Então hoje eu faço "jantar de menino": o mesmo lanche, só que três vezes maior.'], ['narr', 'Comeram os dois pratos no sofá. Ela roubou metade do dele. Ele fingiu que não viu.']] })
+);
 
 // ===================== TUTORIAL GUIADO (bem passo a passo) =====================
 const TUT_INTRO = [
