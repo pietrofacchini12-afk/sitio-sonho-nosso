@@ -118,8 +118,30 @@ function buildNetUi() {
 #netBar{position:fixed;left:10px;bottom:10px;z-index:6;display:flex;gap:6px;align-items:center}
 #netBar button{background:rgba(27,69,102,.95);position:relative}
 #netBar .badge{position:absolute;top:-6px;right:-6px;background:#ff5c8a;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;font-weight:700}
-#chatIn{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:8;display:none;gap:6px;background:rgba(10,25,40,.92);padding:8px;border-radius:14px;width:min(520px,calc(92 * var(--vw)));box-shadow:0 8px 30px rgba(0,0,0,.35)}
-#chatIn input{flex:1;font:inherit;font-size:15px;border:0;border-radius:9px;padding:9px 11px;background:#fff;color:#1b2a3a}
+#chatIn{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:12;display:none;flex-direction:column;gap:7px;background:rgba(10,25,40,.95);border:2px solid var(--line);padding:9px;border-radius:16px;width:min(540px,calc(92 * var(--vw)));max-height:calc(70 * var(--vh));box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#chatIn .chHead{display:flex;align-items:center;gap:8px}
+#chatIn .chHead b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatIn .chHead small{opacity:.75;font-size:11.5px;white-space:nowrap}
+#chatIn .chHead button{min-height:34px;padding:4px 10px;font-size:13px;background:rgba(255,255,255,.12)}
+#chatIn #chatClose{width:36px;padding:0;font-size:17px}
+#chLog{flex:1 1 auto;min-height:70px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:2px;overscroll-behavior:contain}
+#chLog div{max-width:82%;padding:6px 10px;border-radius:12px;font-size:14px;line-height:1.3;word-break:break-word;color:#1b2a3a}
+#chLog .me{align-self:flex-end;background:#dbeafe;border-bottom-right-radius:4px}
+#chLog .ot{align-self:flex-start;background:#fde2ef;border-bottom-left-radius:4px}
+#chLog .empty{align-self:center;background:none;color:#cfe3f3;font-size:13px;opacity:.8;text-align:center;max-width:100%}
+#chLog small{display:block;font-size:10.5px;opacity:.55;margin-top:1px}
+#chQuick{display:flex;flex-wrap:wrap;gap:6px;max-height:122px;overflow-y:auto;flex:0 0 auto}
+#chQuick button{flex:0 0 auto;min-height:34px;padding:5px 11px;border-radius:17px;font-size:13.5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+#chatIn .chRow{display:flex;gap:6px;flex:0 0 auto}
+#chatIn input{flex:1;min-width:0;font:inherit;font-size:16px;border:0;border-radius:10px;padding:9px 11px;background:#fff;color:#1b2a3a}
+body.touch #chatIn{left:max(146px,calc(var(--sl) + 146px));right:max(206px,calc(var(--sr) + 206px));width:auto;transform:none;top:max(6px,var(--st));bottom:max(6px,var(--sb));max-height:none}
+html.short #chLog{min-height:44px}
+html.short #chQuick{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;padding-bottom:2px;scrollbar-width:none}
+html.short #chQuick button{min-height:32px;font-size:13px;padding:4px 10px}
+html.short #chatIn .chHead b{font-size:14px}
+html.short #chLog div{font-size:13px;padding:5px 9px}
+html.short #chatIn input{padding:7px 10px}
+html:not(.short) body.touch #chatIn{top:auto;max-height:calc(80 * var(--vh))}
 #emoBox{position:fixed;left:10px;bottom:62px;z-index:8;display:none;flex-wrap:wrap;gap:6px;background:rgba(10,25,40,.92);padding:8px;border-radius:14px;width:min(300px,calc(90 * var(--vw)))}
 #emoBox button{font-size:20px;padding:6px 8px;background:rgba(255,255,255,.12)}
 #emoBox .wide{font-size:13px;flex:1 1 45%}
@@ -138,15 +160,19 @@ function buildNetUi() {
   bar.innerHTML = '<button id="bChat" title="Conversar (T)">Conversar<span class="badge" id="chatBadge" hidden>0</span></button><button id="bEmo" title="Emotes (1 a 8)">Emotes</button>';
   document.body.appendChild(bar);
   const ci = document.createElement('div'); ci.id = 'chatIn';
-  ci.innerHTML = '<input id="chatTxt" maxlength="140" placeholder="Escreva pro seu amor…" autocomplete="off"><button id="chatSend" class="pri">Enviar</button><button id="chatHistB" title="Ver conversa">Histórico</button>';
+  ci.innerHTML = '<div class="chHead"><b id="chTitle">💬 Conversa</b><small id="chStat"></small><button id="chatHistB" title="Ver tudo">Ver tudo</button><button id="chatClose" title="Fechar (Esc)">✕</button></div><div id="chLog"></div><div id="chQuick"></div><div class="chRow"><input id="chatTxt" maxlength="140" placeholder="Escreva pro seu amor…" autocomplete="off" enterkeyhint="send"><button id="chatSend" class="pri">Enviar</button></div>';
   document.body.appendChild(ci);
+  $('chQuick').innerHTML = QUICK.map((q, i) => `<button data-q="${i}">${esc(q)}</button>`).join('');
+  $('chQuick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sendChat(QUICK[+b.dataset.q]); setTimeout(() => toggleChat(false), 350); });
+  $('chatClose').onclick = () => toggleChat(false);
+  for (const ev of ['pointerdown', 'touchstart', 'wheel']) ci.addEventListener(ev, e => e.stopPropagation(), { passive: true });
   const eb = document.createElement('div'); eb.id = 'emoBox';
   eb.innerHTML = EMOTES.map((E, i) => `<button data-emo="${E.k}" title="${E.n} (${i + 1})">${E.e}</button>`).join('') + '<button class="wide" id="eCall">Chamar</button><button class="wide" id="eGo">Ir até</button>';
   document.body.appendChild(eb);
   const fd = document.createElement('div'); fd.id = 'feed'; document.body.appendChild(fd);
-  $('bChat').onclick = () => toggleChat(); $('bEmo').onclick = () => { const o = $('emoBox').style.display === 'flex'; $('emoBox').style.display = o ? 'none' : 'flex'; toggleChat(false); };
-  $('chatSend').onclick = () => { sendChat($('chatTxt').value); $('chatTxt').value = ''; $('chatTxt').focus(); };
-  $('chatTxt').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { sendChat($('chatTxt').value); $('chatTxt').value = ''; toggleChat(false); } if (e.key === 'Escape') toggleChat(false); });
+  $('bChat').onclick = () => toggleChat(); $('bEmo').onclick = () => { const o = $('emoBox').style.display === 'flex'; toggleChat(false); $('emoBox').style.display = o ? 'none' : 'flex'; if (!o) placeEmoBox(); };
+  $('chatSend').onclick = () => { const v = $('chatTxt').value; if (!v.trim()) { $('chatTxt').focus(); return; } sendChat(v); $('chatTxt').value = ''; if (!isTouch) $('chatTxt').focus(); else $('chatTxt').blur(); };
+  $('chatTxt').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { const v = $('chatTxt').value; $('chatTxt').value = ''; if (v.trim()) sendChat(v); if (!isTouch) toggleChat(false); else $('chatTxt').blur(); } if (e.key === 'Escape') toggleChat(false); });
   $('chatHistB').onclick = () => { toggleChat(false); openChatHistory(); };
   eb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.emo) sendEmote(b.dataset.emo); else if (b.id === 'eCall') callPartner(); else if (b.id === 'eGo') goToPartner(); $('emoBox').style.display = 'none'; });
   addEventListener('keydown', e => {
@@ -157,18 +183,39 @@ function buildNetUi() {
   });
   setInterval(renderChatFeed, 1000);
 }
+const QUICK = ['Te amo ❤️', 'Vem cá! 📍', 'Tô indo! 🏃', 'Bom dia, amor ☀️', 'Boa noite 🌙', 'Bora viajar? ✈️', 'Me espera? ⏳', 'Olha isso! 👀', 'Tô na horta 🥬', 'Tô em casa 🏠', 'Saudade 🥺', 'Kkkkk 😂'];
+function chatIsOpen() { const el = $('chatIn'); return !!el && el.style.display === 'flex'; }
+// emotes abrem colados no botão (no celular ficam embaixo do botão, no alto à direita)
+function placeEmoBox() {
+  const eb = $('emoBox'), b = $('bEmo'); if (!isTouch || !b) { eb.style.top = eb.style.right = ''; return; }
+  const r = lrect(b); eb.style.top = Math.round(r.bottom + 8) + 'px'; eb.style.right = Math.max(8, Math.round(scrW() - r.right)) + 'px';
+}
 function toggleChat(on) {
-  const el = $('chatIn'); if (on === undefined) on = el.style.display !== 'flex';
+  const el = $('chatIn'); if (on === undefined) on = !chatIsOpen();
   el.style.display = on ? 'flex' : 'none';
-  if (on) { $('emoBox').style.display = 'none'; chatUnread = 0; if (ME) lsSet('chatSeen_' + ME, now()); renderChatFeed(); setTimeout(() => $('chatTxt').focus(), 30); }
-  else $('chatTxt').blur();
+  if (on) {
+    $('emoBox').style.display = 'none'; chatUnread = 0; if (ME) lsSet('chatSeen_' + ME, now());
+    const o = ME && CH[ME] ? CH[CH[ME].other] : null; $('chTitle').textContent = '💬 ' + (o ? o.name : 'Conversa');
+    $('chStat').textContent = !DB ? 'fica salvo aqui' : (partnerOnline() ? '🟢 online' : 'lê quando entrar');
+    renderChatLog(); renderChatFeed();
+    if (!isTouch) setTimeout(() => $('chatTxt').focus(), 30); // no celular o teclado só abre se tocar no campo
+  } else $('chatTxt').blur();
+}
+function renderChatLog() {
+  const lg = $('chLog'); if (!lg || !chatIsOpen()) return;
+  const key = CHATLOG.length + ':' + (CHATLOG.length ? CHATLOG[CHATLOG.length - 1].t : 0); if (lg.dataset.k === key) return; lg.dataset.k = key;
+  if (!CHATLOG.length) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = 'Nenhuma mensagem ainda. Toque numa frase pronta ou escreva.'; lg.replaceChildren(d); return; }
+  lg.replaceChildren(...CHATLOG.slice(-30).map(m => { const d = document.createElement('div'); d.className = m.c === ME ? 'me' : 'ot'; d.append(document.createTextNode(m.txt)); const s = document.createElement('small'); s.textContent = (m.c === ME ? 'você' : CH[m.c].name) + ' · ' + new Date(m.t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); d.append(s); return d; }));
+  lg.scrollTop = lg.scrollHeight;
 }
 function renderChatFeed() {
   const fd = $('feed'); if (!fd) return;
   const b = $('chatBadge'); if (b) { b.hidden = !chatUnread; b.textContent = chatUnread > 9 ? '9+' : chatUnread; }
-  const open = $('chatIn').style.display === 'flex', recent = CHATLOG.filter(m => open || now() - m.t < 12000).slice(open ? -8 : -4);
-  fd.style.bottom = open ? '120px' : '62px'; fd.style.display = $('emoBox').style.display === 'flex' ? 'none' : 'flex';
-  fd.replaceChildren(...recent.map(m => { const d = document.createElement('div'); const n = document.createElement('b'); n.textContent = CH[m.c].name + ':'; n.style.color = m.c === 'ana' ? '#ffb3d1' : '#a5d8ff'; d.append(n, document.createTextNode(m.txt)); if (!open) d.style.opacity = Math.min(1, (12000 - (now() - m.t)) / 2000); return d; }));
+  const open = chatIsOpen();
+  if (open) { chatUnread = 0; if (b) b.hidden = true; renderChatLog(); }
+  const recent = open ? [] : CHATLOG.filter(m => now() - m.t < 12000).slice(-3);
+  fd.style.bottom = isTouch ? '' : '62px'; fd.style.display = open || $('emoBox').style.display === 'flex' ? 'none' : 'flex';
+  fd.replaceChildren(...recent.map(m => { const d = document.createElement('div'); const n = document.createElement('b'); n.textContent = CH[m.c].name + ':'; n.style.color = m.c === 'ana' ? '#ffb3d1' : '#a5d8ff'; d.append(n, document.createTextNode(m.txt)); d.style.opacity = Math.min(1, (12000 - (now() - m.t)) / 2000); return d; }));
 }
 function openChatHistory() {
   openModal('Nossa conversa', '<div class="chatHist" id="chatHist"></div><p style="opacity:.7;font-size:13px">As mensagens ficam guardadas: quem chegar depois lê o bilhete.</p>');
@@ -182,7 +229,7 @@ function partnerHudHtml() {
   const o = CH[ME].other, el = $('partner'); if (!el) return;
   el.replaceChildren();
   const dot = document.createElement('span'), txt = document.createElement('span');
-  if (!DB) { dot.className = 'dot off'; txt.textContent = 'Modo sozinho (salvo neste navegador)'; el.append(dot, txt); return; }
+  if (!DB) { dot.className = 'dot off'; txt.textContent = 'Modo sozinho (salvo neste aparelho)'; el.append(dot, txt); if (typeof FB_CFG !== 'undefined' && FB_CFG && typeof openOnlineMenu === 'function') { const b = document.createElement('button'); b.id = 'goP'; b.textContent = '🌐 Jogar juntos'; b.onclick = () => openOnlineMenu(); el.append(b); } return; }
   if (partnerOnline()) {
     dot.className = 'dot on'; const where = PARTNER.m === curMap?.id ? 'aqui com você' : ('em ' + (MAPS[PARTNER.m]?.name || 'outro lugar'));
     txt.textContent = CH[o].name + ' online · ' + where; el.append(dot, txt);

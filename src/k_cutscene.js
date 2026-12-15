@@ -8,7 +8,7 @@ function playCutscene(id, replay) {
   if (csOn || !ART.ok || !CUTS[id]) return;
   if (decoOn) closeDeco();
   if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); }
-  csOn = true; paused = true; $('cs').style.display = 'block'; csSetText(null, ''); csBig(''); csSkipReset(); csHintSet();
+  csOn = true; paused = true; csDownId = null; $('cs').style.display = 'block'; csSetText(null, ''); csBig(''); csSkipReset(); csHintSet();
   let shots;
   try { shots = CUTS[id](); } catch (e) { console.warn(e); csOn = false; paused = false; $('cs').style.display = 'none'; return; }
   CS = { shots, i: -1, t: 0, id, replay, st: 0, cam: { x: 0, y: 0, z: 2 }, scene: null, fx: [], flash: 0, fade: 1, fadeTo: 0, bars: 0, tint: null, shake: 0, restore: [] };
@@ -16,20 +16,25 @@ function playCutscene(id, replay) {
   let last = performance.now();
   const loop = (t) => {
     if (!csOn || !CS) return; const dt = Math.min(.05, (t - last) / 1000); last = t; CS.t += dt; CS.st += dt;
-    const sh = CS.shots[CS.i]; if (sh) { if (sh.upd) sh.upd(CS.st, dt, CS.t); if (sh.auto && CS.st > sh.auto) csNext(); }
+    const sh = CS.shots[CS.i]; if (sh) { if (sh.upd) sh.upd(CS.st, dt, CS.t); if ((sh.auto && CS.st > sh.auto) || (CS.queued && (!sh.minT || CS.st >= sh.minT))) csNext(); }
+    if (CS) { const h = $('csHint'); const wait = sh && sh.minT && CS.st < sh.minT; if (h) h.style.visibility = wait ? 'hidden' : 'visible'; }
     if (CS) csRender(dt);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 }
 function csNext() {
-  if (!CS) return; const prev = CS.shots[CS.i]; if (prev && prev.minT && CS.st < prev.minT) return;
-  CS.i++; CS.st = 0; const sh = CS.shots[CS.i];
+  if (!CS) return; const prev = CS.shots[CS.i]; if (prev && prev.minT && CS.st < prev.minT) { CS.queued = true; return; } // toque cedo demais: avança sozinho quando puder
+  CS.queued = false; CS.i++; CS.st = 0; const sh = CS.shots[CS.i];
   if (!sh) { endCutscene(); return; }
   if (sh.enter) sh.enter();
   csSetText(sh.sp || null, sh.txt || ''); csBig(sh.big || '', sh.dark);
 }
-$('cs').addEventListener('click', e => { if (e.target.id === 'csSkip') return; csNext(); });
+// avançar a cena: um toque em qualquer lugar (pointerup funciona melhor no iPhone que click)
+let csTapT = 0;
+let csDownId = null;
+$('cs').addEventListener('pointerdown', e => { csDownId = e.pointerId; });
+$('cs').addEventListener('pointerup', e => { if (e.target.id === 'csSkip' || !csOn || csDownId !== e.pointerId) return; csDownId = null; const t = performance.now(); if (t - csTapT < 250) return; csTapT = t; csNext(); });
 // pular cena: 1º toque pede confirmação (evita pular sem querer), 2º toque pula
 let csSkipT = 0;
 function csSkipReset() { const b = $('csSkip'); b.classList.remove('sure'); b.textContent = '⏭ Pular cena'; csSkipT = 0; }

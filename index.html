@@ -32,6 +32,7 @@ input,select{font:inherit;font-size:16px;color:#123;border-radius:10px;border:0;
 #partner{font-size:14px;opacity:.9}
 #btns{position:fixed;right:10px;bottom:10px;display:flex;gap:8px;z-index:6;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
 #btns button{background:rgba(27,69,102,.95)}
+#btns button i{font-style:normal;margin-right:5px}
 #toasts{position:fixed;left:50%;top:84px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:20;pointer-events:none}
 .toast{background:rgba(18,48,72,.95);border:2px solid var(--acc);padding:8px 14px;border-radius:14px;animation:tin .3s ease;max-width:calc(90 * var(--vw));text-align:center}
 @keyframes tin{from{transform:translateY(-10px);opacity:0}}
@@ -150,18 +151,26 @@ html.short .dkA{flex-wrap:nowrap}
 #rot small{font-weight:400;font-size:15px;opacity:.92;max-width:320px}
 @keyframes rotPh{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 
-body.touch #netBar{display:contents}
-body.touch #netBar button,body.touch #btns button{min-height:44px;padding:8px 11px;font-size:14px;white-space:nowrap}
-body.touch #btns{flex-wrap:nowrap;max-width:none;right:max(10px,var(--sr));bottom:max(8px,var(--sb));gap:6px}
+body.touch #netBar{position:static;display:flex;gap:7px;pointer-events:auto;justify-content:flex-end}
+body.touch #netBar button{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font-size:21px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.25);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+body.touch #netBar #bDeco{width:auto;border-radius:23px;padding:0 13px;font-size:14px;font-weight:700}
+body.touch #btns{right:max(10px,var(--sr));bottom:max(8px,var(--sb));width:190px;height:190px;max-width:none;display:block;pointer-events:none}
+body.touch #btns button{position:absolute;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;pointer-events:auto;border:2px solid rgba(255,255,255,.25);box-shadow:0 3px 0 rgba(0,0,0,.28);line-height:1}
+body.touch #btns button i{font-style:normal;font-size:21px}
+body.touch #btns button span{font-size:9.5px;font-weight:700;margin-top:2px;letter-spacing:.2px}
+body.touch #bInv{right:110px;bottom:18px}
+body.touch #bMis{right:86px;bottom:86px}
+body.touch #bMenu{right:18px;bottom:110px}
 body.touch #joy{left:max(16px,var(--sl));bottom:max(12px,var(--sb));width:120px;height:120px}
 body.touch #joy i{left:35px;top:35px}
-body.touch #act{right:max(14px,var(--sr));bottom:64px;width:72px;height:72px}
-body.touch #emoBox{left:auto;right:max(10px,var(--sr));bottom:62px}
-body.touch #feed{left:max(150px,calc(var(--sl) + 150px));bottom:64px!important;max-width:min(320px,calc(40 * var(--vw)))}
-body.touch #chatIn{bottom:62px}
+body.touch #act{right:max(14px,var(--sr));bottom:max(12px,var(--sb));width:82px;height:82px;font-size:17px;box-shadow:0 4px 0 #b07d00,0 0 0 3px rgba(255,255,255,.35)}
+body.touch #act:active{transform:translateY(3px);box-shadow:0 1px 0 #b07d00}
+body.touch #btns button:active,body.touch #netBar button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+body.touch #emoBox{left:auto;bottom:auto}
+body.touch #feed{left:max(150px,calc(var(--sl) + 150px));bottom:max(12px,var(--sb))!important;max-width:min(300px,calc(38 * var(--vw)))}
 body.touch #hud{padding:8px max(8px,var(--sr)) 8px max(8px,var(--sl))}
 body.touch #prompt{bottom:auto;top:50%;margin-top:40px;font-size:14px;padding:5px 11px;white-space:nowrap;max-width:calc(60 * var(--vw));overflow:hidden;text-overflow:ellipsis}
-body.touch #saved{top:auto!important;bottom:62px!important;right:auto!important;left:50%!important;transform:translateX(-50%)}
+body.touch #saved{top:auto!important;bottom:max(14px,var(--sb))!important;right:auto!important;left:50%!important;transform:translateX(-50%)}
 html.short #hudL{max-width:calc(30 * var(--vw))!important;padding:5px 9px!important}
 html.short #hudL b{font-size:13.5px!important}
 html.short #hDate{font-size:11px;line-height:1.2}
@@ -207,7 +216,7 @@ html.rot body{position:fixed;left:0;top:0;margin:0;transform-origin:0 0;transfor
  <div id="hudR"><div class="card" style="text-align:right"><div id="money">R$ 0</div><div>Nível <b id="lvl">1</b> do casal</div><div class="bar"><i id="xpb"></i></div></div></div>
 </div>
 <div id="btns">
- <button id="bDeco" class="pri" style="display:none">🛋 Decorar</button><button id="bMis">Missões</button><button id="bInv">Mochila</button><button id="bMenu">Menu</button>
+ <button id="bDeco" class="pri" style="display:none">🛋 Decorar</button><button id="bMis"><i>📜</i><span>Missões</span></button><button id="bInv"><i>🎒</i><span>Mochila</span></button><button id="bMenu"><i>☰</i><span>Menu</span></button>
 </div>
 <div id="toasts"></div>
 <div id="prompt" class="card"></div>
@@ -593,7 +602,7 @@ let LOOKS = { pietro: clone(DEFLOOK.pietro), ana: clone(DEFLOOK.ana) };
 let OWNED = { pietro: {}, ana: {} };
 let PAINTINGS = [];       // {id,by,title,data,t,expo}
 let GIFTS = [];           // {id,from,to,item,note,t,opened}
-let DB = null, ROOM = null, ONLINE = false;
+let DB = null, ROOM = null, ONLINE = false, FBROOM = null;
 let PARTNER = null;       // presença do outro {c,m,x,y,d,mv,t}
 const LS = (() => { try { const k = '__t'; localStorage.setItem(k, 1); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
 function lsGet(k, d) { try { const v = LS && LS.getItem('ssn_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -683,14 +692,19 @@ async function connect() {
     W = lsGet('world', null) || newWorld(); normalizeWorld();
     PAINTINGS = lsGet('paintings', []); GIFTS = lsGet('gifts', []);
     for (const c of ['pietro', 'ana']) { LOOKS[c] = Object.assign(clone(DEFLOOK[c]), migrateLook(c, lsGet('look_' + c, {}))); OWNED[c] = lsGet('owned_' + c, {}); }
-    $('partner').textContent = 'Modo sozinho (salvo neste navegador)';
+    $('partner').textContent = (typeof FB_CFG !== 'undefined' && FB_CFG && lsGet('sitio', null)) ? 'Sem conexão com o sítio online (salvando aqui por enquanto)' : 'Modo sozinho (salvo neste navegador)';
     worldReady();
   };
-  const timer = setTimeout(fallback, 12000);
+  const timer = setTimeout(fallback, FB_CFG && lsGet('sitio', null) ? 20000 : 12000);
   try {
-    for (let k = 0; k < 40 && !(window.claude && window.claude.use); k++) await new Promise(r => setTimeout(r, 100));
-    if (!window.claude || !window.claude.use) throw 0;
-    const db = await window.claude.use('db');
+    const sk = typeof sitioKey === 'function' ? sitioKey() : null;
+    let db = null;
+    if (FB_CFG && sk) { const F = await fbInit(); db = fbDb(F.fs, sk); if (F.rt) FBROOM = fbRoom(F.rt, sk); }
+    else {
+      for (let k = 0; k < 40 && !(window.claude && window.claude.use); k++) await new Promise(r => setTimeout(r, 100));
+      if (!window.claude || !window.claude.use) throw 0;
+      db = await window.claude.use('db');
+    }
     if (!db) throw 0;
     const ref = db.doc('game/world');
     let gotReal = false;
@@ -726,7 +740,7 @@ async function connect() {
   } catch (e) { clearTimeout(timer); fallback(); return; }
   // sala ao vivo (posição do outro jogador)
   try {
-    const room = await window.claude.use('room');
+    const room = FBROOM || (window.claude && window.claude.use ? await window.claude.use('room') : null);
     if (room) {
       ROOM = room; netReady(room);
       room.onPeers(change => {
@@ -2718,7 +2732,7 @@ function visitCity(C) {
 function openMenu() {
   const b = openModal('Menu', `<p style="margin-top:0">Você está jogando como <b>${esc(CH[ME].name)}</b>.</p>
   <div class="row"><button id="mSwap">Trocar de personagem</button><button id="mWed">Rever o casamento</button>${W.after ? '<button id="mEnd">Rever o despertar</button>' : ''}<button id="mCred">Créditos</button></div><div class="row" style="margin-top:6px"><button id="mUs" class="pri">💞 Nós dois</button><button id="mDeco">🛋 Decorar casa</button><button id="mJour">📖 Diário do Sonho</button><button id="mFr">♥ Amizades</button><button id="mAch">🏆 Conquistas</button><button id="mStreak">🎁 Presente diário</button><button id="mPass">🛂 Passaporte</button><button id="mCol">📚 Coleção</button><button id="mTut">Tutorial</button><button id="mHowOn">Como jogar juntos</button></div>
-  <div class="row" style="margin-top:6px;align-items:center"><button id="mMus">${MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'}</button><label style="display:flex;align-items:center;gap:6px">Volume <input id="mVol" type="range" min="0" max="100" value="${Math.round(MUS.vol * 100)}" style="width:120px"></label><button id="mFull">⛶ Tela cheia</button><button id="mSave">💾 Levar progresso</button></div>
+  <div class="row" style="margin-top:6px;align-items:center"><button id="mMus">${MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'}</button><label style="display:flex;align-items:center;gap:6px">Volume <input id="mVol" type="range" min="0" max="100" value="${Math.round(MUS.vol * 100)}" style="width:120px"></label><button id="mFull">⛶ Tela cheia</button><button id="mSave">💾 Levar progresso</button><button id="mOnline" class="pri">🌐 Online juntos</button></div>
   <h3>Como jogar</h3>
   <p>Setas ou WASD andam (Shift corre). Espaço ou E usa. M abre missões, I a mochila. No celular: joystick e botão Usar (tocar na tela não faz andar). Dentro de casa, <b>🛋 Decorar</b> abre o modo de decorar: compre móveis, arraste, espelhe e guarde. Nas cenas, toque pra continuar ou use <b>⏭ Pular cena</b> no canto de cima.</p>
   <p>Pra ir longe: converse com os moradores todo dia e dê presentes (cada um tem 4 histórias de coração). Procure as páginas brilhantes do <b>Diário do Sonho</b> pelo mapa, entregue os pedidos do <b>Quadro de pedidos</b> da praça, pegue o <b>presente diário</b> e resgate as <b>conquistas</b>. À noite, o farol do lago traz peixes raros.</p>
@@ -2733,7 +2747,7 @@ function openMenu() {
   $('mTut').onclick = () => { closeModal(); startTutorial(true); };
   $('mMus').onclick = () => { musStart(); musSet(!MUS.on); $('mMus').textContent = MUS.on ? '🎵 Música: ligada' : '🔇 Música: desligada'; };
   $('mVol').oninput = e => { musStart(); musSet(MUS.on, e.target.value / 100); };
-  $('mFull').onclick = () => goFullscreen(); $('mSave').onclick = () => openSaveMove();
+  $('mFull').onclick = () => goFullscreen(); $('mSave').onclick = () => openSaveMove(); $('mOnline').onclick = () => openOnlineMenu();
   $('mUs').onclick = () => openUs(); $('mDeco').onclick = () => { if (curMap && curMap.id === 'house') { closeModal(); openDeco(); } else toast('Entre em casa pra decorar. O botão 🛋 Decorar aparece lá dentro.'); }; $('mJour').onclick = () => openJournal(); $('mFr').onclick = () => openFriends(); $('mAch').onclick = () => openAchievements(); $('mStreak').onclick = () => openStreak(); $('mPass').onclick = () => openPassport(); $('mCol').onclick = () => openAlbum();
   $('mHowOn').onclick = () => openModal('Como jogar juntos', `<p><b>1.</b> Quem tem o jogo clica em <b>Compartilhar</b> (canto da página) e convida o outro com permissão de <b>Editor</b>.</p><p><b>2.</b> Cada um abre o link no seu aparelho e escolhe o seu personagem.</p><p><b>3.</b> O ponto verde no canto mostra quando o outro está online. Aperte <b>T</b> (ou "Conversar") pra mandar mensagem, <b>1 a 8</b> pra emotes, e use <b>Chamar</b> / <b>Ir até</b> pra se encontrarem.</p><p>Plantas, dinheiro, missões, presentes e bilhetes ficam salvos pros dois, mesmo quando um está offline.</p>`);
 }
@@ -2748,7 +2762,7 @@ function playCutscene(id, replay) {
   if (csOn || !ART.ok || !CUTS[id]) return;
   if (decoOn) closeDeco();
   if (!MAPS.farm) { buildFarm(); buildTown(); buildHouse(); }
-  csOn = true; paused = true; $('cs').style.display = 'block'; csSetText(null, ''); csBig(''); csSkipReset(); csHintSet();
+  csOn = true; paused = true; csDownId = null; $('cs').style.display = 'block'; csSetText(null, ''); csBig(''); csSkipReset(); csHintSet();
   let shots;
   try { shots = CUTS[id](); } catch (e) { console.warn(e); csOn = false; paused = false; $('cs').style.display = 'none'; return; }
   CS = { shots, i: -1, t: 0, id, replay, st: 0, cam: { x: 0, y: 0, z: 2 }, scene: null, fx: [], flash: 0, fade: 1, fadeTo: 0, bars: 0, tint: null, shake: 0, restore: [] };
@@ -2756,20 +2770,25 @@ function playCutscene(id, replay) {
   let last = performance.now();
   const loop = (t) => {
     if (!csOn || !CS) return; const dt = Math.min(.05, (t - last) / 1000); last = t; CS.t += dt; CS.st += dt;
-    const sh = CS.shots[CS.i]; if (sh) { if (sh.upd) sh.upd(CS.st, dt, CS.t); if (sh.auto && CS.st > sh.auto) csNext(); }
+    const sh = CS.shots[CS.i]; if (sh) { if (sh.upd) sh.upd(CS.st, dt, CS.t); if ((sh.auto && CS.st > sh.auto) || (CS.queued && (!sh.minT || CS.st >= sh.minT))) csNext(); }
+    if (CS) { const h = $('csHint'); const wait = sh && sh.minT && CS.st < sh.minT; if (h) h.style.visibility = wait ? 'hidden' : 'visible'; }
     if (CS) csRender(dt);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 }
 function csNext() {
-  if (!CS) return; const prev = CS.shots[CS.i]; if (prev && prev.minT && CS.st < prev.minT) return;
-  CS.i++; CS.st = 0; const sh = CS.shots[CS.i];
+  if (!CS) return; const prev = CS.shots[CS.i]; if (prev && prev.minT && CS.st < prev.minT) { CS.queued = true; return; } // toque cedo demais: avança sozinho quando puder
+  CS.queued = false; CS.i++; CS.st = 0; const sh = CS.shots[CS.i];
   if (!sh) { endCutscene(); return; }
   if (sh.enter) sh.enter();
   csSetText(sh.sp || null, sh.txt || ''); csBig(sh.big || '', sh.dark);
 }
-$('cs').addEventListener('click', e => { if (e.target.id === 'csSkip') return; csNext(); });
+// avançar a cena: um toque em qualquer lugar (pointerup funciona melhor no iPhone que click)
+let csTapT = 0;
+let csDownId = null;
+$('cs').addEventListener('pointerdown', e => { csDownId = e.pointerId; });
+$('cs').addEventListener('pointerup', e => { if (e.target.id === 'csSkip' || !csOn || csDownId !== e.pointerId) return; csDownId = null; const t = performance.now(); if (t - csTapT < 250) return; csTapT = t; csNext(); });
 // pular cena: 1º toque pede confirmação (evita pular sem querer), 2º toque pula
 let csSkipT = 0;
 function csSkipReset() { const b = $('csSkip'); b.classList.remove('sure'); b.textContent = '⏭ Pular cena'; csSkipT = 0; }
@@ -3306,8 +3325,30 @@ function buildNetUi() {
 #netBar{position:fixed;left:10px;bottom:10px;z-index:6;display:flex;gap:6px;align-items:center}
 #netBar button{background:rgba(27,69,102,.95);position:relative}
 #netBar .badge{position:absolute;top:-6px;right:-6px;background:#ff5c8a;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;font-weight:700}
-#chatIn{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:8;display:none;gap:6px;background:rgba(10,25,40,.92);padding:8px;border-radius:14px;width:min(520px,calc(92 * var(--vw)));box-shadow:0 8px 30px rgba(0,0,0,.35)}
-#chatIn input{flex:1;font:inherit;font-size:15px;border:0;border-radius:9px;padding:9px 11px;background:#fff;color:#1b2a3a}
+#chatIn{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:12;display:none;flex-direction:column;gap:7px;background:rgba(10,25,40,.95);border:2px solid var(--line);padding:9px;border-radius:16px;width:min(540px,calc(92 * var(--vw)));max-height:calc(70 * var(--vh));box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#chatIn .chHead{display:flex;align-items:center;gap:8px}
+#chatIn .chHead b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatIn .chHead small{opacity:.75;font-size:11.5px;white-space:nowrap}
+#chatIn .chHead button{min-height:34px;padding:4px 10px;font-size:13px;background:rgba(255,255,255,.12)}
+#chatIn #chatClose{width:36px;padding:0;font-size:17px}
+#chLog{flex:1 1 auto;min-height:70px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:2px;overscroll-behavior:contain}
+#chLog div{max-width:82%;padding:6px 10px;border-radius:12px;font-size:14px;line-height:1.3;word-break:break-word;color:#1b2a3a}
+#chLog .me{align-self:flex-end;background:#dbeafe;border-bottom-right-radius:4px}
+#chLog .ot{align-self:flex-start;background:#fde2ef;border-bottom-left-radius:4px}
+#chLog .empty{align-self:center;background:none;color:#cfe3f3;font-size:13px;opacity:.8;text-align:center;max-width:100%}
+#chLog small{display:block;font-size:10.5px;opacity:.55;margin-top:1px}
+#chQuick{display:flex;flex-wrap:wrap;gap:6px;max-height:122px;overflow-y:auto;flex:0 0 auto}
+#chQuick button{flex:0 0 auto;min-height:34px;padding:5px 11px;border-radius:17px;font-size:13.5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+#chatIn .chRow{display:flex;gap:6px;flex:0 0 auto}
+#chatIn input{flex:1;min-width:0;font:inherit;font-size:16px;border:0;border-radius:10px;padding:9px 11px;background:#fff;color:#1b2a3a}
+body.touch #chatIn{left:max(146px,calc(var(--sl) + 146px));right:max(206px,calc(var(--sr) + 206px));width:auto;transform:none;top:max(6px,var(--st));bottom:max(6px,var(--sb));max-height:none}
+html.short #chLog{min-height:44px}
+html.short #chQuick{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;padding-bottom:2px;scrollbar-width:none}
+html.short #chQuick button{min-height:32px;font-size:13px;padding:4px 10px}
+html.short #chatIn .chHead b{font-size:14px}
+html.short #chLog div{font-size:13px;padding:5px 9px}
+html.short #chatIn input{padding:7px 10px}
+html:not(.short) body.touch #chatIn{top:auto;max-height:calc(80 * var(--vh))}
 #emoBox{position:fixed;left:10px;bottom:62px;z-index:8;display:none;flex-wrap:wrap;gap:6px;background:rgba(10,25,40,.92);padding:8px;border-radius:14px;width:min(300px,calc(90 * var(--vw)))}
 #emoBox button{font-size:20px;padding:6px 8px;background:rgba(255,255,255,.12)}
 #emoBox .wide{font-size:13px;flex:1 1 45%}
@@ -3326,15 +3367,19 @@ function buildNetUi() {
   bar.innerHTML = '<button id="bChat" title="Conversar (T)">Conversar<span class="badge" id="chatBadge" hidden>0</span></button><button id="bEmo" title="Emotes (1 a 8)">Emotes</button>';
   document.body.appendChild(bar);
   const ci = document.createElement('div'); ci.id = 'chatIn';
-  ci.innerHTML = '<input id="chatTxt" maxlength="140" placeholder="Escreva pro seu amor…" autocomplete="off"><button id="chatSend" class="pri">Enviar</button><button id="chatHistB" title="Ver conversa">Histórico</button>';
+  ci.innerHTML = '<div class="chHead"><b id="chTitle">💬 Conversa</b><small id="chStat"></small><button id="chatHistB" title="Ver tudo">Ver tudo</button><button id="chatClose" title="Fechar (Esc)">✕</button></div><div id="chLog"></div><div id="chQuick"></div><div class="chRow"><input id="chatTxt" maxlength="140" placeholder="Escreva pro seu amor…" autocomplete="off" enterkeyhint="send"><button id="chatSend" class="pri">Enviar</button></div>';
   document.body.appendChild(ci);
+  $('chQuick').innerHTML = QUICK.map((q, i) => `<button data-q="${i}">${esc(q)}</button>`).join('');
+  $('chQuick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sendChat(QUICK[+b.dataset.q]); setTimeout(() => toggleChat(false), 350); });
+  $('chatClose').onclick = () => toggleChat(false);
+  for (const ev of ['pointerdown', 'touchstart', 'wheel']) ci.addEventListener(ev, e => e.stopPropagation(), { passive: true });
   const eb = document.createElement('div'); eb.id = 'emoBox';
   eb.innerHTML = EMOTES.map((E, i) => `<button data-emo="${E.k}" title="${E.n} (${i + 1})">${E.e}</button>`).join('') + '<button class="wide" id="eCall">Chamar</button><button class="wide" id="eGo">Ir até</button>';
   document.body.appendChild(eb);
   const fd = document.createElement('div'); fd.id = 'feed'; document.body.appendChild(fd);
-  $('bChat').onclick = () => toggleChat(); $('bEmo').onclick = () => { const o = $('emoBox').style.display === 'flex'; $('emoBox').style.display = o ? 'none' : 'flex'; toggleChat(false); };
-  $('chatSend').onclick = () => { sendChat($('chatTxt').value); $('chatTxt').value = ''; $('chatTxt').focus(); };
-  $('chatTxt').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { sendChat($('chatTxt').value); $('chatTxt').value = ''; toggleChat(false); } if (e.key === 'Escape') toggleChat(false); });
+  $('bChat').onclick = () => toggleChat(); $('bEmo').onclick = () => { const o = $('emoBox').style.display === 'flex'; toggleChat(false); $('emoBox').style.display = o ? 'none' : 'flex'; if (!o) placeEmoBox(); };
+  $('chatSend').onclick = () => { const v = $('chatTxt').value; if (!v.trim()) { $('chatTxt').focus(); return; } sendChat(v); $('chatTxt').value = ''; if (!isTouch) $('chatTxt').focus(); else $('chatTxt').blur(); };
+  $('chatTxt').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { const v = $('chatTxt').value; $('chatTxt').value = ''; if (v.trim()) sendChat(v); if (!isTouch) toggleChat(false); else $('chatTxt').blur(); } if (e.key === 'Escape') toggleChat(false); });
   $('chatHistB').onclick = () => { toggleChat(false); openChatHistory(); };
   eb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.emo) sendEmote(b.dataset.emo); else if (b.id === 'eCall') callPartner(); else if (b.id === 'eGo') goToPartner(); $('emoBox').style.display = 'none'; });
   addEventListener('keydown', e => {
@@ -3345,18 +3390,39 @@ function buildNetUi() {
   });
   setInterval(renderChatFeed, 1000);
 }
+const QUICK = ['Te amo ❤️', 'Vem cá! 📍', 'Tô indo! 🏃', 'Bom dia, amor ☀️', 'Boa noite 🌙', 'Bora viajar? ✈️', 'Me espera? ⏳', 'Olha isso! 👀', 'Tô na horta 🥬', 'Tô em casa 🏠', 'Saudade 🥺', 'Kkkkk 😂'];
+function chatIsOpen() { const el = $('chatIn'); return !!el && el.style.display === 'flex'; }
+// emotes abrem colados no botão (no celular ficam embaixo do botão, no alto à direita)
+function placeEmoBox() {
+  const eb = $('emoBox'), b = $('bEmo'); if (!isTouch || !b) { eb.style.top = eb.style.right = ''; return; }
+  const r = lrect(b); eb.style.top = Math.round(r.bottom + 8) + 'px'; eb.style.right = Math.max(8, Math.round(scrW() - r.right)) + 'px';
+}
 function toggleChat(on) {
-  const el = $('chatIn'); if (on === undefined) on = el.style.display !== 'flex';
+  const el = $('chatIn'); if (on === undefined) on = !chatIsOpen();
   el.style.display = on ? 'flex' : 'none';
-  if (on) { $('emoBox').style.display = 'none'; chatUnread = 0; if (ME) lsSet('chatSeen_' + ME, now()); renderChatFeed(); setTimeout(() => $('chatTxt').focus(), 30); }
-  else $('chatTxt').blur();
+  if (on) {
+    $('emoBox').style.display = 'none'; chatUnread = 0; if (ME) lsSet('chatSeen_' + ME, now());
+    const o = ME && CH[ME] ? CH[CH[ME].other] : null; $('chTitle').textContent = '💬 ' + (o ? o.name : 'Conversa');
+    $('chStat').textContent = !DB ? 'fica salvo aqui' : (partnerOnline() ? '🟢 online' : 'lê quando entrar');
+    renderChatLog(); renderChatFeed();
+    if (!isTouch) setTimeout(() => $('chatTxt').focus(), 30); // no celular o teclado só abre se tocar no campo
+  } else $('chatTxt').blur();
+}
+function renderChatLog() {
+  const lg = $('chLog'); if (!lg || !chatIsOpen()) return;
+  const key = CHATLOG.length + ':' + (CHATLOG.length ? CHATLOG[CHATLOG.length - 1].t : 0); if (lg.dataset.k === key) return; lg.dataset.k = key;
+  if (!CHATLOG.length) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = 'Nenhuma mensagem ainda. Toque numa frase pronta ou escreva.'; lg.replaceChildren(d); return; }
+  lg.replaceChildren(...CHATLOG.slice(-30).map(m => { const d = document.createElement('div'); d.className = m.c === ME ? 'me' : 'ot'; d.append(document.createTextNode(m.txt)); const s = document.createElement('small'); s.textContent = (m.c === ME ? 'você' : CH[m.c].name) + ' · ' + new Date(m.t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); d.append(s); return d; }));
+  lg.scrollTop = lg.scrollHeight;
 }
 function renderChatFeed() {
   const fd = $('feed'); if (!fd) return;
   const b = $('chatBadge'); if (b) { b.hidden = !chatUnread; b.textContent = chatUnread > 9 ? '9+' : chatUnread; }
-  const open = $('chatIn').style.display === 'flex', recent = CHATLOG.filter(m => open || now() - m.t < 12000).slice(open ? -8 : -4);
-  fd.style.bottom = open ? '120px' : '62px'; fd.style.display = $('emoBox').style.display === 'flex' ? 'none' : 'flex';
-  fd.replaceChildren(...recent.map(m => { const d = document.createElement('div'); const n = document.createElement('b'); n.textContent = CH[m.c].name + ':'; n.style.color = m.c === 'ana' ? '#ffb3d1' : '#a5d8ff'; d.append(n, document.createTextNode(m.txt)); if (!open) d.style.opacity = Math.min(1, (12000 - (now() - m.t)) / 2000); return d; }));
+  const open = chatIsOpen();
+  if (open) { chatUnread = 0; if (b) b.hidden = true; renderChatLog(); }
+  const recent = open ? [] : CHATLOG.filter(m => now() - m.t < 12000).slice(-3);
+  fd.style.bottom = isTouch ? '' : '62px'; fd.style.display = open || $('emoBox').style.display === 'flex' ? 'none' : 'flex';
+  fd.replaceChildren(...recent.map(m => { const d = document.createElement('div'); const n = document.createElement('b'); n.textContent = CH[m.c].name + ':'; n.style.color = m.c === 'ana' ? '#ffb3d1' : '#a5d8ff'; d.append(n, document.createTextNode(m.txt)); d.style.opacity = Math.min(1, (12000 - (now() - m.t)) / 2000); return d; }));
 }
 function openChatHistory() {
   openModal('Nossa conversa', '<div class="chatHist" id="chatHist"></div><p style="opacity:.7;font-size:13px">As mensagens ficam guardadas: quem chegar depois lê o bilhete.</p>');
@@ -3370,7 +3436,7 @@ function partnerHudHtml() {
   const o = CH[ME].other, el = $('partner'); if (!el) return;
   el.replaceChildren();
   const dot = document.createElement('span'), txt = document.createElement('span');
-  if (!DB) { dot.className = 'dot off'; txt.textContent = 'Modo sozinho (salvo neste navegador)'; el.append(dot, txt); return; }
+  if (!DB) { dot.className = 'dot off'; txt.textContent = 'Modo sozinho (salvo neste aparelho)'; el.append(dot, txt); if (typeof FB_CFG !== 'undefined' && FB_CFG && typeof openOnlineMenu === 'function') { const b = document.createElement('button'); b.id = 'goP'; b.textContent = '🌐 Jogar juntos'; b.onclick = () => openOnlineMenu(); el.append(b); } return; }
   if (partnerOnline()) {
     dot.className = 'dot on'; const where = PARTNER.m === curMap?.id ? 'aqui com você' : ('em ' + (MAPS[PARTNER.m]?.name || 'outro lugar'));
     txt.textContent = CH[o].name + ' online · ' + where; el.append(dot, txt);
@@ -5538,6 +5604,95 @@ let loadArm = 0;
 function confirmLoad() { if (performance.now() - loadArm < 4000) return true; loadArm = performance.now(); toast('Isso troca o progresso deste aparelho pelo do código. Toque em Carregar de novo pra confirmar.', 4000); return false; }
 (() => { if (!IOS || STANDALONE) return; const s = $('start'); if (!s) return; const p = document.createElement('p'); p.style.cssText = 'font-size:14px;opacity:.95;margin:0;max-width:440px'; p.innerHTML = '📲 Dica: pra jogar em <b>tela cheia</b>, sem a barra do Safari, adicione o jogo à Tela de Início (Menu → ⛶ Tela cheia explica como).'; s.appendChild(p); })();
 function __mus() { return [MUS.mood, MUS.want, AC && AC.state, MUS.on]; }
+function __cs() { return CS ? { i: CS.i, n: CS.shots.length, st: CS.st, id: CS.id } : null; }
+
+// ===================== ONLINE PELO FIREBASE (link do GitHub / app da Tela de Início) =====================
+// Cada casal tem um código secreto (sitio). Os dados ficam em sitios/<código>/… (Firestore) e salas/<código> (Realtime Database).
+// config web do Firebase (é pública por natureza: quem protege os dados são as regras do banco + o código secreto do sítio)
+const FB_CFG = { apiKey: 'AIzaSyCVRt3q5kl0Wwlsl-TxPKvmBtTcUFqyzEY', authDomain: 'sitio-sonho-nosso.firebaseapp.com', databaseURL: 'https://sitio-sonho-nosso-default-rtdb.firebaseio.com', projectId: 'sitio-sonho-nosso', storageBucket: 'sitio-sonho-nosso.firebasestorage.app', messagingSenderId: '668555762718', appId: '1:668555762718:web:3559d4bbd33f5e1949a20f' };
+const FB_V = '10.14.1';
+function sitioKey() {
+  const m = (location.hash || '').match(/[#&]s=([a-z0-9-]{24,64})/i);
+  if (m) { lsSet('sitio', m[1].toLowerCase()); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } }
+  return lsGet('sitio', null);
+}
+function newSitioKey() { const a = new Uint8Array(18); crypto.getRandomValues(a); return 'sonho-' + [...a].map(b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''); }
+function sitioLink(k) { return location.origin + location.pathname + '#s=' + k; }
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('falhou: ' + src)); document.head.appendChild(s); }); }
+let FB = null;
+async function fbInit() {
+  if (!FB_CFG) return null; if (FB) return FB;
+  if (!window.firebase) { const b = 'lib/'; /* Firebase 10.14.1 (compat) junto do jogo, sem depender de outro site */ await loadScript(b + 'firebase-app-compat.js'); await loadScript(b + 'firebase-firestore-compat.js'); await loadScript(b + 'firebase-database-compat.js'); }
+  const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FB_CFG);
+  const fs = firebase.firestore(app); try { fs.settings({ ignoreUndefinedProperties: true, experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { }
+  FB = { fs, rt: FB_CFG.databaseURL ? firebase.database(app) : null };
+  return FB;
+}
+// mesma "cara" do banco do Claude: doc/collection/onSnapshot/set/update
+function fbDb(fs, key) {
+  const base = 'sitios/' + key + '/';
+  const wrap = r => ({ onSnapshot: (a, b) => r.onSnapshot(a, b), set: d => r.set(d), update: d => r.set(d, { merge: true }), get: () => r.get(), delete: () => r.delete() });
+  return { doc: p => wrap(fs.doc(base + p)), collection: p => { const c = fs.collection(base + p); return { onSnapshot: (a, b) => c.onSnapshot(a, b), doc: id => wrap(c.doc(id)) }; } };
+}
+// sala ao vivo (posição e eventos) no Realtime Database
+function fbRoom(rt, key) {
+  const base = rt.ref('salas/' + key), me = Math.random().toString(36).slice(2, 10), H = {}; let peersCb = null, last = [];
+  const presRef = base.child('pres/' + me); presRef.onDisconnect().remove();
+  base.child('pres').on('value', s => { const v = s.val() || {}; last = Object.entries(v).map(([id, p]) => ({ id, presence: p, sameTab: id === me, kind: 'user' })); if (peersCb) peersCb({ peers: last }); });
+  const t0 = Date.now();
+  base.child('ev').on('child_added', s => { const v = s.val(); if (!v || v.from === me || (v.at || 0) < t0 - 8000) return; (H[v.topic] || []).forEach(f => { try { f({ data: v.data, sameTab: false, kind: 'user' }); } catch (e) { console.warn(e); } }); });
+  // presença some sozinha se o aparelho fechar; e some também se ficar velha (aba esquecida aberta)
+  setInterval(() => { if (peersCb) peersCb({ peers: last.filter(p => p.sameTab || now() - (p.presence.t || 0) < 90000) }); }, 15000);
+  return {
+    presence: p => presRef.set(p).catch(() => { }),
+    emit: (topic, data) => { const r = base.child('ev').push({ topic, data: data || {}, from: me, at: Date.now() }); setTimeout(() => r.remove().catch(() => { }), 20000); return r; },
+    on: (t, f) => { (H[t] = H[t] || []).push(f); }, onPeers: f => { peersCb = f; f({ peers: last }); },
+  };
+}
+// cria o sítio online a partir do progresso deste aparelho
+async function createSitioOnline() {
+  const F = await fbInit(); if (!F) { toast('O online ainda não foi configurado.'); return; }
+  const key = newSitioKey(), db = fbDb(F.fs, key);
+  toast('Criando o sítio online…', 4000);
+  try {
+    await db.doc('game/world').set(clone(W));
+    for (const c of ['pietro', 'ana']) await db.doc('chars/' + c).set({ look: LOOKS[c] || {}, owned: OWNED[c] || {} });
+    for (const p of PAINTINGS.slice(0, 40)) await db.collection('paintings').doc(p.id).set(p);
+    for (const g of GIFTS.slice(0, 40)) await db.collection('gifts').doc(g.id).set(g);
+    lsSet('sitio', key); openOnlineMenu(true);
+  } catch (e) { console.warn(e); toast('Não deu pra criar agora. Confira a internet e tente de novo.'); }
+}
+function joinSitio(txt) {
+  const m = String(txt || '').match(/sonho-[a-z0-9]{18,40}/i); if (!m) { toast('Não achei o código do sítio nesse texto.'); return; }
+  lsSet('sitio', m[0].toLowerCase()); toast('Entrando no sítio de vocês…'); setTimeout(() => location.reload(), 700);
+}
+function leaveSitio() { lsSet('sitio', null); toast('Voltando pro jogo salvo neste aparelho…'); setTimeout(() => location.reload(), 700); }
+function openOnlineMenu(justCreated) {
+  const key = lsGet('sitio', null), inClaude = !!(window.claude && window.claude.use) && !FB;
+  if (inClaude && DB) { openModal('Jogar online juntos', '<p>Este link do Claude já é online: o progresso fica na nuvem pros dois.</p>'); return; }
+  if (!FB_CFG) { openModal('Jogar online juntos', '<p>O online pelo link do celular está quase pronto: falta só ligar o banco de dados do casal. Enquanto isso, o jogo salva neste aparelho.</p>'); return; }
+  if (key) {
+    const link = sitioLink(key);
+    const b = openModal('Jogar online juntos', `${justCreated ? '<p><b>Sítio online criado!</b> Seu progresso foi junto.</p>' : ''}<p>${DB ? '🟢 Vocês estão no sítio online: tudo fica salvo na nuvem pros dois, no mesmo horário.' : '🟡 Este aparelho tem o código, mas ainda não conectou. Confira a internet.'}</p>
+    <p><b>Pra jogar junto:</b> mande este link pro seu amor e abra nele (no celular dela, abra no Safari; se usar o app da Tela de Início, cole o link em Menu → 🌐 Online → Entrar).</p>
+    <input id="olLink" readonly value="${esc(link)}" style="width:100%;font:inherit;font-size:13px;padding:8px;border-radius:9px;border:0;color:#1b2a3a;user-select:text;-webkit-user-select:text">
+    <div class="row"><button id="olCopy" class="pri">📋 Copiar link</button>${justCreated ? '<button id="olGo">Abrir o sítio online</button>' : ''}<button id="olLeave">Sair do online</button></div>
+    <p style="opacity:.75;font-size:13px">Esse link é a chave do sítio de vocês. Mande só pra quem joga com você.</p>`);
+    $('olCopy').onclick = () => { const i = $('olLink'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Link copiado!')).catch(() => { try { document.execCommand('copy'); toast('Link copiado!'); } catch (e) { toast('Segure no link pra copiar.'); } }); };
+    if ($('olGo')) $('olGo').onclick = () => location.reload();
+    let lv = 0; $('olLeave').onclick = () => { if (performance.now() - lv > 4000) { lv = performance.now(); toast('Toque de novo em Sair pra voltar ao jogo salvo só neste aparelho.', 4000); return; } leaveSitio(); };
+    return;
+  }
+  const b = openModal('Jogar online juntos', `<p>Hoje este aparelho salva o jogo só aqui. No online, os dois jogam no <b>mesmo sítio</b>, no mesmo horário, e um vê o outro andando.</p>
+  <div class="row"><button id="olNew" class="pri">🌐 Criar nosso sítio online</button></div>
+  <p style="opacity:.8;font-size:13px">Use no aparelho que tem o progresso que vocês querem manter. Ele vai junto pro online.</p>
+  <h3>Já tem o link?</h3>
+  <input id="olIn" placeholder="Cole aqui o link ou o código do sítio" style="width:100%;font:inherit;font-size:14px;padding:8px;border-radius:9px;border:0;color:#1b2a3a;user-select:text;-webkit-user-select:text">
+  <div class="row"><button id="olJoin">Entrar no sítio</button></div>
+  <p style="opacity:.75;font-size:13px">O progresso deste aparelho não é apagado: se sair do online, ele volta.</p>`);
+  $('olNew').onclick = () => createSitioOnline();
+  $('olJoin').onclick = () => joinSitio($('olIn').value);
+}
 
 // ===================== TUTORIAL GUIADO (bem passo a passo) =====================
 const TUT_INTRO = [
@@ -5696,10 +5851,11 @@ function tapUse(cx, cy) {
 // PC com tela touch: liga o joystick e o botão Usar no primeiro toque
 let touchUIOn = false;
 function enableTouchUI() { if (touchUIOn) return; touchUIOn = true; isTouch = true; $('joy').style.display = 'block'; $('act').style.display = 'block'; touchLayout(); }
-// layout do celular deitado: Conversar/Emotes vão pra fileira de botões da direita (o analógico fica sozinho na esquerda)
+// layout do celular deitado (padrão de jogo mobile): analógico sozinho na esquerda; Usar grande no canto direito com Missões/Mochila/Menu em arco; Conversa, Emotes e Decorar pequenos no alto, embaixo do dinheiro
 function touchLayout() {
   document.body.classList.add('touch');
-  const nb = $('netBar'), bt = $('btns'); if (nb && bt && nb.parentNode !== bt) bt.insertBefore(nb, bt.firstChild);
+  const nb = $('netBar'), hr = $('hudR'); if (nb && hr && nb.parentNode !== hr) hr.appendChild(nb);
+  const dk = $('bDeco'); if (dk && nb && dk.parentNode !== nb) nb.appendChild(dk);
   const c = $('bChat'); if (c && c.firstChild && c.firstChild.nodeType === 3) c.firstChild.textContent = '💬';
   const e = $('bEmo'); if (e) e.textContent = '😊';
   try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => { }); } catch (_) { }

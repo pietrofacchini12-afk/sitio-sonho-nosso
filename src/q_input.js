@@ -68,10 +68,11 @@ function tapUse(cx, cy) {
 // PC com tela touch: liga o joystick e o botão Usar no primeiro toque
 let touchUIOn = false;
 function enableTouchUI() { if (touchUIOn) return; touchUIOn = true; isTouch = true; $('joy').style.display = 'block'; $('act').style.display = 'block'; touchLayout(); }
-// layout do celular deitado: Conversar/Emotes vão pra fileira de botões da direita (o analógico fica sozinho na esquerda)
+// layout do celular deitado (padrão de jogo mobile): analógico sozinho na esquerda; Usar grande no canto direito com Missões/Mochila/Menu em arco; Conversa, Emotes e Decorar pequenos no alto, embaixo do dinheiro
 function touchLayout() {
   document.body.classList.add('touch');
-  const nb = $('netBar'), bt = $('btns'); if (nb && bt && nb.parentNode !== bt) bt.insertBefore(nb, bt.firstChild);
+  const nb = $('netBar'), hr = $('hudR'); if (nb && hr && nb.parentNode !== hr) hr.appendChild(nb);
+  const dk = $('bDeco'); if (dk && nb && dk.parentNode !== nb) nb.appendChild(dk);
   const c = $('bChat'); if (c && c.firstChild && c.firstChild.nodeType === 3) c.firstChild.textContent = '💬';
   const e = $('bEmo'); if (e) e.textContent = '😊';
   try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => { }); } catch (_) { }

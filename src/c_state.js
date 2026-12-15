@@ -5,7 +5,7 @@ let LOOKS = { pietro: clone(DEFLOOK.pietro), ana: clone(DEFLOOK.ana) };
 let OWNED = { pietro: {}, ana: {} };
 let PAINTINGS = [];       // {id,by,title,data,t,expo}
 let GIFTS = [];           // {id,from,to,item,note,t,opened}
-let DB = null, ROOM = null, ONLINE = false;
+let DB = null, ROOM = null, ONLINE = false, FBROOM = null;
 let PARTNER = null;       // presença do outro {c,m,x,y,d,mv,t}
 const LS = (() => { try { const k = '__t'; localStorage.setItem(k, 1); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
 function lsGet(k, d) { try { const v = LS && LS.getItem('ssn_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -95,14 +95,19 @@ async function connect() {
     W = lsGet('world', null) || newWorld(); normalizeWorld();
     PAINTINGS = lsGet('paintings', []); GIFTS = lsGet('gifts', []);
     for (const c of ['pietro', 'ana']) { LOOKS[c] = Object.assign(clone(DEFLOOK[c]), migrateLook(c, lsGet('look_' + c, {}))); OWNED[c] = lsGet('owned_' + c, {}); }
-    $('partner').textContent = 'Modo sozinho (salvo neste navegador)';
+    $('partner').textContent = (typeof FB_CFG !== 'undefined' && FB_CFG && lsGet('sitio', null)) ? 'Sem conexão com o sítio online (salvando aqui por enquanto)' : 'Modo sozinho (salvo neste navegador)';
     worldReady();
   };
-  const timer = setTimeout(fallback, 12000);
+  const timer = setTimeout(fallback, FB_CFG && lsGet('sitio', null) ? 20000 : 12000);
   try {
-    for (let k = 0; k < 40 && !(window.claude && window.claude.use); k++) await new Promise(r => setTimeout(r, 100));
-    if (!window.claude || !window.claude.use) throw 0;
-    const db = await window.claude.use('db');
+    const sk = typeof sitioKey === 'function' ? sitioKey() : null;
+    let db = null;
+    if (FB_CFG && sk) { const F = await fbInit(); db = fbDb(F.fs, sk); if (F.rt) FBROOM = fbRoom(F.rt, sk); }
+    else {
+      for (let k = 0; k < 40 && !(window.claude && window.claude.use); k++) await new Promise(r => setTimeout(r, 100));
+      if (!window.claude || !window.claude.use) throw 0;
+      db = await window.claude.use('db');
+    }
     if (!db) throw 0;
     const ref = db.doc('game/world');
     let gotReal = false;
@@ -138,7 +143,7 @@ async function connect() {
   } catch (e) { clearTimeout(timer); fallback(); return; }
   // sala ao vivo (posição do outro jogador)
   try {
-    const room = await window.claude.use('room');
+    const room = FBROOM || (window.claude && window.claude.use ? await window.claude.use('room') : null);
     if (room) {
       ROOM = room; netReady(room);
       room.onPeers(change => {

@@ -32,6 +32,7 @@ input,select{font:inherit;font-size:16px;color:#123;border-radius:10px;border:0;
 #partner{font-size:14px;opacity:.9}
 #btns{position:fixed;right:10px;bottom:10px;display:flex;gap:8px;z-index:6;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
 #btns button{background:rgba(27,69,102,.95)}
+#btns button i{font-style:normal;margin-right:5px}
 #toasts{position:fixed;left:50%;top:84px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:20;pointer-events:none}
 .toast{background:rgba(18,48,72,.95);border:2px solid var(--acc);padding:8px 14px;border-radius:14px;animation:tin .3s ease;max-width:calc(90 * var(--vw));text-align:center}
 @keyframes tin{from{transform:translateY(-10px);opacity:0}}
@@ -150,18 +151,26 @@ html.short .dkA{flex-wrap:nowrap}
 #rot small{font-weight:400;font-size:15px;opacity:.92;max-width:320px}
 @keyframes rotPh{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 
-body.touch #netBar{display:contents}
-body.touch #netBar button,body.touch #btns button{min-height:44px;padding:8px 11px;font-size:14px;white-space:nowrap}
-body.touch #btns{flex-wrap:nowrap;max-width:none;right:max(10px,var(--sr));bottom:max(8px,var(--sb));gap:6px}
+body.touch #netBar{position:static;display:flex;gap:7px;pointer-events:auto;justify-content:flex-end}
+body.touch #netBar button{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font-size:21px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.25);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+body.touch #netBar #bDeco{width:auto;border-radius:23px;padding:0 13px;font-size:14px;font-weight:700}
+body.touch #btns{right:max(10px,var(--sr));bottom:max(8px,var(--sb));width:190px;height:190px;max-width:none;display:block;pointer-events:none}
+body.touch #btns button{position:absolute;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;pointer-events:auto;border:2px solid rgba(255,255,255,.25);box-shadow:0 3px 0 rgba(0,0,0,.28);line-height:1}
+body.touch #btns button i{font-style:normal;font-size:21px}
+body.touch #btns button span{font-size:9.5px;font-weight:700;margin-top:2px;letter-spacing:.2px}
+body.touch #bInv{right:110px;bottom:18px}
+body.touch #bMis{right:86px;bottom:86px}
+body.touch #bMenu{right:18px;bottom:110px}
 body.touch #joy{left:max(16px,var(--sl));bottom:max(12px,var(--sb));width:120px;height:120px}
 body.touch #joy i{left:35px;top:35px}
-body.touch #act{right:max(14px,var(--sr));bottom:64px;width:72px;height:72px}
-body.touch #emoBox{left:auto;right:max(10px,var(--sr));bottom:62px}
-body.touch #feed{left:max(150px,calc(var(--sl) + 150px));bottom:64px!important;max-width:min(320px,calc(40 * var(--vw)))}
-body.touch #chatIn{bottom:62px}
+body.touch #act{right:max(14px,var(--sr));bottom:max(12px,var(--sb));width:82px;height:82px;font-size:17px;box-shadow:0 4px 0 #b07d00,0 0 0 3px rgba(255,255,255,.35)}
+body.touch #act:active{transform:translateY(3px);box-shadow:0 1px 0 #b07d00}
+body.touch #btns button:active,body.touch #netBar button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+body.touch #emoBox{left:auto;bottom:auto}
+body.touch #feed{left:max(150px,calc(var(--sl) + 150px));bottom:max(12px,var(--sb))!important;max-width:min(300px,calc(38 * var(--vw)))}
 body.touch #hud{padding:8px max(8px,var(--sr)) 8px max(8px,var(--sl))}
 body.touch #prompt{bottom:auto;top:50%;margin-top:40px;font-size:14px;padding:5px 11px;white-space:nowrap;max-width:calc(60 * var(--vw));overflow:hidden;text-overflow:ellipsis}
-body.touch #saved{top:auto!important;bottom:62px!important;right:auto!important;left:50%!important;transform:translateX(-50%)}
+body.touch #saved{top:auto!important;bottom:max(14px,var(--sb))!important;right:auto!important;left:50%!important;transform:translateX(-50%)}
 html.short #hudL{max-width:calc(30 * var(--vw))!important;padding:5px 9px!important}
 html.short #hudL b{font-size:13.5px!important}
 html.short #hDate{font-size:11px;line-height:1.2}
@@ -207,7 +216,7 @@ html.rot body{position:fixed;left:0;top:0;margin:0;transform-origin:0 0;transfor
  <div id="hudR"><div class="card" style="text-align:right"><div id="money">R$ 0</div><div>Nível <b id="lvl">1</b> do casal</div><div class="bar"><i id="xpb"></i></div></div></div>
 </div>
 <div id="btns">
- <button id="bDeco" class="pri" style="display:none">🛋 Decorar</button><button id="bMis">Missões</button><button id="bInv">Mochila</button><button id="bMenu">Menu</button>
+ <button id="bDeco" class="pri" style="display:none">🛋 Decorar</button><button id="bMis"><i>📜</i><span>Missões</span></button><button id="bInv"><i>🎒</i><span>Mochila</span></button><button id="bMenu"><i>☰</i><span>Menu</span></button>
 </div>
 <div id="toasts"></div>
 <div id="prompt" class="card"></div>
