@@ -6825,7 +6825,7 @@ function startFishing() {
         S.bv += (fishHold ? 2.4 : -2.0) * dt; S.bv = clamp(S.bv, -1.3, 1.3); S.bar += S.bv * dt;
         if (S.bar < 0) { S.bar = 0; S.bv = Math.abs(S.bv) * .3; } if (S.bar > 1 - bh) { S.bar = 1 - bh; S.bv = 0; }
         const inside = S.fy >= S.bar && S.fy <= S.bar + bh;
-        if (inside) S.pr += dt * (.34 - d * .025); else { S.pr -= dt * (.17 + d * .045); S.clean = false; }
+        if (inside) S.pr += dt * (.36 - d * .02); else { S.pr -= dt * (.14 + d * .04); S.clean = false; }
         S.inside = inside;
         if (S.pr >= 1) fishCatch(); else if (S.pr <= 0) fail('Arrebentou a linha! O ' + (IT[S.fish] ? 'peixe' : 'bicho') + ' fugiu.');
       }
